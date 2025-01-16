@@ -1,0 +1,224 @@
+import { FlatList, Image, ImageBackground, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React from 'react'
+import { Color } from '../../utils/colors'
+import { Img } from '../../utils/ImagePath'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import LinearGradient from 'react-native-linear-gradient'
+import Card from '../../components/Card'
+import { FontText } from '../../utils/CustomFont'
+import MonthlySummary from '../../components/MonthlySummary'
+import PaymentSummary from '../../components/PaymentSummary'
+import BillBoard from '../../components/BillBoard'
+import { useNavigation } from '@react-navigation/native'
+
+const Home = () => {
+    const insets = useSafeAreaInsets();
+    const data = [
+        {
+            id: 1,
+            number: 8,
+            desc: 'No. of Disputes',
+            img: Img.msg
+        },
+        {
+            id: 2,
+            number: 25,
+            desc: 'No. of complaints',
+            img: Img.comp
+        },
+        {
+            id: 3,
+            number: '₹50',
+            desc: 'No. of complaints',
+            img: Img.msg
+        },
+    ]
+    const navigation = useNavigation();
+    
+    const handleMenuPress = () => {
+        if (navigation.openDrawer) {
+          navigation.openDrawer();  
+        } else {
+          console.log('openDrawer is not available');
+        }
+      };
+
+    const rendetItem = (item: any) => {
+        return (
+            <View style={styles.subContent}>
+                <View style={{ padding: 10 }}>
+                    <Text style={styles.numbert}>{item?.number}</Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 10 }}>
+                    <Text style={[styles.desc, { width: Platform.OS === 'android' ? '85%' : '80%' }]}>{item?.desc}</Text>
+                    <View style={{}}>
+                        <Image
+                            source={item?.img}
+                            style={styles.image}
+                        />
+                    </View>
+
+                </View>
+            </View>
+        );
+    }
+
+    return (
+        <View style={styles.container}>
+            <StatusBar
+                backgroundColor={'transparent'}
+                barStyle={'light-content'}
+                translucent={true}
+            />
+            <LinearGradient colors={['#010101', '#484848']}
+                style={styles.linearGradient}>
+                <View style={[styles.header, {
+                    paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
+                        + 40
+                }]}>
+                    <TouchableOpacity style={{ marginHorizontal: 15 }}
+                        onPress={() => handleMenuPress()}>
+                        <Image
+                            source={Img.menu}
+                            style={styles.menu}
+
+                        />
+                    </TouchableOpacity>
+                    <View>
+                        <Image
+                            source={Img.splashscr}
+                            style={styles.splash}
+                        />
+                    </View>
+                    <View style={{ marginLeft: "auto" }}>
+                        <Image
+                            source={Img.bell}
+                            style={styles.splash}
+                        />
+                    </View>
+                </View>
+
+
+            </LinearGradient>
+
+            <View style={{ marginTop: -20 }}>
+                <Card />
+            </View>
+            <ScrollView>
+                <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, marginBottom: 10 }}>
+                    <View>
+                        <Text style={styles.overView}>Overview</Text>
+                    </View>
+                    <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                        <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text>
+                        <Image
+                            source={Img.collapse}
+                            style={styles.collapseImg}
+                        />
+                    </View>
+                </View>
+                <View>
+                    <FlatList
+                        contentContainerStyle={{ marginHorizontal: 15 }}
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        data={data}
+                        renderItem={({ item }) => rendetItem(item)}
+                        keyExtractor={(item) => item.id?.toString()}
+                        ItemSeparatorComponent={() => <View style={{
+                            paddingHorizontal
+                                : 10
+                        }} />}
+                    />
+                </View>
+
+                <MonthlySummary />
+                <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
+                    <Text style={styles.overView}>Payment summary</Text>
+                </View>
+                <PaymentSummary />
+                <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
+                    <Text style={styles.overView}>BillBoard</Text>
+                </View>
+                <BillBoard />
+            </ScrollView>
+
+        </View>
+    )
+}
+
+export default Home
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: Color.white
+    },
+    bgImage: {
+        width: '100%',
+        height: 151,
+        alignSelf: "center"
+    },
+    menu: {
+        width: 24,
+        height: 24,
+        resizeMode: "contain"
+    },
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    splash: {
+        width: 75.77,
+        height: 24.37,
+        resizeMode: "contain"
+    },
+    linearGradient: {
+        // flex: 1,
+        height: 130
+    },
+    overView: {
+        fontFamily: FontText.medium,
+        fontSize: 14,
+        fontWeight: "500",
+        lineHeight: 20
+    },
+    today: {
+        fontFamily: FontText.light,
+        fontSize: 10,
+        fontWeight: "400",
+        lineHeight: 20,
+        color: Color.black
+    },
+    collapseImg: {
+        width: 16,
+        height: 16,
+        resizeMode: "contain"
+    },
+    subContent: {
+        backgroundColor: '#FFCF9D1A',
+        borderColor: '#FF945780',
+        borderWidth: 1,
+        borderRadius: 8,
+        width: 144,
+        height: 94,
+    },
+    numbert: {
+        fontFamily: FontText.medium,
+        fontSize: 20,
+        fontWeight: "500",
+        color: '#0094FD'
+    },
+    desc: {
+        fontFamily: FontText.regular,
+        fontSize: 12,
+        fontWeight: "400",
+        color: '#000',
+        lineHeight: 18
+    },
+    image: {
+        width: 24,
+        height: 24,
+        resizeMode: "contain"
+    }
+});
