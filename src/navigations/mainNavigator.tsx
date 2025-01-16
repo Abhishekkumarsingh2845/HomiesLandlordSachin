@@ -16,7 +16,7 @@ const Drawer = createDrawerNavigator();
 const MainNavigation = () => {
     return (
 
-        <Drawer.Navigator screenOptions={{ headerShown: false }} initialRouteName='HomeTabNavigator'
+        <Drawer.Navigator screenOptions={{ headerShown: false }} initialRouteName='AuthNavigator'
             drawerContent={() => <DrawerContent />}
         >
             <Drawer.Screen name="AuthNavigator" component={AuthNavigator} />
