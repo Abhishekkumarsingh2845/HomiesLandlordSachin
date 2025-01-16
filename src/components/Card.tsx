@@ -46,9 +46,14 @@ const Card = () => {
                     <View>
                         <Text style={styles.longText}>Manager & Create{"\n"}Property</Text>
                     </View>
-
+                    
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.item}>
+                <TouchableOpacity style={styles.item}
+                onPress={() => navigation.navigate('HomeNavigator', {
+                        screen: 'Myproperty',
+                    })}
+                    >
+                
                     <Image
                         source={Img.property}
                         style={styles.leadIcon}

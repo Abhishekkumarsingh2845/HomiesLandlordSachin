@@ -11,8 +11,10 @@ import PaymentSummary from '../../components/PaymentSummary'
 import BillBoard from '../../components/BillBoard'
 import { useNavigation } from '@react-navigation/native'
 
+
 const Home = () => {
     const insets = useSafeAreaInsets();
+    
     const data = [
         {
             id: 1,
@@ -91,10 +93,16 @@ const Home = () => {
                         />
                     </View>
                     <View style={{ marginLeft: "auto" }}>
-                        <Image
+
+                    <TouchableOpacity
+                     onPress={() => navigation.navigate('HomeNavigator', {
+                        screen: 'Notification',
+                    })}>
+                    <Image
                             source={Img.bell}
                             style={styles.splash}
-                        />
+                        />        </TouchableOpacity>
+                        
                     </View>
                 </View>
 

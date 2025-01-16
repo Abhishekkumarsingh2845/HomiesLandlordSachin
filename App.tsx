@@ -9,12 +9,13 @@ LogBox.ignoreAllLogs(true);
 
 const Drawer = createDrawerNavigator();
 
+LogBox.ignoreAllLogs(true);
+
 const App = () => {
   return (
     <NavigationContainer>
       <MainNavigation />
       <FocusAwareStatusBar barStyle={"light-content"} backgroundColor={'transparent'} translucent={true} />
-
     </NavigationContainer>
 
 

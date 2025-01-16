@@ -175,10 +175,10 @@ const UserManagement = () => {
             <View style={{ position: "absolute", bottom: 20, width: "100%", alignItems: "center" }}>
                 <PrimaryBtn
                     txt="Add Users"
-                    destination="Login"
+                    destination="AddUserScreen"
                     clr={Color.white}
                     bgcolor={Color.primary}
-
+                   
                 />
             </View>
         </View>

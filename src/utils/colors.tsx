@@ -12,6 +12,8 @@ const Color = {
     clr87: "#878787",
     homeclr: "#F1F1F1",
     btnclr: "#FFB83A",
-    inactiveClr: '#AFAEAE'
+    inactiveClr: '#AFAEAE',
+    blacklow:"#E6E6E6",
+    yellow:"##FFB83A"
 };
 export { Color };
