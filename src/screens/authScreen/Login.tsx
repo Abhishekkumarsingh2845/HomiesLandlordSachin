@@ -33,7 +33,7 @@ const Login = () => {
                 brdcolor={Color.primary}
                 brdwdth={1.5}
                 destination={'LoginSignup'}
-                mgntop={Platform.OS === 'android' ?  deviceHeight / 2 : deviceHeight / 2.2}
+                mgntop={Platform.OS === 'android' ?  deviceHeight / 2.1 : deviceHeight / 2.2}
             />
             <PrimaryBtn
                 txt={'Continue as a Guest'}

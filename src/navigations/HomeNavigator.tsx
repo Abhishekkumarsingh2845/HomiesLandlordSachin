@@ -4,6 +4,8 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import LeadManagement from '../screens/HomeScreen/LeadManagement';
 import UserManagement from '../screens/HomeScreen/UserManagement';
 import UserDetails from '../screens/HomeScreen/UserDetails';
+import ManageProperty from '../screens/HomeScreen/ManageProperty/ManageProperty';
+
 import AddUserScreen from '../screens/PaymentScreen/AddUserScreen';
 import Complaints from '../screens/ComplaintDisputeScreen/Complaints'
 import UserPayments from '../screens/PaymentScreen/UserPayments'
@@ -25,6 +27,7 @@ import FoodAll from '../screens/FoodScreen/FoodAll';
 export type AuthStackParamList = {
     LeadManagement: undefined;
     UserManagement: undefined;
+    ManageProperty: undefined;
     UserDetails: undefined
     AddUserScreen:undefined;
     Complaints:undefined;
@@ -51,6 +54,7 @@ const HomeNavigator: React.FC = () => {
             <Stack.Screen name="LeadManagement" component={LeadManagement} />
             <Stack.Screen name="UserManagement" component={UserManagement} />
             <Stack.Screen name="UserDetails" component={UserDetails} />
+            <Stack.Screen name="ManageProperty" component={ManageProperty} />
             <Stack.Screen name="AddUserScreen" component={AddUserScreen}/>
             <Stack.Screen name="Complaints" component={Complaints}/>
             <Stack.Screen name="UserPayments" component={UserPayments}/>

@@ -1,5 +1,5 @@
 import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react'
 import { Color } from '../utils/colors'
 import { Img } from '../utils/ImagePath'
 import LinearGradient from 'react-native-linear-gradient'
@@ -7,8 +7,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FontText } from '../utils/CustomFont'
 import { useNavigation } from '@react-navigation/native'
 
+
+interface CustomCheckboxProps {
+  isChecked: boolean;
+  onToggle: () => void;
+  label: string;
+}
+
+const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
+  return (
+    <TouchableOpacity style={styles.checkboxContainerr} onPress={onToggle}>
+      <View style={[styles.checkbox, isChecked && styles.checked]}>
+        {isChecked && <Image source={Img.check} style={{ width: 12, height: 12 }} />}
+      </View>
+      <Text style={styles.checkboxText}>{label}</Text>
+    </TouchableOpacity>
+  );
+};
+
+
 const LeaveRequestCard = () => {
-    const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
 
     const data = [
         {

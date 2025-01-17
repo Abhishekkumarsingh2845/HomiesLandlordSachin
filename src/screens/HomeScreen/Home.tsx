@@ -1,5 +1,5 @@
-import { FlatList, Image, ImageBackground, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View,TouchableOpacity } from 'react-native'
-import React from 'react'
+import { FlatList, Image, ImageBackground, Modal, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { Color } from '../../utils/colors'
 import { Img } from '../../utils/ImagePath'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -9,13 +9,28 @@ import { FontText } from '../../utils/CustomFont'
 import MonthlySummary from '../../components/MonthlySummary'
 import PaymentSummary from '../../components/PaymentSummary'
 import BillBoard from '../../components/BillBoard'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 
 
-const Home = () => {
+const Home = ({ route }) => {
+    const [modalVisible, setModalVisible] = useState(false);
     const insets = useSafeAreaInsets();
-      const navigation = useNavigation();
-    
+    const isFromlogOut = route?.params?.isFromlogOut ?? false;
+    console.log("isFromlogOut", isFromlogOut);
+
+
+    useEffect(() => {
+        if (isFromlogOut) {
+            setModalVisible(true);
+        }
+    }, [isFromlogOut]);
+
+    const handleCloseModal = () => {
+        setModalVisible(false);
+        navigation.setParams({ isFromlogOut: false });
+    };
+
+
     const data = [
         {
             id: 1,
@@ -36,6 +51,23 @@ const Home = () => {
             img: Img.msg
         },
     ]
+    const navigation = useNavigation();
+
+    const handleMenuPress = () => {
+        if (navigation.openDrawer) {
+            navigation.openDrawer();
+        } else {
+            console.log('openDrawer is not available');
+        }
+    };
+
+    const handleLogout = () => {
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+        });
+    };
+
 
     const rendetItem = (item: any) => {
         return (
@@ -70,12 +102,14 @@ const Home = () => {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
                         + 40
                 }]}>
-                    <View style={{ marginHorizontal: 15 }}>
+                    <TouchableOpacity style={{ marginHorizontal: 15 }}
+                        onPress={() => handleMenuPress()}>
                         <Image
                             source={Img.menu}
                             style={styles.menu}
+
                         />
-                    </View>
+                    </TouchableOpacity>
                     <View>
                         <Image
                             source={Img.splashscr}
@@ -84,15 +118,15 @@ const Home = () => {
                     </View>
                     <View style={{ marginLeft: "auto" }}>
 
-                    <TouchableOpacity
-                     onPress={() => navigation.navigate('HomeNavigator', {
-                        screen: 'Notification',
-                    })}>
-                    <Image
-                            source={Img.bell}
-                            style={styles.splash}
-                        />        </TouchableOpacity>
-                        
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('HomeNavigator', {
+                                screen: 'Notification',
+                            })}>
+                            <Image
+                                source={Img.bell}
+                                style={styles.splash}
+                            />        </TouchableOpacity>
+
                     </View>
                 </View>
 
@@ -136,12 +170,34 @@ const Home = () => {
                 </View>
                 <PaymentSummary />
                 <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
-                    <Text style={styles.overView}>BillBoard</Text>
+                    <Text style={styles.overView}>Bill Board</Text>
                 </View>
                 <BillBoard />
             </ScrollView>
 
-        </View>
+            {isFromlogOut === true && <Modal
+                animationType="slide"
+                transparent={true}
+                visible={modalVisible}
+                onRequestClose={() => {
+                    setModalVisible(!modalVisible);
+                }}>
+                <View style={styles.centeredView}>
+                    <View style={styles.modalView}>
+                        <Text style={styles.modalText}>Are you Sure Logout the Property</Text>
+                        <View style={styles.btnContainer}>
+                            <TouchableOpacity style={styles.yesContainer}
+                                onPress={handleLogout}>
+                                <Text style={styles.yes}>Yes</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.noContainer} onPress={handleCloseModal}>
+                                <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>}
+        </View >
     )
 }
 
@@ -218,5 +274,77 @@ const styles = StyleSheet.create({
         width: 24,
         height: 24,
         resizeMode: "contain"
+    },
+    centeredView: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0,0,0,0.5)'
+    },
+    modalView: {
+        margin: 20,
+        backgroundColor: 'white',
+        borderRadius: 15,
+        padding: 30,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        elevation: 5,
+    },
+    button: {
+        borderRadius: 20,
+        padding: 10,
+        elevation: 2,
+    },
+    buttonOpen: {
+        backgroundColor: '#F194FF',
+    },
+    buttonClose: {
+        backgroundColor: '#2196F3',
+    },
+    textStyle: {
+        color: 'white',
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    modalText: {
+        marginBottom: 15,
+        textAlign: 'center',
+        fontSize: 14,
+        fontFamily: FontText.medium,
+        fontWeight: '400',
+        color: '#101010',
+        lineHeight: 18,
+    },
+    yes: {
+        fontSize: 14,
+        fontFamily: FontText.medium,
+        fontWeight: '500',
+        color: Color.white,
+        lineHeight: 18,
+    },
+    yesContainer: {
+        backgroundColor: Color.primary,
+        paddingVertical: 10,
+        paddingHorizontal: 30,
+        borderRadius: 12
+    },
+    noContainer: {
+        backgroundColor: Color.white,
+        paddingVertical: 10,
+        paddingHorizontal: 30,
+        borderRadius: 12,
+        borderColor: Color.primary,
+        borderWidth: 1,
+        marginLeft: 15
+    },
+    btnContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
     }
 });

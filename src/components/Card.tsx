@@ -32,10 +32,13 @@ const Card = () => {
                     />
                     <Text style={styles.leadTxt}>User management</Text>
                 </TouchableOpacity>
-                
             </View>
             <View style={[styles.content, { marginVertical: 10 }]}>
-                <TouchableOpacity style={styles.item}>
+                <TouchableOpacity style={styles.item}
+                 onPress={() => navigation.navigate('HomeNavigator', {
+                    screen: 'ManageProperty',
+                })}
+                >
                     <Image
                         source={Img.create}
                         style={styles.leadIcon}
@@ -62,7 +65,7 @@ const Card = () => {
     )
 }
 
-export default Card;
+export default Card
 
 const styles = StyleSheet.create({
     container: {

@@ -21,7 +21,7 @@ const UserManagement = () => {
             img: Img.ast,
             type: 'Boys001',
             location: "Ram Nagar noida",
-            pin: Img.pin
+            pin: 'Ram Nagar noida'
         },
         {
             id: 2,
@@ -31,7 +31,7 @@ const UserManagement = () => {
             img: Img.ast,
             type: 'Boys001',
             location: "Ram Nagar noida",
-            pin: Img.pin
+            pin: 'Ram Nagar noida'
         },
         {
             id: 3,
@@ -41,7 +41,7 @@ const UserManagement = () => {
             img: Img.ast,
             type: 'Boys001',
             location: "Ram Nagar noida",
-            pin: Img.pin
+            pin: 'Ram Nagar noida'
         },
         {
             id: 4,
@@ -51,7 +51,7 @@ const UserManagement = () => {
             img: Img.ast,
             type: 'Boys001',
             location: "Ram Nagar noida",
-            pin: Img.pin
+            pin: 'Ram Nagar noida'
         },
     ]
 
@@ -79,19 +79,22 @@ const UserManagement = () => {
                         </View>
                         {/* First Row - Phone and Type */}
                         <View style={styles.row}>
-                            <View style={styles.rowItem}>
+                            <View style={[styles.rowItem, { width: '45%' }]}>
                                 <Image
                                     source={Img.type}
                                     style={[styles.callImg, { marginRight: 5 }]}
                                 />
                                 <Text style={styles.phone}>{item?.type}</Text>
                             </View>
-                            <View style={styles.rowItem}>
+                            <View style={[styles.rowItem, { width: '52%' }]}>
                                 <Image
                                     source={Img.email}
                                     style={[styles.emailImg, { tintColor: Color.black }]}
                                 />
+
                                 <Text style={styles.phone}>{item?.email}</Text>
+
+
                             </View>
                         </View>
                         {/* Second Row - Phone and Location */}
@@ -178,7 +181,7 @@ const UserManagement = () => {
                     destination="AddUserScreen"
                     clr={Color.white}
                     bgcolor={Color.primary}
-                   
+
                 />
             </View>
         </View>
@@ -196,7 +199,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     linearGradient: {
-        height: Platform.OS === 'android' ? 85 : 105
+        height: Platform.OS === 'android' ? 105 : 110
     },
     menu: {
         width: 24,

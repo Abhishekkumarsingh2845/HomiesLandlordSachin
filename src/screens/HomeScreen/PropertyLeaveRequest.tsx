@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
   Daniela: {
     fontSize: 14,
     fontFamily: FontText.bold,
+    fontFamily: FontText.bold,
     fontWeight: '600',
     color: Color.black,
     textAlign: 'center',

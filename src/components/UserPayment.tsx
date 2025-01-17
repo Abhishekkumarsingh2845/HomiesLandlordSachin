@@ -7,9 +7,9 @@ const UserPayment = () => {
   const navigation = useNavigation();
 
   const data = [
-    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'mailto:daniela@gmail.com', rent: 5000, status: 'paid' },
-    { name: 'John Doe', contact: '+463 634 6774', email: 'mailto:johndoe@gmail.com', rent: 6000, status: 'due' },
-    { name: 'Alice Smith', contact: '+463 634 6774', email: 'mailto:alice@gmail.com', rent: 7000, status: 'paid' },
+    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'daniela@gmail.com', rent: 5000, status: 'paid' },
+    { name: 'John Doe', contact: '+463 634 6774', email: 'johndoe@gmail.com', rent: 6000, status: 'due' },
+    { name: 'Alice Smith', contact: '+463 634 6774', email: 'alice@gmail.com', rent: 7000, status: 'paid' },
   ];
 
   return (
@@ -35,12 +35,12 @@ const UserPayment = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
+  container: {  paddingVertical: 16,paddingHorizontal:15 },
   card: {
     backgroundColor: '#fff',
     padding: 16,
     marginBottom: 16,
-    borderRadius: 8,
+    borderRadius: 12,
     elevation: 4,
   },
   name: { fontSize: 14, fontFamily: FontText.medium },

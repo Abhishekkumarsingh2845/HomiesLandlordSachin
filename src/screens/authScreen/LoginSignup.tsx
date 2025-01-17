@@ -32,8 +32,12 @@ const LoginSignup = () => {
                     <Image source={Img.goback} style={styles.arrow} />
                 </TouchableOpacity>
                 <Text style={styles.verify}>Verify your mobile number</Text>
-                <Text style={styles.sendotp}>We have sent you an OTP on your mobile</Text>
-                <Text style={styles.sendno}>number +1 8745XXXX2 </Text>
+                <View style={{width:'98%'}}>
+                    <Text style={styles.sendotp}>We have sent you an OTP on your mobile
+                        number +1 8745XXXX2 </Text>
+                </View>
+                {/* <Text style={styles.sendotp}>We have sent you an OTP on your mobile</Text>
+                <Text style={styles.sendno}>number +1 8745XXXX2 </Text> */}
                 <Text style={styles.enterotp}>Enter OTP here</Text>
                 {/* <Otp /> */}
                 <View style={{ width: "100%", alignSelf: "center" }}
@@ -61,7 +65,7 @@ const LoginSignup = () => {
                                 </Text>
                             </View>
                         )}
-                        
+
                     />
                 </View>
 

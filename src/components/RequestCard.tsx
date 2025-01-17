@@ -8,9 +8,9 @@ const RequestCard = () => {
   const navigation = useNavigation(); // Access navigation object
 
   const complaints = [
-    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'mailto:daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
-    { name: 'John Doe', contact: '+463 634 6774', email: 'mailto:john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
-    { name: 'Jane Smith', contact: '+463 634 6774', email: 'mailto:jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
+    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
+    { name: 'John Doe', contact: '+463 634 6774', email: 'john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
+    { name: 'Jane Smith', contact: '+463 634 6774', email: 'jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
     // Add more complaints as needed
   ];
 

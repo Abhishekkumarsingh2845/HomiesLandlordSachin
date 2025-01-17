@@ -96,11 +96,50 @@ const Food = () => {
                 )}
               />
             </View>
+            <View>
+              <Image source={Img.splashscr} style={styles.splash} />
+              <Dropdown
+                style={[
+                  styles.dropdown,
+                  isFocus && {borderColor: 'blue'},
+                  {height: 21},
+                  {width: 155},
+                ]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                data={data}
+                search
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder={!isFocus ? 'Royal PG5, Gurgaon' : '...'}
+                searchPlaceholder="Search..."
+                value={value}
+                onFocus={() => setIsFocus(true)}
+                onBlur={() => setIsFocus(false)}
+                onChange={item => {
+                  setValue(item.value);
+                  setIsFocus(false);
+                }}
+                renderLeftIcon={() => (
+                  <Image
+                    source={Img.loc}
+                    style={styles.loc}
+                    resizeMode="contain"
+                  />
+                )}
+              />
+            </View>
           </View>
+          <View style={{marginLeft: 'auto'}}>
+            <Image source={Img.bell} style={styles.splash} />
           <View style={{marginLeft: 'auto'}}>
             <Image source={Img.bell} style={styles.splash} />
           </View>
         </View>
+        <View></View>
         <View></View>
       </LinearGradient>
 
@@ -312,6 +351,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     // paddingHorizontal:deviceWidth*0.01
+    // paddingHorizontal:deviceWidth*0.01
   },
   tabs: {
     // paddingVertical: 10,
@@ -321,6 +361,7 @@ const styles = StyleSheet.create({
     width: (deviceWidth * 0.9) / 7.5,
     alignItems: 'center',
     justifyContent: 'center',
+  
   },
   selectedTab: {
     backgroundColor: 'white',
