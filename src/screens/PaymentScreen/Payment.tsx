@@ -12,47 +12,47 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 
 const Payment = () => {
   const insets = useSafeAreaInsets();
- 
+
   return (
-      <View style={styles.container}>
-          <StatusBar
-              backgroundColor={'transparent'}
-              barStyle={'light-content'}
-              translucent={true}
-          />
-          <LinearGradient colors={['#010101', '#484848']}
-              style={styles.linearGradient}>
-              <View style={[styles.header, {
-                  paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-                      + 40
-              }]}>
-                  <View style={{ marginHorizontal: 15 }}>
-                      <Image
-                          source={Img.menu}
-                          style={styles.menu}
-                      />
-                  </View>
-                  <View>
-                      <Image
-                          source={Img.splashscr}
-                          style={styles.splash}
-                      />
-                  </View>
-                  <View style={{ marginLeft: "auto" }}>
-                      <Image
-                          source={Img.bell}
-                          style={styles.splash}
-                      />
-                  </View>
-              </View>
-          </LinearGradient>
-         <View style={styles.card}>
-          <View style={styles.row}>
+    <View style={styles.container}>
+      <StatusBar
+        backgroundColor={'transparent'}
+        barStyle={'light-content'}
+        translucent={true}
+      />
+      <LinearGradient colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View style={[styles.header, {
+          paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
+            + 40
+        }]}>
+          <View style={{ marginHorizontal: 15 }}>
+            <Image
+              source={Img.menu}
+              style={styles.menu}
+            />
+          </View>
+          <View>
+            <Image
+              source={Img.splashscr}
+              style={styles.splash}
+            />
+          </View>
+          <View style={{ marginLeft: "auto" }}>
+            <Image
+              source={Img.bell}
+              style={styles.splash}
+            />
+          </View>
+        </View>
+      </LinearGradient>
+      <View style={styles.card}>
+        <View style={styles.row}>
           <View style={styles.textContainer}>
             <Text style={styles.cardTitle}>Admin pay</Text>
             <Text style={styles.cardSubtitle}>Total Balance</Text>
             <Text style={styles.amount}>5,000/-</Text>
-            <Text style={styles.admissionText}>Homeis Admission : 20</Text>
+            <Text style={styles.admissionText}>Homies Admission : 20</Text>
           </View>
           <View style={styles.buttonContainer}>
             <TouchableOpacity style={styles.payNowButton}>
@@ -62,43 +62,42 @@ const Payment = () => {
         </View>
       </View>
       <View>
-      <View style={styles.newCard}>
-     <View style={styles.newCardRow}>
-     <Image 
-       source={Img.earning} 
-      style={styles.iconImage}
-     />
-     <View style={styles.newCardTextContainer}>
-       <Text style={styles.newCardTitle}>Total Due Amount</Text>
-      <Text style={styles.newCardSubtitle}>5,000/-</Text>
-     </View>
-     </View>
-     </View>
-     </View>
+        <View style={styles.newCard}>
+          <View style={styles.newCardRow}>
+            <Image
+              source={Img.earning}
+              style={styles.iconImage}
+            />
+            <View style={styles.newCardTextContainer}>
+              <Text style={styles.newCardTitle}>Total Due Amount</Text>
+              <Text style={styles.newCardSubtitle}>5,000/-</Text>
+            </View>
+          </View>
+        </View>
+      </View>
       <Text style={styles.leadTxt}>Property Listing</Text>
-     <Property/>
-     </View>
-          
+      <Property />
+    </View>
+
 
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: Color.white
-},
-leadTxt: {
-  fontFamily: FontText.medium,
-  fontSize: 12,
-  fontWeight: "500",
-  padding:16,
-  marginTop: 8,
-},
-header: {
-  flexDirection: 'row',
-  alignItems: 'center',
-},
+    flex: 1
+  },
+  leadTxt: {
+    fontFamily: FontText.medium,
+    fontSize: 12,
+    fontWeight: "500",
+    padding: 16,
+    marginTop: 8,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   linearGradient: {
     height: 117, // Increased to allow more space for the header
   },
@@ -118,15 +117,14 @@ header: {
     resizeMode: "contain"
   },
   card: {
-    backgroundColor: "#484848",
+    backgroundColor: "#353535",
     borderRadius: 12,
-    padding: 16,
+    paddingHorizontal: 20,
     marginBottom: 16,
     justifyContent: 'center',  // Centers the card vertically
-    alignItems: 'center',  
-    marginTop:20,
-    width: 370, 
-    height: 128,
+    alignItems: 'center',
+    marginTop: 20,
+    width: '90%',
     alignSelf: 'center',  // This will center the card horizontally
 
   },
@@ -134,7 +132,7 @@ header: {
     color: "#fff",
     fontFamily: FontText.bold,
     fontSize: 16,
-  
+
     fontWeight: "bold",
   },
   cardSubtitle: {
@@ -154,7 +152,7 @@ header: {
     width: 75.77,
     height: 24.37,
     resizeMode: "contain"
-},
+  },
   admissionText: {
     fontFamily: FontText.regular,
     color: "#fff",
@@ -176,28 +174,29 @@ header: {
   },
   payNowButton: {
     backgroundColor: "#257500",
-    padding: 12,
-    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+    borderRadius: 15,
     alignItems: "center",
-    marginTop: 8,
+    // marginTop: 8
   },
   payNowText: {
     color: "#fff",
-    fontWeight: "bold",
+    fontWeight: "500",
     fontSize: 16,
+    fontFamily: FontText.regular
   },
   newCard: {
     backgroundColor: "#E7F9E2",
     borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 16, 
+    paddingVertical: 30,
+    marginHorizontal: 16,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
-    elevation: 4,
-    width: 370, 
-    height: 96,
+    elevation: 0,
+    width: '90%', alignSelf: 'center',
     justifyContent: 'center',  // Centers the card vertically
 
   },
@@ -210,27 +209,29 @@ header: {
 
   },
   iconImage: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     resizeMode: "contain",
-    marginRight: 16, 
+    marginRight: 16,
   },
   newCardTextContainer: {
 
   },
   newCardTitle: {
-    fontFamily:FontText.regular,
+    fontFamily: FontText.bold,
     fontSize: 16,
-    fontWeight: "bold",
-    color: "#1a3d32",
+    fontWeight: 'heavy',
+    color: "#101010",
+    lineHeight: 22,
+    textAlign:"center"
   },
   newCardSubtitle: {
-    fontSize: 14,
-    fontFamily:FontText.regular,
-    color: "#1a3d32",
-    marginTop: 0,
+    fontFamily: FontText.bold,
+    fontSize: 16,
+    fontWeight: 'heavy',
+    color: "#101010",
   },
-  
+
 });
 
 export default Payment;

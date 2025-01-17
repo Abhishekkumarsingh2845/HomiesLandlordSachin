@@ -22,20 +22,20 @@ const Propertys = ({ title, location }: PropertyProps) => {
     <TouchableOpacity style={styles.container}>
       <View style={styles.infoSection}>
         <Image source={Img.profile} style={styles.image} />
-        
+
         <View style={styles.textContainer}>
           <Text style={styles.subtitle}>{title}</Text>
           <View style={styles.row}>
             <Text style={styles.subtitle}>{location}</Text>
-           
+
           </View>
         </View>
-        
+
       </View>
 
       <TouchableOpacity style={styles.button}>
-              <Text style={styles.buttonText}>Download</Text>
-            </TouchableOpacity>
+        <Text style={styles.buttonText}>Download</Text>
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 };
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    width: '90%', alignSelf: "center",
 
     backgroundColor: '#ffffff',
     padding: 16,
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-         
+
   },
   subtitle: {
     fontFamily: FontText.regular,
@@ -99,22 +100,22 @@ const styles = StyleSheet.create({
     color: '#7d7d7d',
   },
   button: {
-    backgroundColor: '#FFB83A', 
+    backgroundColor: '#FFB83A',
     borderRadius: 8,
     paddingVertical: 5,
     paddingHorizontal: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 30,   
-    width:85,
-    position:"absolute",
-    right:"3%"
+    height: 30,
+    width: 85,
+    position: "absolute",
+    right: "3%"
   },
   buttonText: {
     fontSize: 12,
     fontFamily: FontText.medium,
     color: '#FFFFFF',
-    
+
   },
 });
 

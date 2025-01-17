@@ -58,7 +58,7 @@ const UserPayments = () => {
             <Text
               style={[
                 styles.tabText,
-                selectedTab === 'Complaints' && { color: '#FFB83A' }, 
+                selectedTab === 'Complaints' && { color: '#FFB83A' },
               ]}
             >
               User Payment
@@ -79,16 +79,16 @@ const UserPayments = () => {
           </TouchableOpacity>
         </View>
       </LinearGradient>
-        <View style={styles.card}>
-        
-      </View>
+      {/* <View style={styles.card}> */}
       {selectedTab === 'Complaints' ? (
         <UserPayment /> // Render Requestcard with specific style for top corners
       ) : (
-        <CashCard /> 
+        <CashCard />
       )}
+      {/* </View> */}
+
       {/* Add the Card below the LinearGradient */}
-      
+
     </View>
   );
 };
@@ -96,14 +96,14 @@ const UserPayments = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
+    backgroundColor: '#D9D9D9'
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   linearGradient: {
-    height: Platform.OS === 'android' ? 225 : 250, // Adjust the height to fit header and tabs
+    height: Platform.OS === 'android' ? 210 : 250, // Adjust the height to fit header and tabs
     justifyContent: 'space-between', // Ensure elements are spaced correctly within the gradient
     paddingBottom: 30, // Add padding to ensure tabs have space
   },
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     fontFamily: FontText.medium,
     lineHeight: 20,
     color: '#F1F1F1'
-},
+  },
   leadTxt: {
     fontSize: 14,
     fontWeight: '700',
@@ -135,12 +135,12 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingVertical: 10,
-    marginHorizontal: 30, 
+    marginHorizontal: 30,
   },
   tabText: {
     fontSize: 16,
     fontWeight: '500',
-    fontFamily:FontText.medium,
+    fontFamily: FontText.medium,
     color: '#F1F1F1', // Default color for unselected tab
   },
   requestCard: {

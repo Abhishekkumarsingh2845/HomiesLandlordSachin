@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity, SafeAreaView, Platform, StatusBar } from 'react-native';
 import { Img } from '../utils/ImagePath';
-import { useNavigation } from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Color } from '../utils/colors';
 import { FontText } from '../utils/CustomFont';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const DrawerContent = () => {
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
+
+    const handleLogout = () => {
+        navigation.dispatch(DrawerActions.closeDrawer());
+        setTimeout(() => {
+            navigation.navigate('HomeTabNavigator', {
+                screen: 'Home',
+                params: { isFromlogOut: true }
+            });
+
+        }, 300);
+    };
+
+
     return (
         <SafeAreaView style={styles.container}>
             {/* Drawer Header */}
@@ -94,12 +107,15 @@ const DrawerContent = () => {
             </TouchableOpacity>
             <TouchableOpacity
                 style={styles.drawerItem}
-                onPress={() => {
-                    navigation.reset({
-                        index: 0, 
-                        routes: [{ name: 'AuthNavigator', params: { screen: 'Login'}}],  
-                    });
-                }}
+                // onPress={() => {
+                // navigation.reset({
+                //     index: 0, 
+                //     routes: [{ name: 'AuthNavigator', params: { screen: 'Login'}}],  
+                // });
+
+
+                // }}
+                onPress={handleLogout}
             >
                 <View style={styles.itemIconConatiner}>
                     <Text style={styles.drawerItemText}>Logout </Text>

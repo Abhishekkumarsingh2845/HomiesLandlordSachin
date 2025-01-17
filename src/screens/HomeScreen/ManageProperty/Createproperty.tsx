@@ -44,6 +44,7 @@ const Createproperty = () => {
     const handleCheckboxChange = (selectedValues: string[]) => {
         console.log('Selected values:', selectedValues);
     };
+    const [deopvisible, setDropIsVisible] = useState(false);
 
     return (
         <View style={styles.container}>
@@ -147,7 +148,7 @@ const Createproperty = () => {
                             </View>
                         </View>
                     </View>
-                    <Dropdown
+                    {/* <Dropdown
                         style={[styles.dropdown, isFocus && { borderColor: Color.primary }]}
                         placeholderStyle={styles.placeholderStyle}
                         selectedTextStyle={styles.selectedTextStyle}
@@ -168,13 +169,24 @@ const Createproperty = () => {
                             setIsFocus(false);
                         }}
 
-                    />
-                    {value === '2' && (<>
-                        <View>
-                            <Text style={styles.Owner}>Monthly</Text>
+                    /> */}
+                    <View>
+                        <TouchableOpacity style={styles.content} onPress={() => setDropIsVisible(!deopvisible)} >
+                            <Text style={styles.nonAc}>Two Sharing</Text>
+                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                                <Image
+                                    source={Img.rytArrow}
+                                    style={[styles.rytArrow, { transform: [{ rotate: deopvisible ?  '90deg'  : '270deg' }] }]}
+                                />
+                            </View>
+                        </TouchableOpacity>
+                    </View>
+                    {deopvisible  && (<>
+                        <View style={{ paddingHorizontal: 10 }}>
+                            <Text style={[styles.nonActxt,{paddingBottom:5}]}>Monthly</Text>
                             <View style={{ flexDirection: "row", alignItems: "center" }}>
                                 <View>
-                                    <Text style={styles.nonAc} >Non-AC</Text>
+                                    <Text style={styles.nonAc}>AC</Text>
                                 </View>
                                 <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
                                     <TextInput
@@ -185,7 +197,7 @@ const Createproperty = () => {
                             </View>
                             <View style={{ flexDirection: "row", alignItems: "center" }}>
                                 <View>
-                                    <Text style={styles.nonAc} >AC</Text>
+                                    <Text style={styles.nonAc}>Non-AC</Text>
                                 </View>
                                 <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
                                     <TextInput
@@ -195,12 +207,11 @@ const Createproperty = () => {
 
                             </View>
                         </View>
-
-                        <View>
-                            <Text style={styles.Owner}>Yearly</Text>
+                        <View style={{ paddingHorizontal: 10 }}>
+                            <Text style={[styles.nonActxt,{paddingBottom:5}]}>Yearly</Text>
                             <View style={{ flexDirection: "row", alignItems: "center" }}>
                                 <View>
-                                    <Text style={styles.nonAc} >Non-AC</Text>
+                                    <Text style={styles.nonAc}>AC</Text>
                                 </View>
                                 <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
                                     <TextInput
@@ -211,7 +222,7 @@ const Createproperty = () => {
                             </View>
                             <View style={{ flexDirection: "row", alignItems: "center" }}>
                                 <View>
-                                    <Text style={styles.nonAc} >AC</Text>
+                                    <Text style={styles.nonAc}>Non-AC</Text>
                                 </View>
                                 <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
                                     <TextInput
@@ -305,7 +316,7 @@ const Createproperty = () => {
                     <View>
                         <Text style={[styles.Owner, { paddingBottom: 8 }]}>Food menu</Text>
                         <Dropdown
-                            style={[styles.dropdown, isFocus && { borderColor: Color.primary }]}
+                            style={[styles.dropdown, isFocus && { borderColor: Color.primary }, { paddingHorizontal: 3 }]}
                             placeholderStyle={styles.placeholderStyle}
                             selectedTextStyle={styles.selectedTextStyle}
                             inputSearchStyle={styles.inputSearchStyle}
@@ -315,7 +326,7 @@ const Createproperty = () => {
                             maxHeight={300}
                             labelField="label"
                             valueField="value"
-                            placeholder={!isFocus ? 'Two Sharing' : '...'}
+                            placeholder={!isFocus ? 'Veg' : '...'}
                             searchPlaceholder="Search..."
                             value={value}
                             onFocus={() => setIsFocus(true)}
@@ -423,7 +434,7 @@ const styles = StyleSheet.create({
     },
     linearGradient: {
         // flex: 1,
-        height: 90
+        height: 105
     },
     header: {
         flexDirection: "row",
@@ -621,5 +632,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         marginLeft: "auto"
+    },
+    nonActxt: {
+        fontSize: 14,
+        fontWeight: "500",
+        fontFamily: FontText.medium,
+        lineHeight: 24,
+        color: '#101010',
+        letterSpacing: 0.1
     }
 })

@@ -80,10 +80,10 @@ const FindProperty = () => {
                 setIsModalVisible(!isModalVisible);
                 break;
             case 'Edit':
-                navigation.navigate('PropertyNavigator', {screen : 'EditProperty'});
+                navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
                 break;
             case 'Property Full':
-                navigation.navigate('PropertyNavigator', {screen : 'PropertyDetail'});
+                navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
                 break;
             default:
                 break;
@@ -140,12 +140,6 @@ const FindProperty = () => {
                                                     label="Property Full"
                                                 />
                                             </View>
-                                            {/* <TouchableOpacity
-                                                style={styles.closeButton}
-                                                onPress={() => setShowOptions(false)}
-                                            >
-                                                <Text style={styles.closeButtonText}>Close</Text>
-                                            </TouchableOpacity> */}
                                         </View>}
                                 </View>
                             </View>
@@ -199,6 +193,7 @@ const FindProperty = () => {
                 renderItem={({ item }) => rendetItem(item)}
                 keyExtractor={(item) => item.id?.toString()}
                 ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}
+                ListFooterComponent={() => <View style={{ marginBottom: 50 }} />}
             />
         </>
     )

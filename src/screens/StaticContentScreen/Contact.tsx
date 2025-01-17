@@ -29,7 +29,7 @@ const Contact = () => {
                         />
                     </TouchableOpacity>
                     <View>
-                        <Text style={styles.leadTxt}>Rate & Review</Text>
+                        <Text style={styles.leadTxt}>Contact Us</Text>
                     </View>
                 </View>
             </LinearGradient>
@@ -50,7 +50,7 @@ const Contact = () => {
                     contactInfo="+1 80 80 8888 001"
                 />
                 <ContactDetail
-                    title="We’re Here to Help!"
+                    title="Email Us"
                     message={
                         'Connect with our support team directly for immediate assistance'
                     }

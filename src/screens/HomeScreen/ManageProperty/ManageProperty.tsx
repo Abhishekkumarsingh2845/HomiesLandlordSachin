@@ -26,10 +26,8 @@ const ManageProperty = () => {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 10 : insets.top + 30
                 }]}>
                     <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        // onPress={() => navigation.navigate('HomeNavigator', {
-                        //     screen: 'home',
-                        // })}
-                        onPress={() => navigation.goBack()}
+                        onPress={() => navigation.navigate('HomeTabNavigator', { screen: 'Home' })}
+                        // onPress={() => navigation.goBack()}
                     >
                         <Image
                             source={Img.goback}

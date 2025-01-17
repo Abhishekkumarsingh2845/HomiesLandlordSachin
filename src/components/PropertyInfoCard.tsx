@@ -178,8 +178,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nearbyplacescontainer: {
+    width:'90%',
+    flexWrap:'wrap',
     flexDirection: 'row',
+    alignItems:"center",
     marginVertical: 15,
+    marginRight:10
   },
   overviewline: {
     marginTop: 5,

@@ -7,8 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FontText } from '../../utils/CustomFont'
 import { useNavigation } from '@react-navigation/native'
 import PrimaryBtn from '../../components/PrimaryBtn'
-import HomeNavigator from '../../navigations/HomeNavigator'
-import RequestCard from '../../components/RequestCard'
+
 import Disputecard from '../../components/DisputeCard'
 
 const Disputes = () => {
@@ -87,7 +86,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     linearGradient: {
-        height: 105
+        height: Platform.OS === 'android' ? 90 : 105
     },
     menu: {
         width: 24,

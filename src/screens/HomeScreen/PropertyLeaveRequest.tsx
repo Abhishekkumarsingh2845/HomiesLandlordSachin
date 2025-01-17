@@ -39,14 +39,14 @@ const PropertyLeaveRequest  = () => {
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>Jack@gmail.com +1 675 443 22</Text>
+          <Text style={styles.emails}>Jack@gmail.com +1 675 443 22</Text>
 
         </View>
         
       </View>
       <View style={styles.borderView} />
       <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
-        <Text style={styles.doc}>Complaints ID </Text>
+        <Text style={styles.doc}>Property Details</Text>
         <Text style={styles.email}>ID : 9776543</Text>
         <Text style={styles.email}>Name : Stanza Living Hostel</Text>
         <Text style={styles.email}>Type : Hostel</Text>
@@ -64,10 +64,10 @@ const PropertyLeaveRequest  = () => {
                       </View>
        <TouchableOpacity style={styles.touchableRow}>
        <View>
-                              <Text style={styles.overView}>Due Amount</Text>
+                              <Text style={styles.Due}>Due Amount</Text>
                           </View>
                           <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                              <Text style={[styles.overView, { paddingHorizontal: 4 }]}>5000/-</Text>
+                              <Text style={[styles.Due, { paddingHorizontal: 4 }]}>5000/-</Text>
                     
                           </View>
             </TouchableOpacity>
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     height: 82,
 },
   linearGradient: {
-    height: Platform.OS === 'android' ? 160 : 180,
+    height: Platform.OS === 'android' ? 200 : 180,
   },
   menu: {
     width: 24,
@@ -138,11 +138,10 @@ const styles = StyleSheet.create({
   },
   Daniela: {
     fontSize: 14,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '600',
     color: Color.black,
     textAlign: 'center',
-    paddingVertical: 10,
   },
   email: {
     fontSize: 14,
@@ -150,6 +149,13 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: '#7D7D7D',
     marginTop:5,
+    paddingVertical:2,
+    lineHeight: 18,
+  },
+  emails: {
+    fontSize: 14,
+    fontFamily: FontText.light,
+    color: '#7D7D7D',
     lineHeight: 18,
   },
   circleImg: {
@@ -170,7 +176,7 @@ const styles = StyleSheet.create({
   },
   doc: {
     fontSize: 16,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '500',
     color: Color.black,
     lineHeight: 20,
@@ -201,12 +207,19 @@ const styles = StyleSheet.create({
     padding: 5, // Optional: gives space between the border and the TextInput
     },
     overView: {
-        fontFamily: FontText.medium,
-        fontSize: 14,
+        fontFamily: FontText.bold,
+        fontSize: 16,
         fontWeight: "500",
         lineHeight: 20,
 
     },
+    Due: {
+      fontFamily: FontText.regular,
+      fontSize: 14,
+      fontWeight: "500",
+      lineHeight: 20,
+
+  },
     today: {
         fontFamily: FontText.light,
         fontSize: 12,
@@ -227,12 +240,12 @@ const styles = StyleSheet.create({
         borderWidth: 1,
       },
       acceptButton: { 
-        backgroundColor: '#ffa726', 
+        backgroundColor: '#FFB83A', 
         padding: 0, 
         borderRadius: 8, 
         marginRight: 10,
-        width: 148, 
-        height: 35, 
+        width: 144, 
+        height: 39, 
         justifyContent: 'center', 
         alignItems: 'center',
       },
@@ -243,8 +256,8 @@ const styles = StyleSheet.create({
         fontFamily:FontText.light,
         borderWidth: 1,  
         borderColor: '#ffa726', 
-        width: 148, 
-        height: 35, 
+        width: 144, 
+        height: 39, 
         justifyContent: 'center', 
         alignItems: 'center',
       },

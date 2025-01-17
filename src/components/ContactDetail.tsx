@@ -50,9 +50,10 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 14,
-        fontFamily: 'FontText.medium',
+        fontFamily: FontText.medium,
         lineHeight: 24,
         color: '#000000',
+        fontWeight:'500'
     },
     msgtxt: {
         letterSpacing: 0.5,
@@ -60,12 +61,12 @@ const styles = StyleSheet.create({
         fontFamily: FontText.regular,
         lineHeight: 16,
         color: '#5F5F5FCC',
-        
+        fontWeight:'400'
     },
     detailinfo: {
         marginTop: 5,
         fontSize: 14,
-        fontFamily: 'FontText.medium',
+        fontFamily: FontText.medium,
         lineHeight: 24,
         color: '#000000',
         fontWeight:'400'

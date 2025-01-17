@@ -9,6 +9,7 @@ import { useNavigation } from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
 import RecentCard from '../../components/RecentCard';
 import MonthCard from '../../components/MonthCard';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const RentedUser  = () => {
   const insets = useSafeAreaInsets();
@@ -21,9 +22,20 @@ const RentedUser  = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
+      <LinearGradient
+        colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+            },
+          ]}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -31,56 +43,58 @@ const RentedUser  = () => {
           </View>
         </View>
       </LinearGradient>
-      <View style={styles.userDetail}>
-        <Image source={Img.userImage} style={styles.user} />
-      </View>
-      <View>
-        <Text style={styles.Daniela}>Daniela Chikitani</Text>
-        <Text style={styles.Daniela}>Due Amount : 450/-</Text>
-
-      </View>
-      <View style={styles.subContent}>
-        <View>
-          <Text style={styles.email}>Jack@gmail.com +1 675 443 22</Text>
-
+   
+        <View style={styles.userDetail}>
+          <Image source={Img.userImage} style={styles.user} />
         </View>
-        
-      </View>
-      <View style={styles.borderView} />
-      <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
-      <Text style={styles.doc}>Warden Detail</Text>
-      <Text style={styles.email}>Name - Rohan</Text>
-        <Text style={styles.email}>Phone No - 8876543256</Text>
-        <Text style={styles.docs}>Property Details </Text>
-        <Text style={styles.email}>ID : 9776543</Text>
-        <Text style={styles.email}>Name : Stanza Living Hostel</Text>
-        <Text style={styles.email}>Type : Hostel</Text>
-        <Text style={styles.email}>Seater : 5 Seater</Text>
+        <View>
+          <Text style={styles.Daniela}>Daniela Chikitani</Text>
+          <Text style={styles.Daniela}>Due Amount : 450/-</Text>
+        </View>
+        <View style={styles.subContent}>
+          <View>
+            <Text style={styles.email}>Jack@gmail.com +1 675 443 22</Text>
+          </View>
+        </View>
+        <View style={styles.borderView} />
 
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, marginBottom: 10}}>
-                          <View>
-                              <Text style={styles.overView}>Monthly Rent</Text>
-                          </View>
-                          <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                              <Text style={[styles.today, { paddingHorizontal: 4 }]}>Rent - 5000/-</Text>
-                    
-                          </View>
-                      </View>
-       <TouchableOpacity style={styles.touchableRow}>
-       <View>
-                              <Text style={styles.overView}>Due Amount</Text>
-                          </View>
-                          <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                              <Text style={[styles.overView, { paddingHorizontal: 4 }]}>5000/-</Text>
-                    
-                          </View>
-            </TouchableOpacity>
-            <View>
-                <MonthCard/>
-            </View>
-
-            </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
+          <Text style={styles.doc}>Warden Detail</Text>
+          <Text style={styles.email}>Name - Rohan</Text>
+          <Text style={styles.email}>Phone No - 8876543256</Text>
+          <Text style={styles.docs}>Property Details </Text>
+          <Text style={styles.email}>ID : 9776543</Text>
+          <Text style={styles.email}>Name : Stanza Living Hostel</Text>
+          <Text style={styles.email}>Type : Hostel</Text>
+          <Text style={styles.email}>Seater : 5 Seater</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: '90%',
+            alignSelf: 'center',
+            marginTop: 30,
+            marginBottom: 10,
+          }}>
+          <View>
+            <Text style={styles.doc}>Monthly Rent</Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginLeft: 'auto',
+            }}>
+            <Text style={[styles.today, {paddingHorizontal: 4}]}>
+              Rent - 5000/-
+            </Text>
+          </View>
+        </View>
+        <MonthCard />
+      </ScrollView>
+    </View>
   );
 };
 
@@ -99,7 +113,7 @@ const styles = StyleSheet.create({
     height: 82,
 },
   linearGradient: {
-    height: Platform.OS === 'android' ? 160 : 180,
+    height: Platform.OS === 'android' ? 200 : 180,
   },
   menu: {
     width: 24,
@@ -124,17 +138,24 @@ const styles = StyleSheet.create({
   },
   userDetail: {
     alignSelf: 'center',
-    marginTop: -70,
+    marginTop:-70
   },
   Daniela: {
     fontSize: 14,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '600',
     color: Color.black,
     textAlign: 'center',
-    paddingVertical: 10,
   },
   email: {
+    fontSize: 14,
+    fontFamily: FontText.light,
+    fontWeight: '400',
+    color: '#7D7D7D',
+    paddingVertical:2,
+    lineHeight: 18,
+  },
+  emails: {
     fontSize: 14,
     fontFamily: FontText.light,
     fontWeight: '400',
@@ -160,13 +181,16 @@ const styles = StyleSheet.create({
   },
   doc: {
     fontSize: 16,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '500',
     color: Color.black,
+    marginBottom:3,
     lineHeight: 20,
   },
   docs: {
     fontSize: 16,
+    marginBottom:3,
+
     fontFamily: FontText.medium,
     fontWeight: '500',
     color: Color.black,

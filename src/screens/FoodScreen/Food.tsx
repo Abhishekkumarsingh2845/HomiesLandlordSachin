@@ -9,14 +9,32 @@ import { Img } from '../../utils/ImagePath';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import FoodCard from "../../components/FoodCard";
 import TabLayouts from "../../components/TabLayouts";
+import { Dropdown } from 'react-native-element-dropdown';
+import { deviceWidth } from '../../utils/utli';
 
+
+const data = [
+  { label: 'Royal PG5, Gurgaon', value: '1' },
+  
+];
 
 const Food = () => {
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);  
+const [value, setValue] = useState(null);
+    const [isFocus, setIsFocus] = useState(false);
 
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-
+    const renderLabel = () => {
+      if (value || isFocus) {
+        return (
+          <Text style={[styles.label, isFocus && { color: 'blue' }]}>
+            Dropdown label
+          </Text>
+        );
+      }
+      return null;
+    };
 
   // Function to handle tab change
   const handleTabChange = (tab: string) => {
@@ -25,74 +43,98 @@ const Food = () => {
   const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat','Sun',];
 
   return (
-
     <View style={styles.container}>
       <StatusBar
         backgroundColor={'transparent'}
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']}
+      <LinearGradient
+        colors={['#010101', '#484848']}
         style={styles.linearGradient}>
-        <View style={[styles.header, {
-          paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-            + 40
-        }]}>
-          <View style={{ marginHorizontal: 15 }}>
-            <Image
-              source={Img.menu}
-              style={styles.menu}
-            />
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+            },
+          ]}>
+          <View style={{marginHorizontal: 15}}>
+            <Image source={Img.menu} style={styles.menu} />
           </View>
           <View>
-            <Image
-              source={Img.splashscr}
-              style={styles.splash}
-            />
+            <View>
+              <Image source={Img.splashscr} style={styles.splash} />
+              <Dropdown
+                style={[
+                  styles.dropdown,
+                  isFocus && {borderColor: 'blue'},
+                  {height: 21},
+                  {width: 155},
+                ]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                data={data}
+                search
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder={!isFocus ? 'Royal PG5, Gurgaon' : '...'}
+                searchPlaceholder="Search..."
+                value={value}
+                onFocus={() => setIsFocus(true)}
+                onBlur={() => setIsFocus(false)}
+                onChange={item => {
+                  setValue(item.value);
+                  setIsFocus(false);
+                }}
+                renderLeftIcon={() => (
+                  <Image
+                    source={Img.loc}
+                    style={styles.loc}
+                    resizeMode="contain"
+                  />
+                )}
+              />
+            </View>
           </View>
-          <View style={{ marginLeft: "auto" }}>
-            <Image
-              source={Img.bell}
-              style={styles.splash}
-            />
+          <View style={{marginLeft: 'auto'}}>
+            <Image source={Img.bell} style={styles.splash} />
           </View>
         </View>
-
+        <View></View>
       </LinearGradient>
-      <TabLayouts/>
 
-      
+
+
+      <TabLayouts />
+
       <View style={styles.containers}>
-        <View style={styles.tabContainers}>
-          <View style={styles.tabsBackground}> 
+          <View style={styles.tabsBackground}>
             {days.map((day, index) => (
               <TouchableOpacity
                 key={index}
-                style={[
-                  styles.tabs,
-                  selectedDay === day && styles.selectedTab, 
-                ]}
-                onPress={() => setSelectedDay(day)} 
-              >
+                style={[styles.tabs, selectedDay === day && styles.selectedTab]}
+                onPress={() => setSelectedDay(day)}>
                 <Text
                   style={[
                     styles.tabTexts,
-                    selectedDay === day && styles.selectedTabText, 
-                  ]}
-                >
+                    selectedDay === day && styles.selectedTabText,
+                  ]}>
                   {day}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-        </View>
       </View>
+
+
+
       <FoodCard />
-
-      
     </View>
-
-
   );
 };
 
@@ -113,7 +155,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linearGradient: {
-    height: 117,
+    height: 160,
   },
   menu: {
     width: 24,
@@ -274,27 +316,35 @@ marginHorizontal:20,
 
 
   containers: {
-    
-    marginHorizontal:20
+    marginHorizontal:deviceWidth*0.05
 
   },
   tabContainers: {
+
   },
   tabsBackground: {
     backgroundColor: Color.primary, 
-    borderRadius: 15,
-    padding: 5,
+    borderRadius:15,
+    // padding: 5,
+    alignItems:"center",
+    justifyContent:"center",
     flexDirection: 'row',
+    // paddingHorizontal:deviceWidth*0.01
   },
   tabs: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    // paddingVertical: 10,
+    // paddingHorizontal: 10,
+    // backgroundColor:"red",
+    height:55,
+    width:deviceWidth*0.90/7.5,
     alignItems: 'center',
-    borderRadius: 15,
     justifyContent: 'center',
+  
   },
   selectedTab: {
     backgroundColor: 'white',
+    borderRadius:10,
+    height:40
   },
   tabTexts: {
     fontSize: 16,
@@ -310,6 +360,57 @@ marginHorizontal:20,
     fontSize: 18,
     fontWeight: 'bold',
   },
+
+
+
+  dropdowns: {
+    height: 20,
+    backgroundColor:'#FFFFFF',
+  borderColor:'#E6E6E6',
+  borderWidth:1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+  },
+  dropdown: {
+    height: 50,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    backgroundColor:'#F0F0F0',
+
+  },
+ 
+  icon: {
+    marginRight: 5,
+  },
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 22,
+    top: 8,
+    zIndex: 999,
+    paddingHorizontal: 8,
+    fontSize: 14,
+  },
+  placeholderStyle: {
+    fontSize: 11,
+    color:"#7D7D7D"
+  },
+  selectedTextStyle: {
+    fontSize: 11,
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
+  loc:{
+    width:14,
+    height:16,
+    marginEnd:2
+  }
 
 
 });

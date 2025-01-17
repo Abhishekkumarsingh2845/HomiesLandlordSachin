@@ -32,6 +32,8 @@ const AddUserScreen = () => {
         { id: 3, image: Img.pool },
 
     ];
+
+    const [deopvisible, setDropIsVisible] = useState(false);
     return (
         <View style={styles.container}>
             <StatusBar
@@ -106,35 +108,52 @@ const AddUserScreen = () => {
                     <TextInput style={styles.input} placeholder="Hostel" />
                 </View>
                 <View>
-                    <Text style={styles.name}>Sharing</Text>
-                    <TextInput style={styles.input} placeholder="Double Sharing" />
+                    <Text style={[styles.name,{marginBottom:8}]}>Sharing</Text>
 
-                    <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 0, marginBottom: 10 }}>
-                        <View style={styles.checkboxRow}>
-                            <TouchableOpacity onPress={handleCheckboxChange} style={styles.checkbox}>
-                                {isChecked && <View style={styles.innerCheckbox} />}
-                            </TouchableOpacity>
-                            <Text style={styles.text}>AC</Text>
-                        </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                            <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
-
-                        </View>
+                    {/* <TextInput style={styles.input} placeholder="Double Sharing" /> */}
+                    <View>
+                        <TouchableOpacity style={[styles.content,{marginBottom:10}]} onPress={() => setDropIsVisible(!deopvisible)} >
+                            <Text style={[styles.sharing]}>Double Sharing</Text>
+                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                                <Image
+                                    source={Img.rytArrow}
+                                    style={[styles.rytArrow, { transform: [{ rotate: deopvisible ? '90deg' : '270deg' }] }]}
+                                />
+                            </View>
+                        </TouchableOpacity>
                     </View>
+              
 
-                    <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 0, marginBottom: 10 }}>
-                        <View style={styles.checkboxRow}>
-                            <TouchableOpacity onPress={handleCheckboxChange} style={styles.checkbox}>
-                                {isChecked && <View style={styles.innerCheckbox} />}
-                            </TouchableOpacity>
-                            <Text style={styles.text}>Non-AC</Text>
+                    {deopvisible && <>
+                        <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 0, marginBottom: 0}}>
+                            <View style={styles.checkboxRow}>
+                                <TouchableOpacity onPress={handleCheckboxChange} style={styles.checkbox}>
+                                    {isChecked && <View style={styles.innerCheckbox} />}
+                                </TouchableOpacity>
+                                <Text style={styles.text}>AC</Text>
+                            </View>
+                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                                <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
+
+                            </View>
+
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                            <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 0, marginBottom: 10 }}>
+                            <View style={styles.checkboxRow}>
+                                <TouchableOpacity onPress={handleCheckboxChange} style={styles.checkbox}>
+                                    {isChecked && <View style={styles.innerCheckbox} />}
+                                </TouchableOpacity>
+                                <Text style={styles.text}>Non-AC</Text>
+                            </View>
+                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                                <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
+
+                            </View>
 
                         </View>
+                    </>
+                    }
 
-                    </View>
                     <TextInput style={styles.input} placeholder="Three Sharing" />
                     <TextInput style={styles.input} placeholder="Five Sharing" />
 
@@ -477,8 +496,8 @@ const styles = StyleSheet.create({
         color: '#7D7D7D'
     },
     btn: {
-        alignSelf:"center",
-        marginVertical:10,
+        alignSelf: "center",
+        marginVertical: 10,
         backgroundColor: '#757575',
         borderRadius: 12,
         paddingVertical: 12,
@@ -508,4 +527,47 @@ const styles = StyleSheet.create({
         lineHeight: 20,
         color: Color.white
     },
+    nonAc: {
+        fontSize: 14,
+        fontWeight: "500",
+        fontFamily: FontText.medium,
+        lineHeight: 24,
+        letterSpacing: 0.1,
+        color: Color.clr73
+    },
+
+    rytArrow: {
+        width: 12,
+        height: 12,
+        resizeMode: "contain",
+        marginRight: 5,
+        tintColor:'#5F6368'
+    },
+    content: {
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: Color.white,
+        width: '100%',
+        borderRadius: 6,
+        height: 50,
+        paddingHorizontal: 10,
+        borderColor:'#E6E6E6',
+        borderWidth:1
+    },
+    nonActxt: {
+        fontSize: 14,
+        fontWeight: "500",
+        fontFamily: FontText.medium,
+        lineHeight: 24,
+        color: '#101010',
+        letterSpacing: 0.1
+    },
+    sharing:{
+        fontSize: 14,
+        fontWeight: "500",
+        fontFamily: FontText.regular,
+        lineHeight: 18,
+        color: Color.clr73,
+        letterSpacing: 0.1 
+    }
 })

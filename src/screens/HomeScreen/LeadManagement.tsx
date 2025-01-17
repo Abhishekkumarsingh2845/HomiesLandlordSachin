@@ -49,7 +49,7 @@ const LeadManagement = () => {
         return (
             <View style={styles.itemContainer}>
                 <View>
-                    <View style={{ flexDirection: "row", paddingHorizontal: 10 }}>
+                    <View style={{ flexDirection: "row", paddingLeft: 15,alignItems:"center"}}>
                         <View>
                             <Image
                                 source={item?.img}
@@ -58,7 +58,7 @@ const LeadManagement = () => {
                         </View>
                         <View>
                             <View style={{ flexDirection: "row", width: "90%" }}>
-                                <View style={{ paddingHorizontal: 10 }}>
+                                <View style={{ paddingHorizontal: 20 }}>
                                     <Text style={styles.name}>{item?.name}</Text>
                                 </View>
                                 <View style={{ marginLeft: 'auto' }}>
@@ -68,7 +68,7 @@ const LeadManagement = () => {
                                     />
                                 </View>
                             </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', width: '90%', justifyContent: "space-around", marginVertical: 3 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', width: '80%', justifyContent: "space-around", marginVertical: 3 }}>
                                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                                     <Image
                                         source={Img.call}
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
         borderBottomColor: '#F0EBEB',
         borderRadius: 12,
         backgroundColor: Color.white,
-        paddingVertical: 20,
+        paddingVertical: 18,
         boxShadow: '-1px 4px 4px rgba(0, 0, 0, 0.25)'
     },
     name: {

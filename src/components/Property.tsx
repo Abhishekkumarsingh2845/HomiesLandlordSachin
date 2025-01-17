@@ -66,6 +66,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
+    width:'95%',
+    alignSelf:"center"
   },
   infoSection: {
     flexDirection: 'row',
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   amountText: {
     fontSize: 12,
     fontFamily: FontText.regular,
-    color: '#ff3d00',
+    color: '#DC4747',
   },
   item: {
     alignItems: 'center',

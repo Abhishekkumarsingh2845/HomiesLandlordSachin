@@ -31,7 +31,7 @@ const CashCard = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
+  container: {paddingVertical: 16,paddingHorizontal:15 },
   card: { backgroundColor: '#fff', padding: 16, marginBottom: 16, borderRadius: 8, elevation: 4 },
   name: { fontSize: 14, fontFamily:FontText.medium, marginBottom: 0 },
   actions: { flexDirection: 'row', marginTop: 10 },
