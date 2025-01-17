@@ -22,7 +22,7 @@ const RadioButtonGroup: React.FC = () => {
                 ]}
                 onPress={() => handleSelect('boys')}>
                 <Image
-                    source={Img.girl}
+                    source={Img.boy}
                     style={[styles.boy, { tintColor: selectedOption === 'boys' ? 'white' : 'gray' }]}
                 />
                 <Text style={[styles.text, selectedOption === 'boys' && { color: 'white' }]}>Boys</Text>
@@ -48,7 +48,7 @@ const RadioButtonGroup: React.FC = () => {
                 ]}
                 onPress={() => handleSelect('girls')}>
                 <Image
-                    source={Img.boy}
+                    source={Img.girl}
                     style={[styles.boy, { tintColor: selectedOption === 'girls' ? 'white' : 'gray' }]}
                 />
                 <Text style={[styles.text, selectedOption === 'girls' && { color: 'white' }]}>Girls</Text>

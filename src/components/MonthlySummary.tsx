@@ -47,7 +47,7 @@ const MonthlySummary = () => {
         );
     }
 
-  
+
 
 
     return (
@@ -75,6 +75,7 @@ const MonthlySummary = () => {
                     paddingHorizontal
                         : 10
                 }} />}
+                ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
             />
         </View>
     )
