@@ -16,8 +16,6 @@ const Home = ({ route }) => {
     const [modalVisible, setModalVisible] = useState(false);
     const insets = useSafeAreaInsets();
     const isFromlogOut = route?.params?.isFromlogOut ?? false;
-    console.log("isFromlogOut", isFromlogOut);
-
 
     useEffect(() => {
         if (isFromlogOut) {
@@ -151,7 +149,7 @@ const Home = ({ route }) => {
                 </View>
                 <View>
                     <FlatList
-                        contentContainerStyle={{ marginHorizontal: 15 }}
+                        contentContainerStyle={{ marginHorizontal: 15}}
                         horizontal
                         showsHorizontalScrollIndicator={false}
                         data={data}
@@ -159,8 +157,9 @@ const Home = ({ route }) => {
                         keyExtractor={(item) => item.id?.toString()}
                         ItemSeparatorComponent={() => <View style={{
                             paddingHorizontal
-                                : 10
+                                : 10,
                         }} />}
+                        ListFooterComponent={() => <View  style={{marginHorizontal:20}}/>}
                     />
                 </View>
 

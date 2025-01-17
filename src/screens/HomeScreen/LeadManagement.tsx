@@ -86,7 +86,7 @@ const LeadManagement = () => {
                                     </View>
                                 </View>
                             </View>
-                            <View style={{ paddingHorizontal: 20 }}>
+                            <View style={{ paddingHorizontal: 22 }}>
                                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                                     <Image
                                         source={Img.hotel}

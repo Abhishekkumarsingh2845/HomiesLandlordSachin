@@ -183,7 +183,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems:"center",
     marginVertical: 15,
-    marginRight:10
+    marginRight:10,
+    marginLeft:-5
   },
   overviewline: {
     marginTop: 5,
