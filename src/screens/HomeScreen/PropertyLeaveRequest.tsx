@@ -1,17 +1,27 @@
-import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  Image,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
-import { Color } from '../../utils/colors';
-import { Img } from '../../utils/ImagePath'; // Ensure your images are in this file
+import {Color} from '../../utils/colors';
+import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FontText } from '../../utils/CustomFont';
-import { useNavigation } from '@react-navigation/native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {FontText} from '../../utils/CustomFont';
+import {useNavigation} from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
 
-const PropertyLeaveRequest  = () => {
+const PropertyLeaveRequest = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
- 
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -19,9 +29,20 @@ const PropertyLeaveRequest  = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
+      <LinearGradient
+        colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+            },
+          ]}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -35,66 +56,90 @@ const PropertyLeaveRequest  = () => {
       <View>
         <Text style={styles.Daniela}>Daniela Chikitani</Text>
         <Text style={styles.Daniela}>Due Amount : 450/-</Text>
-
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>Jack@gmail.com +1 675 443 22</Text>
-
+          <Text style={styles.emails}>Jack@gmail.com +1 675 443 22</Text>
         </View>
-        
       </View>
       <View style={styles.borderView} />
-      <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
-        <Text style={styles.doc}>Complaints ID </Text>
+      <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
+        <Text style={styles.doc}>Property Details</Text>
         <Text style={styles.email}>ID : 9776543</Text>
         <Text style={styles.email}>Name : Stanza Living Hostel</Text>
         <Text style={styles.email}>Type : Hostel</Text>
         <Text style={styles.email}>Seater : 5 Seater</Text>
-
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, marginBottom: 10}}>
-                          <View>
-                              <Text style={styles.overView}>Monthly Rent</Text>
-                          </View>
-                          <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                              <Text style={[styles.today, { paddingHorizontal: 4 }]}>Rent - 5000/-</Text>
-                    
-                          </View>
-                      </View>
-       <TouchableOpacity style={styles.touchableRow}>
-       <View>
-                              <Text style={styles.overView}>Due Amount</Text>
-                          </View>
-                          <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                              <Text style={[styles.overView, { paddingHorizontal: 4 }]}>5000/-</Text>
-                    
-                          </View>
-            </TouchableOpacity>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          width: '90%',
+          alignSelf: 'center',
+          marginTop: 30,
+          marginBottom: 10,
+        }}>
+        <View>
+          <Text style={styles.overView}>Monthly Rent</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginLeft: 'auto',
+          }}>
+          <Text style={[styles.today, {paddingHorizontal: 4}]}>
+            Rent - 5000/-
+          </Text>
+        </View>
+      </View>
+      <TouchableOpacity style={styles.touchableRow}>
+        <View>
+          <Text style={styles.Due}>Due Amount</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginLeft: 'auto',
+          }}>
+          <Text style={[styles.Due, {paddingHorizontal: 4}]}>5000/-</Text>
+        </View>
+      </TouchableOpacity>
 
-
-    <View 
-    style={{  flexDirection: "row",position: "absolute", bottom: 40, width: "100%", alignItems: "center",        justifyContent: 'center', 
-    }}>
-                  <TouchableOpacity style={styles.acceptButton}
-                   onPress={() => navigation.navigate('HomeNavigator', {
-                    screen: 'RentedUser',
-                })}>
-                  <Text style={styles.buttonText1}>Accept</Text>
-
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.rejectButton}
-                 onPress={() => navigation.navigate('HomeNavigator', {
-                    screen: 'Rejection',
-                })}>
-                  <Text style={styles.buttonText}>Reject</Text>
-                </TouchableOpacity>
-            </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          position: 'absolute',
+          bottom: 40,
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <TouchableOpacity
+          style={styles.acceptButton}
+          onPress={() =>
+            navigation.navigate('HomeNavigator', {
+              screen: 'RentedUser',
+            })
+          }>
+          <Text style={styles.buttonText1}>Accept</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.rejectButton}
+          onPress={() =>
+            navigation.navigate('HomeNavigator', {
+              screen: 'Rejection',
+            })
+          }>
+          <Text style={styles.buttonText}>Reject</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
-export default PropertyLeaveRequest ;
+export default PropertyLeaveRequest;
 
 const styles = StyleSheet.create({
   container: {
@@ -107,9 +152,9 @@ const styles = StyleSheet.create({
   image: {
     width: 98,
     height: 82,
-},
+  },
   linearGradient: {
-    height: Platform.OS === 'android' ? 160 : 180,
+    height: Platform.OS === 'android' ? 200 : 180,
   },
   menu: {
     width: 24,
@@ -138,18 +183,24 @@ const styles = StyleSheet.create({
   },
   Daniela: {
     fontSize: 14,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '600',
     color: Color.black,
     textAlign: 'center',
-    paddingVertical: 10,
   },
   email: {
     fontSize: 14,
     fontFamily: FontText.light,
     fontWeight: '400',
     color: '#7D7D7D',
-    marginTop:5,
+    marginTop: 5,
+    paddingVertical: 2,
+    lineHeight: 18,
+  },
+  emails: {
+    fontSize: 14,
+    fontFamily: FontText.light,
+    color: '#7D7D7D',
     lineHeight: 18,
   },
   circleImg: {
@@ -170,12 +221,12 @@ const styles = StyleSheet.create({
   },
   doc: {
     fontSize: 16,
-    fontFamily: FontText.medium,
+    fontFamily: FontText.bold,
     fontWeight: '500',
     color: Color.black,
     lineHeight: 20,
   },
-  
+
   iconButton: {
     marginRight: 10, // Adjust the margin as needed
   },
@@ -186,69 +237,82 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     marginStart: 20,
-    },
-    images: { // This should only appear once in the style definition
-    width: 100,   // Adjust the image width as needed
-    height: 100,  // Adjust the image height as needed
+  },
+  images: {
+    // This should only appear once in the style definition
+    width: 100, // Adjust the image width as needed
+    height: 100, // Adjust the image height as needed
     resizeMode: 'cover',
-    borderRadius: 8,  // Optional: rounded corners for the images
-    },
-    dottedBorderContainer: {
+    borderRadius: 8, // Optional: rounded corners for the images
+  },
+  dottedBorderContainer: {
     borderWidth: 2,
     borderColor: '#ccc',
     borderRadius: 8,
     borderStyle: 'dashed', // Apply dotted border style
     padding: 5, // Optional: gives space between the border and the TextInput
-    },
-    overView: {
-        fontFamily: FontText.medium,
-        fontSize: 14,
-        fontWeight: "500",
-        lineHeight: 20,
-
-    },
-    today: {
-        fontFamily: FontText.light,
-        fontSize: 12,
-        fontWeight: "400",
-        lineHeight: 20,
-        color: Color.black
-    },
-    touchableRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 10,
-        backgroundColor: '#E6E6E6', // Set background color to #757575
-        borderRadius: 8,
-        marginHorizontal: 10,
-        marginBottom: 15,
-        borderColor: '#E0E0E0',
-        borderWidth: 1,
-      },
-      acceptButton: { 
-        backgroundColor: '#ffa726', 
-        padding: 0, 
-        borderRadius: 8, 
-        marginRight: 10,
-        width: 148, 
-        height: 35, 
-        justifyContent: 'center', 
-        alignItems: 'center',
-      },
-      rejectButton: { 
-        backgroundColor: '#FFFFFF', 
-        padding: 0, 
-        borderRadius: 8, 
-        fontFamily:FontText.light,
-        borderWidth: 1,  
-        borderColor: '#ffa726', 
-        width: 148, 
-        height: 35, 
-        justifyContent: 'center', 
-        alignItems: 'center',
-      },
-      buttonText: { color: '#FFB83A',fontFamily:FontText.medium, fontWeight: '400', },
-      buttonText1: { color: '#FFFFFF',fontFamily:FontText.medium, fontWeight: '400',},
+  },
+  overView: {
+    fontFamily: FontText.bold,
+    fontSize: 16,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  Due: {
+    fontFamily: FontText.regular,
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  today: {
+    fontFamily: FontText.light,
+    fontSize: 12,
+    fontWeight: '400',
+    lineHeight: 20,
+    color: Color.black,
+  },
+  touchableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: '#E6E6E6', // Set background color to #757575
+    borderRadius: 8,
+    marginHorizontal: 10,
+    marginBottom: 15,
+    borderColor: '#E0E0E0',
+    borderWidth: 1,
+  },
+  acceptButton: {
+    backgroundColor: '#FFB83A',
+    padding: 0,
+    borderRadius: 8,
+    marginRight: 10,
+    width: 144,
+    height: 39,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  rejectButton: {
+    backgroundColor: '#FFFFFF',
+    padding: 0,
+    borderRadius: 8,
+    fontFamily: FontText.light,
+    borderWidth: 1,
+    borderColor: '#ffa726',
+    width: 144,
+    height: 39,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#FFB83A',
+    fontFamily: FontText.medium,
+    fontWeight: '400',
+  },
+  buttonText1: {
+    color: '#FFFFFF',
+    fontFamily: FontText.medium,
+    fontWeight: '400',
+  },
 });
-

@@ -17,7 +17,8 @@ const LeaveRequestCard = () => {
             phone: '+463 634 6774',
             email: 'daniela@gmail.com',
             img: Img.leadUser,
-            text: 'Asteria Hostel'
+            hotel: 'Asteria Hostel',
+            person:'Id:9776543'
         },
         {
             id: 2,
@@ -25,7 +26,8 @@ const LeaveRequestCard = () => {
             phone: '+463 634 6774',
             email: 'daniela@gmail.com',
             img: Img.leadUser,
-            text: 'Asteria Hostel'
+             hotel: 'Asteria Hostel',
+            person:'Id:9776543'
         },
         {
             id: 3,
@@ -33,7 +35,8 @@ const LeaveRequestCard = () => {
             phone: '+463 634 6774',
             email: 'daniela@gmail.com',
             img: Img.leadUser,
-            text: 'Asteria Hostel'
+             hotel: 'Asteria Hostel',
+            person:'Id:9776543'
         },
         {
             id: 4,
@@ -41,79 +44,92 @@ const LeaveRequestCard = () => {
             phone: '+463 634 6774',
             email: 'daniela@gmail.com',
             img: Img.leadUser,
-            text: 'Asteria Hostel'
+             hotel: 'Asteria Hostel',
+            person:'Id:9776543'
         },
     ]
 
     const rendetItem = (item: any) => {
         return (
-            
-            <View style={styles.itemContainer}>
+          <View style={styles.itemContainer}>
+            <View style={{columnGap:10}}>
+              <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+                  <Image source={item?.img} style={styles.img} />
                 <View>
-                    <View style={{ flexDirection: "row", paddingHorizontal: 10 }}>
-                        <View>
-                            <Image
-                                source={item?.img}
-                                style={styles.img}
-                            />
-                        </View>
-                        <View>
-                            <View style={{ flexDirection: "row", width: "90%" }}>
-                                <View style={{ paddingHorizontal: 10 }}>
-                                    <Text style={styles.name}>{item?.name}</Text>
-                                </View>
-                                <View style={{ marginLeft: 'auto' }}>
-                                    <Image
-                                        source={Img.dot}
-                                        style={styles.image}
-                                    />
-                                </View>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', width: '90%', justifyContent: "space-around", marginVertical: 3 }}>
-                                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                    <Image
-                                        source={Img.call}
-                                        style={[styles.callImg,{ tintColor: Color.black }]}
-                                    />
-                                    <Text style={styles.phone}>{item?.phone}</Text>
-                                </View>
-                                <View style={{}}>
-                                    <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                        <Image
-                                            source={Img.email}
-                                            style={[styles.callImg,{ tintColor: Color.black }]}
-                                        />
-                                        <Text style={styles.phone}>{item?.email}</Text>
-                                    </View>
-                                </View>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', width: '90%', justifyContent: "space-around", marginVertical: 3 }}>
-                                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                                <Image
-                                                                    source={Img.hotel}
-                                                                    style={[styles.callImgs, { tintColor: Color.black }]}
-                                                                />
-                                                                <Text style={styles.phone}>{item?.phone}</Text>
-                                                            </View>
-                                                            <View style={{}}>
-                                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                                    <Image
-                                                                        source={Img.type}
-                                                                        style={styles.callImg}
-                                                                    />
-                                                                    <Text style={styles.phone}>{item?.email}</Text>
-                                                                </View>
-                                                            </View>
-                                                            
-                                                        </View>
-                        </View>
 
+
+                    
+                  <View style={{marginLeft:15, flexDirection: 'row', width: '88%'}}>
+                      <Text style={styles.name}>{item?.name}</Text>
+                    <View style={{marginLeft: 'auto'}}>
+                      <Image source={Img.dot} style={styles.image} />
                     </View>
+                  </View>
+
+
+
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      width: '80%',
+                      justifyContent:'space-between',
+                      marginVertical: 3,
+                      marginLeft:10
+                      
+                     
+                    }}>
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      <Image
+                        source={Img.call}
+                        style={[styles.callImg, {tintColor: Color.black}]}
+                      />
+                      <Text style={styles.phone}>{item?.phone}</Text>
+                    </View>
+                    <View style={{}}>
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center'}}>
+                        <Image
+                          source={Img.email}
+                          style={[styles.callImg, {tintColor: Color.black}]}
+                        />
+                        <Text style={styles.phone}>{item?.email}</Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      width: '80%',
+                      justifyContent:"space-between",
+                      marginVertical: 3,
+                      marginLeft:15,
+                     
+                    }}>
+                    <View style={{flexDirection: 'row', alignItems: 'center' ,width:"50%"}}>
+                      <Image
+                        source={Img.hotel}
+                        style={[styles.hotel, {tintColor: Color.black}]}
+                      />
+                      <Text style={[styles.phone,{marginStart:5},{justifyContent:"center"}]}>{item?.hotel}</Text>
+                    </View>
+                      <View
+                        style={{flexDirection: 'row', alignItems: 'center',width:"50%"}}>
+                        <Image source={Img.type} style={styles.person} />
+                        <Text style={[styles.phone,{marginStart:5}]}>{item?.person}</Text>
+                      </View>
+                  </View>
+
+
 
                 </View>
-
+              </View>
             </View>
-        )
+          </View>
+        );
     }
     const navigation = useNavigation();
     return (
@@ -202,6 +218,16 @@ const styles = StyleSheet.create({
     callImg: {
         width: 24,
         height: 24,
+        resizeMode: "contain"
+    },
+    person: {
+        width: 16,
+        height: 16,
+        resizeMode: "contain"
+    },
+    hotel: {
+        width: 14,
+        height: 14,
         resizeMode: "contain"
     },
     phone: {

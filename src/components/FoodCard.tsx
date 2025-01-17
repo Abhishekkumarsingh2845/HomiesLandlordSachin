@@ -1,46 +1,78 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Img } from '../utils/ImagePath';
 import { Color } from '../utils/colors';
-import { FontText } from '../utils/CustomFont'
+import { FontText } from '../utils/CustomFont';
 
-
-const breakfastData = [
-  { id: '1', name: 'Bread Jam' },
-  { id: '2', name: 'Brinjal Sambar' },
-  { id: '3', name: 'Milk' },
-  { id: '4', name: 'Onion & Tomato Chutney' },
-  { id: '5', name: 'Onion Uttapam' },
-  { id: '6', name: 'Live Tea - Ginger' },
+// Example data for multiple cards
+const mealData = [
+  {
+    id: '1',
+    title: 'Breakfast',
+    time: '07:00 AM - 10:00 AM',
+    items: [
+      { id: '1', name: 'Bread Jam' },
+      { id: '2', name: 'Brinjal Sambar' },
+      { id: '3', name: 'Milk' },
+      { id: '4', name: 'Onion & Tomato Chutney' },
+      { id: '5', name: 'Onion Uttapam' },
+      { id: '6', name: 'Live Tea - Ginger' },
+    ],
+  },
+  {
+    id: '2',
+    title: 'Breakfast',
+    time: '12:00 PM - 02:00 PM',
+    items: [
+      { id: '1', name: 'Bread Jam' },
+      { id: '2', name: 'Brinjal Sambar' },
+      { id: '3', name: 'Milk' },
+      { id: '4', name: 'Onion & Tomato Chutney' },
+      { id: '5', name: 'Onion Uttapam' },
+      { id: '6', name: 'Live Tea - Ginger' },
+    ],
+  },
+  {
+    id: '2',
+    title: 'Breakfast',
+    time: '12:00 PM - 02:00 PM',
+    items: [
+      { id: '1', name: 'Bread Jam' },
+      { id: '2', name: 'Brinjal Sambar' },
+      { id: '3', name: 'Milk' },
+      { id: '4', name: 'Onion & Tomato Chutney' },
+      { id: '5', name: 'Onion Uttapam' },
+      { id: '6', name: 'Live Tea - Ginger' },
+    ],
+  },
 ];
 
-const FoodCard = () => {
+const FoodCard = ({ title, time, items }) => {
   const navigation = useNavigation();
 
-
-
-  const leftColumnData = breakfastData.slice(0, 3);
-  const rightColumnData = breakfastData.slice(3);
+  // Divide items into two columns
+  const leftColumnData = items.slice(0, Math.ceil(items.length / 2));
+  const rightColumnData = items.slice(Math.ceil(items.length / 2));
 
   return (
-    <TouchableOpacity style={styles.container} onPress={() => navigation.navigate('HomeNavigator', {
-        screen: 'FoodMenu',
-    })}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() =>
+        navigation.navigate('HomeNavigator', {
+          screen: 'FoodMenu',
+        })
+      }
+    >
       <View style={styles.header}>
-      
         <View style={styles.rowContainer}>
-  <Text style={styles.centeredText}>Breakfast</Text>
-  <Image
-    source={Img.calender}  
-    style={styles.endImage}
-  />
-</View>
-
+          <Text style={styles.centeredText}>{title}</Text>
+          <Image source={Img.edits} style={styles.endImage} />
+        </View>
         <View style={styles.borderView} />
         <View style={styles.timeRow}>
           <Image source={Img.calender} style={styles.timeImage} />
-          <Text style={styles.time}>07:00 AM - 10:00 AM</Text>
+          <Text style={styles.time}>{time}</Text>
         </View>
       </View>
 
@@ -64,34 +96,58 @@ const FoodCard = () => {
   );
 };
 
+const FoodList = () => {
+  return (
+    <FlatList
+      data={mealData}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => (
+        <FoodCard title={item.title} time={item.time} items={item.items} />
+      )}
+      contentContainerStyle={styles.listContainer}
+    />
+  );
+};
+
 const styles = StyleSheet.create({
+  listContainer: {
+    padding: 10,
+  },
   container: {
     backgroundColor: '#FFF8E1',
     borderRadius: 10,
     padding: 15,
-    margin: 20,
+    marginVertical: 8,
     elevation: 3,
+    marginHorizontal:10,
     borderColor: '#FFB83A',
     borderWidth: 2,
   },
   header: {
     marginBottom: 10,
   },
-  headerRow: {
+  rowContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFC107',
-    marginBottom: 5,
+  centeredText: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 16,
+    color: Color.primary,
+    fontFamily: FontText.regular,
   },
-  headerImage: {
+  endImage: {
     width: 24,
     height: 24,
     resizeMode: 'contain',
+  },
+  borderView: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#FFB83A',
+    marginHorizontal: 0,
+    paddingTop: 5,
   },
   timeRow: {
     flexDirection: 'row',
@@ -106,16 +162,9 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 14,
-    color:Color.black,
-    marginStart:5,
+    color: Color.black,
+    marginStart: 5,
     fontFamily: FontText.regular,
-
-  },
-  borderView: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#FFB83A',
-    marginHorizontal: 0,
-    paddingTop: 5,
   },
   row: {
     flexDirection: 'row',
@@ -130,26 +179,6 @@ const styles = StyleSheet.create({
     color: Color.black,
     marginVertical: 3,
   },
-  rowContainer: {
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    alignItems: 'center', 
-  
-    
-  },
-  centeredText: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 16,
-    color: Color.primary,  
-    fontFamily: FontText.regular,
-
-  },
-  endImage: {
-    width: 24,
-    height: 24,
-    resizeMode: 'contain', 
-  },
 });
 
-export default FoodCard;
+export default FoodList;

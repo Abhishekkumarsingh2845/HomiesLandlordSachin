@@ -79,7 +79,7 @@ import {
   
         {/* Room Number Input */}
         <View style={styles.fullnm}>
-          <Text style={[styles.name,{marginTop:5}]}>Room Number</Text>
+          <Text style={[styles.name,{marginTop:5}]}>Select Hostel Name</Text>
           <Dropdown
           style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
           placeholderStyle={styles.placeholderStyle}

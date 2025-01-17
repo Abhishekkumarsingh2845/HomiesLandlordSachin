@@ -54,7 +54,8 @@ const styles = StyleSheet.create({
   menu: {
       width: 24,
       height: 24,
-      resizeMode: "contain"
+      resizeMode: "contain",
+      tintColor: Color.white
   },
   header: {
       flexDirection: "row",

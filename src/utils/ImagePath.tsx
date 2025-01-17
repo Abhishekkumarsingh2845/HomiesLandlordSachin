@@ -52,6 +52,9 @@ const Img = {
   drop : require('../assets/images/drop.png'),
   del : require('../assets/Icons/deleteicon.png'),
   pass : require('../assets/Icons/pass.png'),
+  loc : require('../assets/Icons/loc.png'),
+  edits : require('../assets/Icons/edits.png'),
+
 
 
 

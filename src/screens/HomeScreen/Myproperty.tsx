@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linearGradient: {
-    height: Platform.OS === 'android' ? 260 : 270, // Adjust the height to fit header and tabs
+    height: Platform.OS === 'android' ? 285 : 270, // Adjust the height to fit header and tabs
     justifyContent: 'space-between', // Ensure elements are spaced correctly within the gradient
     paddingBottom: 30, // Add padding to ensure tabs have space
   },
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     marginTop: -30,
   },
   card: {
-    backgroundColor: '#D9D9D9',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 12, // Rounded top-left corner
     borderTopRightRadius: 12, // Rounded top-right corner
     padding: 15,

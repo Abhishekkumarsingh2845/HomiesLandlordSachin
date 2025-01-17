@@ -3,6 +3,7 @@ import React from 'react'
 import { FontText } from '../utils/CustomFont'
 import { Img } from '../utils/ImagePath'
 import { Color } from '../utils/colors'
+import { ScrollView } from 'react-native-gesture-handler'
 
 const MonthCard = () => {
     const data = [
@@ -56,6 +57,7 @@ const MonthCard = () => {
     }
 
     return (
+        
         <FlatList
             showsVerticalScrollIndicator={false}
             data={data}

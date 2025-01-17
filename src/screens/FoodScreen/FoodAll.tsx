@@ -80,7 +80,7 @@ import {
   
         {/* Room Number Input */}
         <View style={styles.fullnm}>
-          <Text style={[styles.name,{marginTop:8}]}>Room Number</Text>
+          <Text style={[styles.name,{marginTop:8}]}>Select Hostel Name</Text>
           <Dropdown
           style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
           placeholderStyle={styles.placeholderStyle}
@@ -118,7 +118,7 @@ import {
           maxHeight={300}
           labelField="label"
           valueField="value"
-          placeholder={!isFocus ? 'Select Hostel Name' : '...'}
+          placeholder={!isFocus ? 'Monday' : '...'}
           searchPlaceholder="Search..."
           value={value}
           onFocus={() => setIsFocus(true)}
@@ -131,10 +131,10 @@ import {
           </Dropdown>
         </View>
         <View style={styles.fullnm}>
-          <Text style={styles.name}>Select Days</Text>
+          <Text style={styles.name}>Breakfast</Text>
           <TextInput
             style={styles.input}
-            placeholder="Monday"
+            placeholder="Aloo paratha + tea "
             placeholderTextColor="#737373"
           />
           
@@ -286,29 +286,29 @@ import {
         </View>
 
          <View style={styles.fullnm}>
-          <Text style={styles.name}>Select Days</Text>
+          <Text style={styles.name}>Lunch</Text>
           <TextInput
             style={styles.input}
-            placeholder="Monday"
+            placeholder="Aloo paratha + tea "
             placeholderTextColor="#737373"
           />
           
         </View>
         <View style={styles.fullnm}>
-          <Text style={styles.name}>Select Days</Text>
+          <Text style={styles.name}>Snacks</Text>
           <TextInput
             style={styles.input}
-            placeholder="Monday"
+            placeholder="Aloo paratha + tea "
             placeholderTextColor="#737373"
           />
           
           
         </View>
         <View style={styles.fullnm}>
-          <Text style={styles.name}>Select Days</Text>
+          <Text style={styles.name}>Dinner</Text>
           <TextInput
             style={styles.input}
-            placeholder="Monday"
+            placeholder="Aloo paratha + tea "
             placeholderTextColor="#737373"
           />
          
