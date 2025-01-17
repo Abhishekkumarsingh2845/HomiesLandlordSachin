@@ -7,6 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FontText } from '../../utils/CustomFont'
 import { useNavigation } from '@react-navigation/native'
 import PrimaryBtn from '../../components/PrimaryBtn'
+import Amenity from '../../components/Amenity';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Wifi from 'react-native-vector-icons/FontAwesome5';
+import Pool from 'react-native-vector-icons/MaterialIcons';
 
 const AddUserScreen = () => {
     const insets = useSafeAreaInsets();
@@ -16,16 +20,16 @@ const AddUserScreen = () => {
         setIsChecked(!isChecked);
     };
     const propertyImages = [
-        {id:1, image:Img.attach},
-        {id:2,image:Img.attach},
-        {id:3,image:Img.attach},
+        { id: 1, image: Img.attach },
+        { id: 2, image: Img.attach },
+        { id: 3, image: Img.attach },
 
     ];
     const property = [
-        {id:1, image:Img.pool},
-        {id:2,image:Img.pool},
-        {id:3,image:Img.pool},
-        {id:3,image:Img.pool},
+        { id: 1, image: Img.pool },
+        { id: 2, image: Img.pool },
+        { id: 3, image: Img.pool },
+        { id: 3, image: Img.pool },
 
     ];
     return (
@@ -113,7 +117,7 @@ const AddUserScreen = () => {
                             <Text style={styles.text}>AC</Text>
                         </View>
                         <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                        <Text style={[styles.today, { padding: 4 },{borderRadius:4}]}>6000/-</Text>
+                            <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
 
                         </View>
                     </View>
@@ -126,7 +130,7 @@ const AddUserScreen = () => {
                             <Text style={styles.text}>Non-AC</Text>
                         </View>
                         <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                            <Text style={[styles.today, { padding: 4 },{borderRadius:4}]}>6000/-</Text>
+                            <Text style={[styles.today, { padding: 4 }, { borderRadius: 4 }]}>6000/-</Text>
 
                         </View>
 
@@ -169,8 +173,40 @@ const AddUserScreen = () => {
                 </View>
                 <View>
                     <Text style={styles.name}>Amenities</Text>
-                    
-                    <FlatList
+                    <View style={styles.amenitycontainer}>
+                        <Amenity
+                            iconName="Wifi"
+                            txt={'Wifi'}
+                            iconType={FontAwesome5}
+                            icon={<Wifi name="wifi" size={16} color={'black'} />}
+                        />
+                        <Amenity
+                            txt={'Parking'}
+                            mrgnleft={5}
+                            icon={
+                                <Image
+                                    source={Img.parkingicon}
+                                    style={{ width: 25, height: 20, resizeMode: 'contain' }}
+                                />
+                            }
+                        />
+                        <Amenity
+                            txt={'Gym'}
+                            mrgnleft={5}
+                            icon={
+                                <Image
+                                    source={Img.gymicon}
+                                    style={{ width: 25, height: 20, resizeMode: 'contain' }}
+                                />
+                            }
+                        />
+                        <Amenity
+                            txt={'Pool'}
+                            mrgnleft={5}
+                            icon={<Pool name="pool" size={19} color={'black'} />}
+                        />
+                    </View>
+                    {/* <FlatList
                         horizontal
                         data={property}
                         renderItem={({ item }) => (
@@ -179,9 +215,10 @@ const AddUserScreen = () => {
                             </View>
                         )}
                         keyExtractor={(item, index) => item.id.toString()}
-                    />                        </View>
-                <View>
-                    <Text style={styles.name}>Amenities</Text>
+                    /> */}
+                </View>
+                <View style={{ marginTop: 8 }}>
+                    <Text style={styles.name}>Address</Text>
                     <TextInput style={styles.input} placeholder="RAMYA NAGARI , BAKULNAGAR , BIBWEWADI" />
                 </View>
                 <View>
@@ -190,10 +227,27 @@ const AddUserScreen = () => {
                         <Image
                             source={Img.upload}
                             style={styles.iconImage}
-                        />                              <Text >Upload Documents</Text>
+                        />
+                        <Text style={styles.logo}>Upload Documents</Text>
                     </View>
 
                 </View>
+                <TouchableOpacity style={styles.btn}>
+                    <View style={styles.sunContent}>
+                        <Text style={styles.doc}>Document.jpg</Text>
+                        <View style={styles.delContainer}>
+                            <Image
+                                source={Img.eye}
+                                style={styles.eyeImg}
+                            />
+                            <Image
+                                source={Img.dlt}
+                                style={styles.eyeImg}
+                            />
+                        </View>
+                    </View>
+
+                </TouchableOpacity>
                 <View style={{ marginTop: 20 }}>
                     <PrimaryBtn
                         txt="Assign"
@@ -217,10 +271,10 @@ const styles = StyleSheet.create({
         backgroundColor: Color.white,
     },
     iconImage: {
-        width: 40,
-        height: 40,
+        width: 24,
+        height: 24,
         resizeMode: "contain",
-        marginRight: 16,
+        marginVertical: 5
     },
     header: {
         flexDirection: "row",
@@ -234,7 +288,7 @@ const styles = StyleSheet.create({
         color: Color.black,
         borderColor: '#D9D9D9',
         borderWidth: 1,
-        
+
 
 
     },
@@ -245,7 +299,7 @@ const styles = StyleSheet.create({
     },
     linearGradient: {
         // flex: 1,
-        height: Platform.OS === 'android' ? 85 : 105
+        height: 105
     },
     menu: {
         width: 24,
@@ -324,18 +378,18 @@ const styles = StyleSheet.create({
         padding: 10,
         marginBottom: 15,
         marginTop: 3,
-        color:'#737373',
+        color: '#737373',
         backgroundColor: Color.white,
     },
-    
+
     inputContainer: {
-        flexDirection: 'row', 
-        alignItems: 'center', 
+        flexDirection: 'row',
+        alignItems: 'center',
         borderWidth: 1,
         borderColor: '#E6E6E6',
         borderRadius: 8,
         marginTop: 5,
-        marginBottom:5,
+        marginBottom: 5,
         backgroundColor: '#fff',
         paddingHorizontal: 10,
         paddingVertical: 10,
@@ -389,7 +443,7 @@ const styles = StyleSheet.create({
     },
     imageContainer: {
         marginRight: 10,
-        marginTop:5,
+        marginVertical: 10,
     },
     images: { // This should only appear once in the style definition
         width: 100,   // Adjust the image width as needed
@@ -402,12 +456,56 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
         borderRadius: 8,
         alignItems: 'center',
-        
-        marginTop:5,
+
+        marginTop: 5,
         borderStyle: 'dashed', // Apply dotted border style
-        padding: 25, // Optional: gives space between the border and the TextInput
+        padding: 18, // Optional: gives space between the border and the TextInput
     },
-    text:{
-        color:'#737373'
-    }
+    text: {
+        color: '#737373'
+    },
+    amenitycontainer: {
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+        marginVertical: 10,
+    },
+    logo: {
+        fontSize: 14,
+        fontWeight: '500',
+        fontFamily: FontText.medium,
+        lineHeight: 20,
+        color: '#7D7D7D'
+    },
+    btn: {
+        alignSelf:"center",
+        marginVertical:10,
+        backgroundColor: '#757575',
+        borderRadius: 12,
+        paddingVertical: 12,
+        width: '95%',
+        paddingHorizontal: 15
+    },
+    eyeImg: {
+        width: 20,
+        height: 20,
+        resizeMode: "contain",
+        tintColor: Color.white,
+        marginLeft: 10
+    },
+    sunContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    delContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginLeft: "auto"
+    },
+    doc: {
+        fontSize: 14,
+        fontWeight: "500",
+        fontFamily: FontText.medium,
+        lineHeight: 20,
+        color: Color.white
+    },
 })

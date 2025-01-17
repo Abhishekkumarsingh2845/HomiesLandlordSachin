@@ -4,12 +4,12 @@ import { View, Text, ScrollView, StyleSheet, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 const ListingCard = () => {
-  const navigation = useNavigation(); 
+  const navigation = useNavigation();
 
   const complaints = [
-    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'mailto:daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
-    { name: 'John Doe', contact: '+463 634 6774', email: 'mailto:john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
-    { name: 'Jane Smith', contact: '+463 634 6774', email: 'mailto:jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
+    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
+    { name: 'John Doe', contact: '+463 634 6774', email: 'john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
+    { name: 'Jane Smith', contact: '+463 634 6774', email: 'jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
   ];
 
   return (
@@ -26,21 +26,21 @@ const ListingCard = () => {
             <Text style={styles.name}>{complaint.name}</Text>
 
             <Image
-              source={Img.delete} 
+              source={Img.delete}
               style={styles.image}
             />
           </View>
           <Text style={styles.complaintIdText}>{complaint.contact} | {complaint.email}</Text>
           <Text style={styles.complaintIdText}>Complaints ID: {complaint.id}</Text>
           <Text style={styles.complaintIdText}>Room No: {complaint.room}</Text>
-        <View style={styles.containers}>
-      <View style={styles.row}>
-        <View style={styles.greenCircle} />
-        <Text style={styles.text}>Accept</Text>
-      </View>
-    </View>
-      </View>
-                 
+          <View style={styles.containers}>
+            <View style={styles.row}>
+              <View style={styles.greenCircle} />
+              <Text style={styles.text}>Accept</Text>
+            </View>
+          </View>
+        </View>
+
       ))}
     </ScrollView>
   );
@@ -55,29 +55,29 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     elevation: 4,
     overflow: 'hidden',
-    flexDirection: 'column', 
+    flexDirection: 'column',
   }, row: {
     flexDirection: 'row',
     alignItems: 'center', // Centers items vertically
   },
   containers: {
     flex: 1,
- 
+
   },
   text: {
     fontSize: 16,
     color: 'green',
     marginTop: 10, // Add some spacing before the circle
-marginStart:4,
+    marginStart: 4,
     alignItems: 'center', // Centers items vertically
 
   },
-  
+
   nameContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
-    flexWrap: 'nowrap', 
+    flexWrap: 'nowrap',
   },
   image: {
     width: 20,
@@ -95,7 +95,7 @@ marginStart:4,
     width: 10,
     height: 10,
     borderRadius: 5,
-    flexDirection: 'row', 
+    flexDirection: 'row',
     backgroundColor: 'green',
     marginTop: 10, // Add some spacing before the circle
   },
@@ -103,8 +103,8 @@ marginStart:4,
     fontSize: 14,
     fontWeight: '400',
     color: '#555555',
-    marginBottom:3,
-   
+    marginBottom: 3,
+
   }
 });
 

@@ -66,7 +66,7 @@ export default PrimaryBtn;
 const styles = StyleSheet.create({
   container: {
     width: '90%',
-    paddingVertical: 15,
+    paddingVertical: 13,
     borderRadius: 8,
     alignSelf: "center"
   } as ViewStyle,

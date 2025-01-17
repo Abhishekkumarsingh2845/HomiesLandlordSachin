@@ -146,7 +146,7 @@ const Home = () => {
                 </View>
                 <PaymentSummary />
                 <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
-                    <Text style={styles.overView}>BillBoard</Text>
+                    <Text style={styles.overView}>Bill Board</Text>
                 </View>
                 <BillBoard />
             </ScrollView>

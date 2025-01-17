@@ -8,15 +8,15 @@ import { FontText } from '../../utils/CustomFont';
 import { useNavigation } from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
 
-const ComplaintRequest  = () => {
+const ComplaintRequest = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
- const propertyImages = [
-        {id:1, image:Img.attach},
-        {id:2,image:Img.attach},
-        {id:3,image:Img.attach},
+  const propertyImages = [
+    { id: 1, image: Img.attach },
+    { id: 2, image: Img.attach },
+    { id: 3, image: Img.attach },
 
-    ];
+  ];
   return (
     <View style={styles.container}>
       <StatusBar
@@ -25,7 +25,7 @@ const ComplaintRequest  = () => {
         translucent={true}
       />
       <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
+        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 30 }]}>
           <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
@@ -47,49 +47,49 @@ const ComplaintRequest  = () => {
           <Text style={styles.email}>   +1 675 443 22</Text>
 
         </View>
-        
+
       </View>
       <View style={styles.borderView} />
-      <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
+      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
         <Text style={styles.doc}>Complaints ID </Text>
         <Text style={styles.email}>9776543 </Text>
       </View>
       <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
         <Text style={styles.doc}>Description </Text>
-        <Text style={styles.email}>Cleanliness: The common areas and bathrooms 
-are not being cleaned regularly, leading to an 
-unhygienic environment. </Text>
+        <Text style={styles.email}>Cleanliness: The common areas and bathrooms
+          are not being cleaned regularly, leading to an
+          unhygienic environment. </Text>
       </View>
       <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
         <Text style={styles.doc}>Attachments</Text>
       </View>
 
-                    <FlatList
-                                          horizontal
-                                          data={propertyImages}
-                                          renderItem={({ item }) => (
-                                              <View style={styles.imageContainer}>
-                                                  <Image source={item.image} style={styles.image} />
-                                              </View>
-                                          )}
-                                          keyExtractor={(item, index) => item.id.toString()}
-                                      /> 
-    
+      <FlatList
+        horizontal
+        data={propertyImages}
+        renderItem={({ item }) => (
+          <View style={styles.imageContainer}>
+            <Image source={item.image} style={styles.image} />
+          </View>
+        )}
+        keyExtractor={(item, index) => item.id.toString()}
+      />
 
-    <View style={{ position: "absolute", bottom: 40, width: "100%", alignItems: "center" }}>
-                <PrimaryBtn
-                    txt="Accept"
-                    destination="AddUserScreen"
-                    clr={Color.white}
-                    bgcolor={Color.primary}
-                   
-                />
-            </View>
+
+      <View style={{ position: "absolute", bottom: 40, width: "100%", alignItems: "center" }}>
+        <PrimaryBtn
+          txt="Accept"
+          destination="AddUserScreen"
+          clr={Color.white}
+          bgcolor={Color.primary}
+
+        />
+      </View>
     </View>
   );
 };
 
-export default ComplaintRequest ;
+export default ComplaintRequest;
 
 const styles = StyleSheet.create({
   container: {
@@ -102,9 +102,9 @@ const styles = StyleSheet.create({
   image: {
     width: 98,
     height: 82,
-},
+  },
   linearGradient: {
-    height: Platform.OS === 'android' ? 160 : 180,
+    height: Platform.OS === 'android' ? 170 : 180,
   },
   menu: {
     width: 24,
@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
     color: '#F1F1F1',
   },
   user: {
-    width: 141,
-    height: 141,
+    width: 122,
+    height: 122,
     resizeMode: 'cover',
     borderRadius: 90,
     borderColor: Color.white,
@@ -137,11 +137,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Color.black,
     textAlign: 'center',
-    paddingVertical: 10,
+    paddingTop: 15,
   },
   email: {
     fontSize: 14,
-    fontFamily: FontText.light,
+    fontFamily: FontText.regular,
     fontWeight: '400',
     color: '#7D7D7D',
     lineHeight: 18,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     color: Color.black,
     lineHeight: 20,
   },
-  
+
   iconButton: {
     marginRight: 10, // Adjust the margin as needed
   },
@@ -180,18 +180,18 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     marginStart: 20,
-    },
-    images: { // This should only appear once in the style definition
+  },
+  images: { // This should only appear once in the style definition
     width: 100,   // Adjust the image width as needed
     height: 100,  // Adjust the image height as needed
     resizeMode: 'cover',
     borderRadius: 8,  // Optional: rounded corners for the images
-    },
-    dottedBorderContainer: {
+  },
+  dottedBorderContainer: {
     borderWidth: 2,
     borderColor: '#ccc',
     borderRadius: 8,
     borderStyle: 'dashed', // Apply dotted border style
     padding: 5, // Optional: gives space between the border and the TextInput
-    },
+  },
 });

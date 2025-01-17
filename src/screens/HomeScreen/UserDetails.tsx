@@ -1,7 +1,7 @@
 import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import { Color } from '../../utils/colors';
-import { Img } from '../../utils/ImagePath'; // Ensure your images are in this file
+import { Img } from '../../utils/ImagePath'; 
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontText } from '../../utils/CustomFont';
@@ -38,7 +38,7 @@ const UserDetails = () => {
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text mailto:style={styles.email}>jack@gmail.com</Text>
+          <Text style={styles.email}>jack@gmail.com</Text>
         </View>
         <View style={{ paddingHorizontal: 8 }}>
           <Image source={Img.circle} style={styles.circleImg} />
@@ -52,22 +52,20 @@ const UserDetails = () => {
         <Text style={styles.doc}>Documents</Text>
       </View>
 
-      {/ Touchable with row layout /}
+
       <TouchableOpacity activeOpacity={0.8} style={styles.touchableRow}>
-        {/ Text at the start /}
         <Text style={styles.rowText}>Document</Text>
         
-        {/ Icons at the end /}
+
         <View style={styles.iconContainer}>
           <Image source={Img.pass} style={styles.icon} />
           <Image source={Img.del} style={styles.icon} />
         </View>
       </TouchableOpacity>
       <TouchableOpacity activeOpacity={0.8}style={styles.touchableRow}>
-        {/ Text at the start /}
         <Text style={styles.rowText}>Document</Text>
         
-        {/ Icons at the end /}
+   
         <View style={styles.iconContainer}>
           <Image source={Img.pass} style={styles.icon} />
           <Image source={Img.del} style={styles.icon} />

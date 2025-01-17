@@ -80,8 +80,9 @@ const Img = {
   drop : require('../assets/images/drop.png'),
   del : require('../assets/Icons/deleteicon.png'),
   pass : require('../assets/Icons/pass.png'),
-
-
+  attach : require('../assets/Icons/attachh.png'),
+  complaintt : require('../assets/Icons/complaintt.png'),
+  dispute : require('../assets/Icons/dispute.png'),
 
 
 

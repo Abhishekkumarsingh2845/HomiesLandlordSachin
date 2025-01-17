@@ -26,10 +26,10 @@ const ManageProperty = () => {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 10 : insets.top + 30
                 }]}>
                     <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        onPress={() => navigation.navigate('HomeNavigator', {
-                            screen: 'home',
-                        })}
-           
+                        // onPress={() => navigation.navigate('HomeNavigator', {
+                        //     screen: 'home',
+                        // })}
+                        onPress={() => navigation.goBack()}
                     >
                         <Image
                             source={Img.goback}
@@ -70,7 +70,7 @@ const ManageProperty = () => {
             <View>
                 <PrimaryBtn
                     txt={'+ Create Property'}
-                    destination={{ screen: 'PropertyNavigator', params: { screen: 'Createproperty' } }} 
+                    destination={{ screen: 'PropertyNavigator', params: { screen: 'Createproperty' } }}
                     clr={Color.white}
                     bgcolor={Color.primary}
                     mgnBtm={30}

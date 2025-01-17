@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     linearGradient: {
-        height: Platform.OS === 'android' ? 90 : 105
+        height: 105
     },
     menu: {
         width: 24,

@@ -46,16 +46,19 @@ import { useNavigation } from '@react-navigation/native';
           Let’s Find Your <Text style={styles.sweettxt}> Sweet &</Text>
         </Text>
         <Text style={styles.dream}>Dream Place</Text>
-        <Text style={styles.getoptuty}>
+        <View style={{width:'98%',alignSelf:"center"}}>
+          <Text style={styles.getoptuty}>Get the opportunity to stay that you dream of at an affordable price</Text>
+          </View>
+        {/* <Text style={styles.getoptuty}>
           Get the opportunity to stay that you dream of
         </Text>
-        <Text style={styles.price}>at an affordable price</Text>
+        <Text style={styles.price}>at an affordable price</Text> */}
         <PrimaryBtn
           txt={'Next'}
           destination={'Login'}
           clr={Color.white}
           bgcolor={Color.primary}
-          mgntop={Platform.OS === 'android' ? 70 : 30}
+          mgntop={Platform.OS === 'android' ? 60 : 30}
         />
         <View style={{marginBottom: 50}}></View>
       </View>
@@ -128,6 +131,7 @@ import { useNavigation } from '@react-navigation/native';
       letterSpacing: 0.3,
       marginTop: 8,
       fontFamily:FontText.regular,
+      textAlign:"center"
     },
     price: {
       fontSize: 14,
