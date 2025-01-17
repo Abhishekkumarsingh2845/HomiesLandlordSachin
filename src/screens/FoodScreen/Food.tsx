@@ -56,6 +56,7 @@ const Food = () => {
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
             },
           ]}>
+            </View>
           <View style={{marginHorizontal: 15}}>
             <Image source={Img.menu} style={styles.menu} />
           </View>

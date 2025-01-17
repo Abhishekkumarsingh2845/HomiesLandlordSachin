@@ -70,7 +70,7 @@ const Img = {
   delete: require('../assets/images/delete.png'),
   earning: require('../assets/images/earning.png'),
   pool : require('../assets/images/gym.png'),
-  upload : require('../assets/images/upload.png'),
+  uploads : require('../assets/images/upload.png'),
   menuicon : require('../assets/images/menuIcon.png'),
   Profileicon : require('../assets/images/Prof.png'),
   send : require('../assets/images/send.png'),
