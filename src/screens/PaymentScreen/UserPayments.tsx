@@ -1,21 +1,54 @@
-import React, { useState } from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View, Platform, Image } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, {useState} from 'react';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  Platform,
+  Image,
+} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Img } from '../../utils/ImagePath';
-import { FontText } from '../../utils/CustomFont';
-import { Color } from '../../utils/colors';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Img} from '../../utils/ImagePath';
+import {FontText} from '../../utils/CustomFont';
+import {Color} from '../../utils/colors';
 import Requestcard from '../../components/RequestCard';
 import ListingCard from '../../components/ListingCard';
 import UserPayment from '../../components/UserPayment';
 import CashCard from '../../components/CashCard';
+
+
+
+interface CustomCheckboxProps {
+  isChecked: boolean;
+  onToggle: () => void;
+  label: string;
+}
+
+const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
+  return (
+    <TouchableOpacity style={styles.checkboxContainerr} onPress={onToggle}>
+      <View style={[styles.checkbox, isChecked && styles.checked]}>
+        {isChecked && <Image source={Img.check} style={{ width: 12, height: 12 }} />}
+      </View>
+      <Text style={styles.checkboxText}>{label}</Text>
+    </TouchableOpacity>
+  );
+};
 
 // Define your tabs
 const UserPayments = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
+    
+
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   // State to track the selected tab
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
 
@@ -24,6 +57,27 @@ const UserPayments = () => {
     setSelectedTab(tab);
   };
 
+  const handleMenuOption = (option: string) => {
+    setSelectedOption(option);
+
+
+    setShowOptions(false);
+    // switch (option) {
+    //   case 'Delete':
+    //     setIsModalVisible(!isModalVisible);
+    //     break;
+    //   case 'Edit':
+    //     navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
+    //     break;
+    //   case 'Property Full':
+    //     navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
+    //     break;
+    //   default:
+    //     break;
+    // }
+  };
+
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -31,9 +85,20 @@ const UserPayments = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
+      <LinearGradient
+        colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+            },
+          ]}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -46,7 +111,37 @@ const UserPayments = () => {
             <Text style={styles.leadTxt}>Amount Due- 5000rs</Text>
           </View>
           <View style={styles.iconView}>
-            <Image source={Img.setting} style={styles.icon} />
+            <View
+              style={{
+                marginLeft: 'auto',
+                marginRight: 8,
+                position: 'relative',
+              }}>
+              <TouchableOpacity
+                style={{marginLeft: 'auto'}}
+                onPress={() => {
+                  setShowOptions(!showOptions);
+                }}>
+                <Image source={Img.setting} style={styles.icon} />{' '}
+              </TouchableOpacity>
+              {showOptions && (
+                <View style={styles.optionsMenu}>
+                  <View style={styles.checkboxContainer}>
+                    <CustomCheckbox
+                      isChecked={selectedOption === 'Paid'}
+                      onToggle={() => handleMenuOption('Paid')}
+                      label="Paid"
+                    />
+                    <CustomCheckbox
+                      isChecked={selectedOption === 'Due'}
+                      onToggle={() => handleMenuOption('Due')}
+                      label="Due"
+                    />
+                  </View>
+                </View>
+              )}
+            </View>
+            {/* <Image source={Img.setting} style={styles.icon} /> */}
           </View>
         </View>
 
@@ -58,9 +153,8 @@ const UserPayments = () => {
             <Text
               style={[
                 styles.tabText,
-                selectedTab === 'Complaints' && { color: '#FFB83A' },
-              ]}
-            >
+                selectedTab === 'Complaints' && {color: '#FFB83A'},
+              ]}>
               User Payment
             </Text>
           </TouchableOpacity>
@@ -71,9 +165,8 @@ const UserPayments = () => {
             <Text
               style={[
                 styles.tabText,
-                selectedTab === 'ResolvedComplaints' && { color: '#FFB83A' }, // Change color to yellow when selected
-              ]}
-            >
+                selectedTab === 'ResolvedComplaints' && {color: '#FFB83A'}, // Change color to yellow when selected
+              ]}>
               Cash
             </Text>
           </TouchableOpacity>
@@ -88,7 +181,6 @@ const UserPayments = () => {
       {/* </View> */}
 
       {/* Add the Card below the LinearGradient */}
-
     </View>
   );
 };
@@ -96,7 +188,7 @@ const UserPayments = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#D9D9D9'
+    backgroundColor: '#D9D9D9',
   },
   header: {
     flexDirection: 'row',
@@ -118,7 +210,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontFamily: FontText.medium,
     lineHeight: 20,
-    color: '#F1F1F1'
+    color: '#F1F1F1',
   },
   leadTxt: {
     fontSize: 14,
@@ -178,14 +270,62 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 12, // Rounded top-right corner
     padding: 15,
     marginTop: -30,
-
   },
   cardText: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
   },
+  optionsMenu: {
+    zIndex: 1,
+    position: 'absolute',
+    left: -100,
+    top: 15,
+    backgroundColor: Color.white,
+    borderRadius: 10,
+    paddingHorizontal: 20,
+    // padding: 20,
+    width: 130,
+    elevation: 2
+  },
+  checkboxContainer: {
+    marginVertical: 10,
+  },
+  checkboxContainerr: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 5,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checked: {
+    backgroundColor: Color.btnclr,
+  },
+  innerCheckbox: {
+    width: 12,
+    height: 12,
+    borderRadius: 3,
+    backgroundColor: Color.white,
+  },
+  checkboxText: {
+    fontSize: 14,
+    marginLeft: 10,
+    fontFamily: FontText.light,
+    color: Color.clr73,
+    letterSpacing: 0.1,
+    fontWeight: '500',
+
+  },
+
+
+  
 });
 
 export default UserPayments;
-

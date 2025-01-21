@@ -22,7 +22,7 @@ const mealData = [
   },
   {
     id: '2',
-    title: 'Breakfast',
+    title: 'Lunch',
     time: '12:00 PM - 02:00 PM',
     items: [
       { id: '1', name: 'Bread Jam' },
@@ -35,7 +35,7 @@ const mealData = [
   },
   {
     id: '2',
-    title: 'Breakfast',
+    title: 'Dinner',
     time: '12:00 PM - 02:00 PM',
     items: [
       { id: '1', name: 'Bread Jam' },

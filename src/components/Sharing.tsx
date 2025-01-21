@@ -2,6 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useState } from 'react';
 import { Color } from '../utils/colors';
 import { FontText } from '../utils/CustomFont';
+import { Background } from '@react-navigation/elements';
 
 
 type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing'; 
@@ -90,6 +91,12 @@ const Sharing: React.FC = () => {
             <View>
               <Text style={styles.lockintxt}>Lock in Period</Text>
               <Text>11 Months</Text>
+
+            </View>
+            <View>
+              <Text style={styles.lockintxt}>Numbers of Room</Text>
+              <Text>30 Rooms</Text>
+
             </View>
           </View>
           <View style={{ marginVertical: 10 }} />
@@ -171,6 +178,7 @@ const Sharing: React.FC = () => {
               <View style={{ marginLeft: 10 }}>
                 <Text style={styles.withxtxt}>With AC</Text>
                 <Text style={styles.amounttxt}>₹9,500</Text>
+
               </View>
             </View>
           </View>
@@ -180,7 +188,9 @@ const Sharing: React.FC = () => {
             <View>
               <Text style={styles.lockintxt}>Lock in Period</Text>
               <Text>11 Months</Text>
+
             </View>
+            
             
           </View>
           <View style={{ marginVertical: 10 }} />

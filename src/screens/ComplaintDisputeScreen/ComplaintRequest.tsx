@@ -12,9 +12,9 @@ const ComplaintRequest = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const propertyImages = [
-    { id: 1, image: Img.attach },
-    { id: 2, image: Img.attach },
-    { id: 3, image: Img.attach },
+    { id: 1, image: Img.up },
+    { id: 2, image: Img.up },
+    { id: 3, image: Img.up },
 
   ];
   return (

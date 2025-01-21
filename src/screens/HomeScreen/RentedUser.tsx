@@ -6,8 +6,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontText } from '../../utils/CustomFont';
 import { useNavigation } from '@react-navigation/native';
-import PrimaryBtn from '../../components/PrimaryBtn';
-import RecentCard from '../../components/RecentCard';
 import MonthCard from '../../components/MonthCard';
 import { ScrollView } from 'react-native-gesture-handler';
 

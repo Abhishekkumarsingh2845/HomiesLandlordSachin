@@ -1,42 +1,46 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {StatusBar} from 'react-native'; // Import StatusBar
-import {Color} from '../../utils/colors';
-import {Platform} from 'react-native';
-import {FontText} from '../../utils/CustomFont';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Img} from '../../utils/ImagePath';
-import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
-import FoodCard from '../../components/FoodCard';
-import TabLayouts from '../../components/TabLayouts';
-import {Dropdown} from 'react-native-element-dropdown';
-import {deviceWidth} from '../../utils/utli';
+import { StatusBar } from 'react-native'; // Import StatusBar
+import { Color } from '../../utils/colors';
+import { Platform } from 'react-native';
+import { FontText } from '../../utils/CustomFont'
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Img } from '../../utils/ImagePath';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import FoodCard from "../../components/FoodCard";
+import TabLayouts from "../../components/TabLayouts";
+import { Dropdown } from 'react-native-element-dropdown';
+import { deviceWidth } from '../../utils/utli';
 
-const data = [{label: 'Royal PG5, Gurgaon', value: '1'}];
+
+const data = [
+  { label: 'Royal PG5, Gurgaon', value: '1' },
+  
+];
 
 const Food = () => {
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [value, setValue] = useState(null);
-  const [isFocus, setIsFocus] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);  
+const [value, setValue] = useState(null);
+    const [isFocus, setIsFocus] = useState(false);
 
-  const renderLabel = () => {
-    if (value || isFocus) {
-      return (
-        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
-          Dropdown label
-        </Text>
-      );
-    }
-    return null;
-  };
+    const renderLabel = () => {
+      if (value || isFocus) {
+        return (
+          <Text style={[styles.label, isFocus && { color: 'blue' }]}>
+            Dropdown label
+          </Text>
+        );
+      }
+      return null;
+    };
 
   // Function to handle tab change
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
-  const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun'];
+  const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat','Sun',];
 
   return (
     <View style={styles.container}>
@@ -56,49 +60,12 @@ const Food = () => {
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
             },
           ]}>
-            </View>
           <View style={{marginHorizontal: 15}}>
             <Image source={Img.menu} style={styles.menu} />
           </View>
           <View>
             <View>
-              <Image source={Img.splashscr} style={styles.splash} />
-              <Dropdown
-                style={[
-                  styles.dropdown,
-                  isFocus && {borderColor: 'blue'},
-                  {height: 21},
-                  {width: 155},
-                ]}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
-                iconStyle={styles.iconStyle}
-                data={data}
-                search
-                maxHeight={300}
-                labelField="label"
-                valueField="value"
-                placeholder={!isFocus ? 'Royal PG5, Gurgaon' : '...'}
-                searchPlaceholder="Search..."
-                value={value}
-                onFocus={() => setIsFocus(true)}
-                onBlur={() => setIsFocus(false)}
-                onChange={item => {
-                  setValue(item.value);
-                  setIsFocus(false);
-                }}
-                renderLeftIcon={() => (
-                  <Image
-                    source={Img.loc}
-                    style={styles.loc}
-                    resizeMode="contain"
-                  />
-                )}
-              />
-            </View>
-            <View>
-              <Image source={Img.splashscr} style={styles.splash} />
+              <Text style={styles.headtext}>Hi Mr. John Smith</Text>
               <Dropdown
                 style={[
                   styles.dropdown,
@@ -134,36 +101,37 @@ const Food = () => {
               />
             </View>
           </View>
-          <View style={{marginLeft: 'auto'}}>
-            <Image source={Img.bell} style={styles.splash} />
           <View style={{marginLeft: 'auto'}}>
             <Image source={Img.bell} style={styles.splash} />
           </View>
         </View>
         <View></View>
-        <View></View>
       </LinearGradient>
+
+
 
       <TabLayouts />
 
       <View style={styles.containers}>
-        <View style={styles.tabsBackground}>
-          {days.map((day, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[styles.tabs, selectedDay === day && styles.selectedTab]}
-              onPress={() => setSelectedDay(day)}>
-              <Text
-                style={[
-                  styles.tabTexts,
-                  selectedDay === day && styles.selectedTabText,
-                ]}>
-                {day}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          <View style={styles.tabsBackground}>
+            {days.map((day, index) => (
+              <TouchableOpacity
+                key={index}
+                style={[styles.tabs, selectedDay === day && styles.selectedTab]}
+                onPress={() => setSelectedDay(day)}>
+                <Text
+                  style={[
+                    styles.tabTexts,
+                    selectedDay === day && styles.selectedTabText,
+                  ]}>
+                  {day}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
       </View>
+
+
 
       <FoodCard />
     </View>
@@ -173,12 +141,12 @@ const Food = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Color.white,
+    backgroundColor: Color.white
   },
   leadTxt: {
     fontFamily: FontText.medium,
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: "500",
     padding: 16,
     marginTop: 8,
   },
@@ -187,25 +155,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linearGradient: {
-    height: 160,
+    height: 130,
   },
   menu: {
     width: 24,
     height: 24,
-    resizeMode: 'contain',
+    resizeMode: "contain"
   },
   splashLogo: {
     width: 80,
     height: 40,
-    resizeMode: 'contain',
+    resizeMode: "contain"
   },
   bellIcon: {
     width: 24,
     height: 24,
-    resizeMode: 'contain',
+    resizeMode: "contain"
   },
   card: {
-    backgroundColor: '#484848',
+    backgroundColor: "#484848",
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -215,13 +183,14 @@ const styles = StyleSheet.create({
     width: 370,
     height: 128,
     alignSelf: 'center',
+
   },
   cardTitle: {
-    color: '#fff',
+    color: "#fff",
     fontFamily: FontText.bold,
     fontSize: 16,
 
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   cardSubtitle: {
     fontFamily: FontText.regular,
@@ -231,85 +200,89 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontFamily: FontText.medium,
-    color: '#fff',
+    color: "#fff",
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginVertical: 1,
   },
   splash: {
     width: 75.77,
     height: 24.37,
-    resizeMode: 'contain',
+    resizeMode: "contain"
   },
   admissionText: {
     fontFamily: FontText.regular,
-    color: '#fff',
+    color: "#fff",
     fontSize: 12,
     marginVertical: 8,
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginVertical: 8,
   },
   textContainer: {
     flex: 1,
   },
   buttonContainer: {
-    alignSelf: 'center', // This will center the card horizontally
-    justifyContent: 'center', // Centers the card vertically
+    alignSelf: 'center',  // This will center the card horizontally
+    justifyContent: 'center',  // Centers the card vertically
   },
   payNowButton: {
-    backgroundColor: '#257500',
+    backgroundColor: "#257500",
     padding: 12,
     borderRadius: 8,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 8,
   },
   payNowText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 16,
   },
   newCard: {
-    backgroundColor: '#E7F9E2',
+    backgroundColor: "#E7F9E2",
     borderRadius: 12,
     padding: 16,
     marginHorizontal: 16,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 4,
     width: 370,
     height: 96,
     justifyContent: 'center',
+
   },
 
   newCardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "center",
     justifyContent: 'center',
+
   },
   iconImage: {
     width: 40,
     height: 40,
-    resizeMode: 'contain',
+    resizeMode: "contain",
     marginRight: 16,
   },
-  newCardTextContainer: {},
+  newCardTextContainer: {
+
+  },
   newCardTitle: {
     fontFamily: FontText.regular,
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1a3d32',
+    fontWeight: "bold",
+    color: "#1a3d32",
   },
   newCardSubtitle: {
     fontSize: 14,
     fontFamily: FontText.regular,
-    color: '#1a3d32',
+    color: "#1a3d32",
     marginTop: 0,
   },
   tabsContainer: {
@@ -336,38 +309,42 @@ const styles = StyleSheet.create({
   unselectedLine: {
     marginTop: 5,
     height: 2,
-    marginHorizontal: 20,
+marginHorizontal:20,    
     backgroundColor: '#F5F5F5', // Black line for unselected tab
   },
 
+
+
   containers: {
-    marginHorizontal: deviceWidth * 0.05,
+    marginHorizontal:deviceWidth*0.05
+
   },
-  tabContainers: {},
+  tabContainers: {
+
+  },
   tabsBackground: {
-    backgroundColor: Color.primary,
-    borderRadius: 15,
+    backgroundColor: Color.primary, 
+    borderRadius:15,
     // padding: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems:"center",
+    justifyContent:"center",
     flexDirection: 'row',
-    // paddingHorizontal:deviceWidth*0.01
     // paddingHorizontal:deviceWidth*0.01
   },
   tabs: {
     // paddingVertical: 10,
     // paddingHorizontal: 10,
     // backgroundColor:"red",
-    height: 55,
-    width: (deviceWidth * 0.9) / 7.5,
+    height:55,
+    width:deviceWidth*0.90/7.5,
     alignItems: 'center',
     justifyContent: 'center',
   
   },
   selectedTab: {
     backgroundColor: 'white',
-    borderRadius: 10,
-    height: 40,
+    borderRadius:10,
+    height:40
   },
   tabTexts: {
     fontSize: 16,
@@ -384,11 +361,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
+
+
   dropdowns: {
     height: 20,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E6E6E6',
-    borderWidth: 1,
+    backgroundColor:'#FFFFFF',
+  borderColor:'#E6E6E6',
+  borderWidth:1,
     borderRadius: 8,
     paddingHorizontal: 8,
   },
@@ -396,9 +375,10 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 8,
     paddingHorizontal: 8,
-    backgroundColor: '#F0F0F0',
-  },
+    backgroundColor:'#F0F0F0',
 
+  },
+ 
   icon: {
     marginRight: 5,
   },
@@ -413,7 +393,7 @@ const styles = StyleSheet.create({
   },
   placeholderStyle: {
     fontSize: 11,
-    color: '#7D7D7D',
+    color:"#7D7D7D"
   },
   selectedTextStyle: {
     fontSize: 11,
@@ -426,11 +406,20 @@ const styles = StyleSheet.create({
     height: 40,
     fontSize: 16,
   },
-  loc: {
-    width: 14,
-    height: 16,
-    marginEnd: 2,
+  loc:{
+    width:14,
+    height:16,
+    marginEnd:2
   },
+
+  headtext: {
+    fontSize: 14,
+    fontWeight: '400',
+    fontFamily: FontText.regular,
+    color: '#FEFEFE',
+  },
+
+
 });
 
 export default Food;

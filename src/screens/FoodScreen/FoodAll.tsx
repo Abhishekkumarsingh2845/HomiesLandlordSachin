@@ -157,7 +157,7 @@ const FoodAll = () => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder={!isFocus ? '7:30' : '...'}
+  placeholder={!isFocus ? '7:00' : '...'}
   searchPlaceholder="Search..."
   value={value}
   onFocus={() => setIsFocus(true)}
@@ -178,7 +178,7 @@ const FoodAll = () => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder={!isFocus ? '7:30' : '...'}
+  placeholder={!isFocus ? '00' : '...'}
   searchPlaceholder="Search..."
   value={value}
   onFocus={() => setIsFocus(true)}
@@ -199,7 +199,7 @@ const FoodAll = () => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder={!isFocus ? '7:30' : '...'}
+  placeholder={!isFocus ? 'AM' : '...'}
   searchPlaceholder="Search..."
   value={value}
   onFocus={() => setIsFocus(true)}
@@ -214,7 +214,7 @@ const FoodAll = () => {
         
       </View>
       <View style={styles.fullnm}>
-        <Text style={styles.name}>Start Time</Text>
+        <Text style={styles.name}>End Time</Text>
         <View style={[styles.rowContainer, { flexDirection: 'row' }]}>
 <Dropdown
   style={[styles.dropdowns, isFocus && { borderColor: '#E6E6E6' }, { width: 71, height: 50 }]}
@@ -248,7 +248,7 @@ const FoodAll = () => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder={!isFocus ? '7:30' : '...'}
+  placeholder={!isFocus ? '00' : '...'}
   searchPlaceholder="Search..."
   value={value}
   onFocus={() => setIsFocus(true)}
@@ -269,7 +269,7 @@ const FoodAll = () => {
   maxHeight={300}
   labelField="label"
   valueField="value"
-  placeholder={!isFocus ? '7:30' : '...'}
+  placeholder={!isFocus ? 'AM' : '...'}
   searchPlaceholder="Search..."
   value={value}
   onFocus={() => setIsFocus(true)}

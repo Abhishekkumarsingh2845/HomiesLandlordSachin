@@ -82,6 +82,14 @@ const Img = {
   pass : require('../assets/Icons/pass.png'),
   loc : require('../assets/Icons/loc.png'),
   edits : require('../assets/Icons/edits.png'),
+  dis : require('../assets/images/disp.png'),
+  comps : require('../assets/images/comps.png'),
+  deleteImg : require('../assets/images/deleteblack.png'),
+  up : require('../assets/images/attach.png'),
+
+
+
+
 
 
 

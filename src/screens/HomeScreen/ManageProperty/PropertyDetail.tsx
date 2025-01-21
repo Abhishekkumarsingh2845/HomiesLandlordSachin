@@ -8,8 +8,9 @@ import {
     TouchableOpacity,
     Platform,
 } from 'react-native';
-import React, { useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useRef, useState, } from 'react';
+
+import { useNavigation ,useRoute} from '@react-navigation/native';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Wifi from 'react-native-vector-icons/FontAwesome5';
 import Pool from 'react-native-vector-icons/MaterialIcons';
@@ -26,23 +27,31 @@ import PermonthRent from '../../../components/PermonthRent';
 import { FontText } from '../../../utils/CustomFont';
 import PrimaryBtn from '../../../components/PrimaryBtn';
 import { deviceHeight } from '../../../utils/utli';
+import RentedCard from '../../../components/RentedCard';
+import SubCard from '../../../components/SubCard';
 
 interface PropertyDetailProps { }
 
+
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     const navigation = useNavigation();
-    const [isModalVisible, setModalVisible] = useState<boolean>(false); // state for modal visibility
+    const route = useRoute(); // Access route to retrieve params
+    const [isSubCardVisible, setSubCardVisible] = useState<boolean>(false); // Default to false
     const bottomSheetRef = useRef<any>(null); // Reference for bottom sheet component
 
-    // Toggle modal visibility
-    const toggleModal = () => {
-        setModalVisible(!isModalVisible);
+    const toggleSubCardVisibility = () => {
+        setSubCardVisible(!isSubCardVisible);
     };
 
-    // Function to open the bottom sheet
+    useEffect(() => {
+        if (route.params?.name) {
+            setSubCardVisible(true);
+        }
+    }, [route.params]);
+
     const handleRequestSent = () => {
         console.log('Button Pressed!');
-        bottomSheetRef.current?.open(); // Call the open function of the bottom sheet
+        bottomSheetRef.current?.open(); 
     };
     const insets = useSafeAreaInsets();
     return (
@@ -123,6 +132,20 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                     <Text style={styles.neaerbytxt}>Near by Property </Text>
                     <NearLocationProperty />
 
+                    {isSubCardVisible &&<View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, }}>
+                                        <View>
+                                            <Text style={styles.overView}>Sub Landlord Details</Text>
+                                        </View>
+                                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                                        
+                                            <Image
+                                                source={Img.deleteImg}
+                                                style={styles.collapseImg}
+                                            />
+                                        </View>
+                                    </View>}
+                {isSubCardVisible && <SubCard />} 
+
 
                 </View>
                 <View>
@@ -134,10 +157,11 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         brdwdth={1.5}
                         mgntop={40}
                         mgnBtm={20}
-                        destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
+                        destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord'} }}
 
                     />
                 </View>
+            
             </ScrollView>
         </View>
     );
@@ -230,4 +254,25 @@ const styles = StyleSheet.create({
         lineHeight: 16,
         color: '#101010',
     }
+
+    ,
+    overView: {
+        fontFamily: FontText.medium,
+        fontSize: 14,
+        fontWeight: "500",
+        lineHeight: 20
+    },
+    today: {
+        fontFamily: FontText.light,
+        fontSize: 10,
+        fontWeight: "400",
+        lineHeight: 20,
+        color: Color.black
+    },
+    collapseImg: {
+        width: 16,
+        height: 16,
+        resizeMode: "contain",
+        tintColor:'000000'
+    },
 });

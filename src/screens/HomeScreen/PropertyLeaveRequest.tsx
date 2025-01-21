@@ -316,4 +316,7 @@ const styles = StyleSheet.create({
     fontFamily: FontText.medium,
     fontWeight: '400',
   },
+
+
+  
 });

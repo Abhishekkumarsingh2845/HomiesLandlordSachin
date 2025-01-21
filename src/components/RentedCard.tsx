@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F0EBEB',
     borderRadius: 12,
     backgroundColor: Color.white,
-    paddingVertical: 20,
+    paddingVertical: 5,
     boxShadow: '-1px 4px 4px rgba(0, 0, 0, 0.25)',
   },
   name: {

@@ -16,7 +16,7 @@ const Cards = () => {
                     })}
                 >
                     <Image
-                        source={Img.complaintt}
+                        source={Img.dis}
                         style={styles.leadIcon}
                     />
                     <Text style={styles.leadTxt}>Complaint</Text>
@@ -27,7 +27,7 @@ const Cards = () => {
                     })}
                  >
                     <Image
-                        source={Img.dispute}
+                        source={Img.comps}
                         style={styles.leadIcon}
                     />
                     <Text style={styles.leadTxt}>Disputes</Text>

@@ -20,9 +20,9 @@ const AddUserScreen = () => {
         setIsChecked(!isChecked);
     };
     const propertyImages = [
-        { id: 1, image: Img.attach },
-        { id: 2, image: Img.attach },
-        { id: 3, image: Img.attach },
+        { id: 1, image: Img.up },
+        { id: 2, image: Img.up },
+        { id: 3, image: Img.up },
 
     ];
     const property = [
@@ -463,6 +463,8 @@ const styles = StyleSheet.create({
     imageContainer: {
         marginRight: 10,
         marginVertical: 10,
+        marginEnd:20
+
     },
     images: { // This should only appear once in the style definition
         width: 100,   // Adjust the image width as needed

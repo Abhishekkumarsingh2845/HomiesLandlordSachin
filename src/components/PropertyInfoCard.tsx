@@ -12,15 +12,14 @@ import React from 'react';
 import Accounticon from 'react-native-vector-icons/MaterialCommunityIcons';
 import PhoneIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Location from 'react-native-vector-icons/Entypo';
-import { useNavigation } from '@react-navigation/native';
-import { ScreenDimensions } from '../utils/DimensionApi';
-import { FontText } from '../utils/CustomFont';
+import {useNavigation} from '@react-navigation/native';
+import {ScreenDimensions} from '../utils/DimensionApi';
+import {FontText} from '../utils/CustomFont';
 import Nearby from './Nearby';
-import { Img } from '../utils/ImagePath';
-import { Color } from '../utils/colors';
+import {Img} from '../utils/ImagePath';
+import {Color} from '../utils/colors';
 
-
-interface PropertyInfoCardProps { }
+interface PropertyInfoCardProps {}
 
 const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
   const navigation = useNavigation();
@@ -42,7 +41,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
           <ImageBackground
             source={Img.morehostelicon}
             style={styles.mmorehostelicon}>
-            <Text style={{ alignSelf: 'center', fontSize: 20, color: 'white' }}>
+            <Text style={{alignSelf: 'center', fontSize: 20, color: 'white'}}>
               +5
             </Text>
           </ImageBackground>
@@ -66,7 +65,9 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
               size={18}
               color={Color.clr87}
             />
-            <Text style={[styles.namedetailtxt, { paddingLeft: 5 }]}>Rohit Kumar</Text>
+            <Text style={[styles.namedetailtxt, {paddingLeft: 5}]}>
+              Rohit Kumar
+            </Text>
           </View>
           <View style={styles.phonedetailcontainer}>
             <PhoneIcon name="phone-outline" size={18} color={'#878787'} />
@@ -78,8 +79,17 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
             <Location name="location-pin" size={18} color={'#000000'} />
             <Text style={styles.nearbytxt}>Nearby</Text>
           </View>
-          <Nearby name={'Fortis Hospital'} bgcolor={'#F3D5F9'} imgSource={Img.buildingicon} />
-          <Nearby name={'Bus Stand'} bgcolor={'#FFE3B1'} imgSource={Img.busImg} textColor={'#FFB83A'} />
+          <Nearby
+            name={'Fortis Hospital'}
+            bgcolor={'#F3D5F9'}
+            imgSource={Img.buildingicon}
+          />
+          <Nearby
+            name={'Bus Stand'}
+            bgcolor={'#FFE3B1'}
+            imgSource={Img.busImg}
+            textColor={'#FFB83A'}
+          />
         </View>
         <View>
           <Text style={styles.overviewtxt}>Overview</Text>
@@ -94,10 +104,28 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
               <Text style={styles.hostelcab}>Hostel Cab</Text>
             </View>
           </View>
-          <View style={styles.foodfacilitycontainer}>
-            <Text style={styles.foodfaciltytxt}>Food facility</Text>
-            <Text style={styles.vegnonvegtxt}>Available veg/Non veg </Text>
+          <View style={[styles.overviewdetailcontainer,{width:'87%'}]}>
+            <View style={styles.propertytransporaty}>
+              <Text style={styles.propertytypetxt}>Food facility</Text>
+              <Text style={styles.properttnametxt}>Available veg/Non veg</Text>
+            </View>
+            <View>
+              <Text style={styles.hosteltxt}>Building type</Text>
+              <Text style={styles.hostelcab}>5 Floor</Text>
+            </View>
           </View>
+          {/* <View style={styles.overviewdetailcontainer}>
+            <View style={styles.propertytransporaty}>
+              <Text style={styles.propertytypetxt}>Food facility</Text>
+              <Text style={styles.properttnametxt}>Available veg/Non veg</Text>
+            </View>
+            <View>
+              <View style={styles.propertytransporaty}>
+                <Text style={[styles.hosteltxt]}>Building type</Text>
+                <Text style={styles.hostelcab}>5 Floor</Text>
+              </View>
+            </View>
+          </View> */}
         </View>
       </View>
     </TouchableOpacity>
@@ -111,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: Color.white,
     elevation: 5,
     shadowColor: '#000', // Shadow color (iOS)
-    shadowOffset: { width: 0, height: 2 }, // Shadow position (iOS)
+    shadowOffset: {width: 0, height: 2}, // Shadow position (iOS)
     shadowOpacity: 0.2, // Shadow transparency (iOS)
     shadowRadius: 4,
     paddingHorizontal: 20,
@@ -178,13 +206,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nearbyplacescontainer: {
-    width:'90%',
-    flexWrap:'wrap',
+    width: '90%',
     flexDirection: 'row',
-    alignItems:"center",
+    alignItems: 'center',
     marginVertical: 15,
-    marginRight:10,
-    marginLeft:-5
+    marginRight: 10,
+    marginLeft: -5,
   },
   overviewline: {
     marginTop: 5,
@@ -244,7 +271,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: FontText.light,
     color: Color.clr87,
-    fontWeight: "400",
+    fontWeight: '400',
     lineHeight: 16,
   },
   properttnametxt: {
@@ -252,11 +279,11 @@ const styles = StyleSheet.create({
     fontFamily: FontText.regular,
     color: '#101010',
     lineHeight: 16,
-    fontWeight: '400'
+    fontWeight: '400',
   },
   hosteltxt: {
     fontSize: 10,
-    fontWeight: "400",
+    fontWeight: '400',
     fontFamily: FontText.light,
     color: Color.clr87,
     lineHeight: 16,
@@ -266,11 +293,11 @@ const styles = StyleSheet.create({
     fontFamily: FontText.regular,
     color: '#101010',
     lineHeight: 16,
-    fontWeight: '400'
+    fontWeight: '400',
   },
   foodfaciltytxt: {
     fontSize: 10,
-    fontWeight: "400",
+    fontWeight: '400',
     fontFamily: FontText.light,
     color: Color.clr87,
     lineHeight: 16,
@@ -280,7 +307,7 @@ const styles = StyleSheet.create({
     fontFamily: FontText.regular,
     color: '#101010',
     lineHeight: 16,
-    fontWeight: '400'
+    fontWeight: '400',
   },
   foodfacilitycontainer: {
     marginTop: 10,
