@@ -9,6 +9,7 @@ import { Img } from '../../utils/ImagePath';
 import Property from '../../components/Property'
 
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import Header from "../../components/Header";
 
 const Payment = () => {
   const insets = useSafeAreaInsets();
@@ -20,7 +21,7 @@ const Payment = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']}
+      {/* <LinearGradient colors={['#010101', '#484848']}
         style={styles.linearGradient}>
         <View style={[styles.header, {
           paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
@@ -45,7 +46,9 @@ const Payment = () => {
             />
           </View>
         </View>
-      </LinearGradient>
+      </LinearGradient> */}
+      <Header />
+
       <View style={styles.card}>
         <View style={styles.row}>
           <View style={styles.textContainer}>
@@ -189,7 +192,7 @@ const styles = StyleSheet.create({
   newCard: {
     backgroundColor: "#E7F9E2",
     borderRadius: 12,
-    paddingVertical: 30,
+    padding: 14,
     marginHorizontal: 16,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -223,7 +226,7 @@ const styles = StyleSheet.create({
     fontWeight: 'heavy',
     color: "#101010",
     lineHeight: 22,
-    textAlign:"center"
+    textAlign: "center"
   },
   newCardSubtitle: {
     fontFamily: FontText.bold,

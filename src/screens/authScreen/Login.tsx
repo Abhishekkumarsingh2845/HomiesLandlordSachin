@@ -33,9 +33,9 @@ const Login = () => {
                 brdcolor={Color.primary}
                 brdwdth={1.5}
                 destination={'LoginSignup'}
-                mgntop={Platform.OS === 'android' ?  deviceHeight / 2.1 : deviceHeight / 2.2}
+                mgntop={Platform.OS === 'android' ?  deviceHeight / 1.6 : deviceHeight / 2.2}
             />
-            <PrimaryBtn
+            {/* <PrimaryBtn
                 txt={'Continue as a Guest'}
                 clr={Color.primary}
                 bgcolor={Color.white}
@@ -49,7 +49,7 @@ const Login = () => {
                 txt2={'Sign Up'}
                 dest={'SignUp'}
                 mgntop={15}
-            />
+            /> */}
         </View>
     );
 };

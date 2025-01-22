@@ -11,18 +11,19 @@ import { Img } from '../../utils/ImagePath';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 
 import Groupcard from '../../components/Groupcard';
+import Header from "../../components/Header";
 
 const Chat = () => {
   const insets = useSafeAreaInsets();
- 
+
   return (
-      <View style={styles.container}>
-          <StatusBar
-              backgroundColor={'transparent'}
-              barStyle={'light-content'}
-              translucent={true}
-          />
-          <LinearGradient colors={['#010101', '#484848']}
+    <View style={styles.container}>
+      <StatusBar
+        backgroundColor={'transparent'}
+        barStyle={'light-content'}
+        translucent={true}
+      />
+      {/* <LinearGradient colors={['#010101', '#484848']}
               style={styles.linearGradient}>
               <View style={[styles.header, {
                   paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
@@ -47,13 +48,14 @@ const Chat = () => {
                       />
                   </View>
               </View>
-          </LinearGradient>
-          <View>
-             <Text style={styles.title}>Group Chat</Text>
-            
-          </View>
-          <Groupcard/>
-          </View>
+          </LinearGradient> */}
+      <Header />
+      <View>
+        <Text style={styles.title}>Group Chat</Text>
+
+      </View>
+      <Groupcard />
+    </View>
   );
 };
 
@@ -61,11 +63,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Color.white
-},
-header: {
-  flexDirection: 'row',
-  alignItems: 'center',
-},
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   linearGradient: {
     height: 117, // Increased to allow more space for the header
   },
@@ -73,7 +75,7 @@ header: {
     fontFamily: FontText.medium,
     fontSize: 14,
     color: '#000',
-    padding:15,
+    padding: 15,
     justifyContent: 'center',
 
   },
@@ -97,8 +99,8 @@ header: {
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
-    marginTop:20,
-  
+    marginTop: 20,
+
   },
   cardTitle: {
     color: "#fff",
@@ -120,7 +122,7 @@ header: {
     width: 75.77,
     height: 24.37,
     resizeMode: "contain"
-},
+  },
   admissionText: {
     color: "#fff",
     fontSize: 12,

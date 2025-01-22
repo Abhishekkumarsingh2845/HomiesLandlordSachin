@@ -10,6 +10,7 @@ import MonthlySummary from '../../components/MonthlySummary'
 import PaymentSummary from '../../components/PaymentSummary'
 import BillBoard from '../../components/BillBoard'
 import { useNavigation, useRoute } from '@react-navigation/native'
+import Header from '../../components/Header'
 
 
 const Home = ({ route }) => {
@@ -94,7 +95,7 @@ const Home = ({ route }) => {
                 barStyle={'light-content'}
                 translucent={true}
             />
-            <LinearGradient colors={['#010101', '#484848']}
+            {/* <LinearGradient colors={['#010101', '#484848']}
                 style={styles.linearGradient}>
                 <View style={[styles.header, {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
@@ -111,7 +112,7 @@ const Home = ({ route }) => {
                     <View>
                         <Image
                             source={Img.splashscr}
-                            style={styles.splash}
+                            style={styles.logoImg}
                         />
                     </View>
                     <View style={{ marginLeft: "auto" }}>
@@ -129,12 +130,13 @@ const Home = ({ route }) => {
                 </View>
 
 
-            </LinearGradient>
-
-            <View style={{ marginTop: -20 }}>
-                <Card />
-            </View>
+            </LinearGradient> */}
+            <Header />
             <ScrollView>
+                <View style={{ marginTop: 20 }}>
+                    <Card />
+                </View>
+
                 <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, marginBottom: 10 }}>
                     <View>
                         <Text style={styles.overView}>Overview</Text>
@@ -149,7 +151,7 @@ const Home = ({ route }) => {
                 </View>
                 <View>
                     <FlatList
-                        contentContainerStyle={{ marginHorizontal: 15}}
+                        contentContainerStyle={{ marginHorizontal: 15 }}
                         horizontal
                         showsHorizontalScrollIndicator={false}
                         data={data}
@@ -159,7 +161,7 @@ const Home = ({ route }) => {
                             paddingHorizontal
                                 : 10,
                         }} />}
-                        ListFooterComponent={() => <View  style={{marginHorizontal:20}}/>}
+                        ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
                     />
                 </View>
 
@@ -228,7 +230,7 @@ const styles = StyleSheet.create({
     },
     linearGradient: {
         // flex: 1,
-        height: 130
+        height: 110
     },
     overView: {
         fontFamily: FontText.medium,
@@ -345,5 +347,10 @@ const styles = StyleSheet.create({
     btnContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    logoImg: {
+        width: 75.77,
+        height: 24.37,
+        resizeMode: "contain"
     }
 });
