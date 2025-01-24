@@ -3,13 +3,15 @@ import React from 'react';
 import { FontText } from '../utils/CustomFont';
 
 
-const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr }) => {
+const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText }) => {
     return (
         <View style={[styles.container, { marginTop: mrgtop }]}>
             <TextInput
                 style={styles.txtipt}
                 placeholder={plchldtxt}
                 placeholderTextColor={plsTxtClr}
+                value={value}
+                onChangeText={onChangeText}
             />
         </View>
     );

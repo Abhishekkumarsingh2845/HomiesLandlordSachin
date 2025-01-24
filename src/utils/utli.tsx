@@ -1,5 +1,6 @@
 import { ActivityIndicator, Dimensions, Platform, StatusBar, Text, View } from "react-native";
-import { useState } from "react";
+import { useState,useEffect } from "react";
+
 
 
 const deviceWidth = Dimensions.get('window').width;
@@ -18,9 +19,49 @@ export interface ServiceResponse<T, P> {
     status: number,
     message: string | undefined,
     response: T,
-    resultRating?: P
+    // resultRating?: P
 }
 
+// utils/phoneUtils.js
+
+/**
+ * @param {string} phone - The phone number to be formatted
+ * @returns {string} - The formatted phone number
+ */
+export const formatPhoneNumber =  (phone: string): string=> {
+    if (!phone || phone.length < 10) return phone;
+  
+    const firstPart = phone.slice(0, 4);  // Get the first 4 digits
+    const lastPart = phone.slice(6);  // Get the last 4 digits
+    return `${firstPart}XXXX${lastPart}`;  // Format as 8745XXXX2
+  };
+  
 
 
 
+
+/**
+ * Custom hook for countdown timer.
+ * 
+ * @param initialTime - The starting time in seconds.
+ * @param onFinish - A callback function that is triggered when the timer finishes.
+ * @returns timeLeft - The current time remaining.
+ */
+export const useCountdownTimer = (initialTime: number, onFinish: () => void) => {
+  const [timeLeft, setTimeLeft] = useState<number>(initialTime);
+
+  useEffect(() => {
+    if (timeLeft === 0) {
+      onFinish(); // Call onFinish when the timer hits 0
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft(prevTime => prevTime - 1);
+    }, 1000);
+
+    return () => clearInterval(timer); // Cleanup the timer on unmount
+  }, [timeLeft, onFinish]);
+
+  return timeLeft;
+};

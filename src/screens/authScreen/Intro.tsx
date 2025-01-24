@@ -55,10 +55,11 @@ import { useNavigation } from '@react-navigation/native';
         <Text style={styles.price}>at an affordable price</Text> */}
         <PrimaryBtn
           txt={'Next'}
-          destination={'Login'}
+          // destination={'Login'}
           clr={Color.white}
           bgcolor={Color.primary}
           mgntop={Platform.OS === 'android' ? 60 : 30}
+          onPress={() => navigation.navigate('Login')}
         />
         <View style={{marginBottom: 50}}></View>
       </View>

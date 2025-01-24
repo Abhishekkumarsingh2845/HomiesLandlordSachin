@@ -1,101 +1,123 @@
-import { FlatList, Image, ImageBackground, Modal, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { Color } from '../../utils/colors'
-import { Img } from '../../utils/ImagePath'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import LinearGradient from 'react-native-linear-gradient'
-import Card from '../../components/Card'
-import { FontText } from '../../utils/CustomFont'
-import MonthlySummary from '../../components/MonthlySummary'
-import PaymentSummary from '../../components/PaymentSummary'
-import BillBoard from '../../components/BillBoard'
-import { useNavigation, useRoute } from '@react-navigation/native'
-import Header from '../../components/Header'
+import {
+  FlatList,
+  Image,
+  ImageBackground,
+  Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {Color} from '../../utils/colors';
+import {Img} from '../../utils/ImagePath';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
+import Card from '../../components/Card';
+import {FontText} from '../../utils/CustomFont';
+import MonthlySummary from '../../components/MonthlySummary';
+import PaymentSummary from '../../components/PaymentSummary';
+import BillBoard from '../../components/BillBoard';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import Header from '../../components/Header';
+import {useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const Home = ({route}) => {
+  const count = useSelector((state: RootState) => state.user.token);
+  const [modalVisible, setModalVisible] = useState(false);
+  const insets = useSafeAreaInsets();
+  const isFromlogOut = route?.params?.isFromlogOut ?? false;
 
-const Home = ({ route }) => {
-    const [modalVisible, setModalVisible] = useState(false);
-    const insets = useSafeAreaInsets();
-    const isFromlogOut = route?.params?.isFromlogOut ?? false;
-
-    useEffect(() => {
-        if (isFromlogOut) {
-            setModalVisible(true);
-        }
-    }, [isFromlogOut]);
-
-    const handleCloseModal = () => {
-        setModalVisible(false);
-        navigation.setParams({ isFromlogOut: false });
-    };
-
-
-    const data = [
-        {
-            id: 1,
-            number: 8,
-            desc: 'No. of Disputes',
-            img: Img.msg
-        },
-        {
-            id: 2,
-            number: 25,
-            desc: 'No. of complaints',
-            img: Img.comp
-        },
-        {
-            id: 3,
-            number: '₹50',
-            desc: 'No. of complaints',
-            img: Img.msg
-        },
-    ]
-    const navigation = useNavigation();
-
-    const handleMenuPress = () => {
-        if (navigation.openDrawer) {
-            navigation.openDrawer();
-        } else {
-            console.log('openDrawer is not available');
-        }
-    };
-
-    const handleLogout = () => {
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
-        });
-    };
-
-
-    const rendetItem = (item: any) => {
-        return (
-            <View style={styles.subContent}>
-                <View style={{ padding: 10 }}>
-                    <Text style={styles.numbert}>{item?.number}</Text>
-                </View>
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 10 }}>
-                    <Text style={[styles.desc, { width: Platform.OS === 'android' ? '85%' : '80%' }]}>{item?.desc}</Text>
-                    <View style={{}}>
-                        <Image
-                            source={item?.img}
-                            style={styles.image}
-                        />
-                    </View>
-
-                </View>
-            </View>
-        );
+  useEffect(() => {
+    if (isFromlogOut) {
+      setModalVisible(true);
     }
+  }, [isFromlogOut]);
 
+  const handleCloseModal = () => {
+    setModalVisible(false);
+    navigation.setParams({isFromlogOut: false});
+  };
+
+  const data = [
+    {
+      id: 1,
+      number: 8,
+      desc: 'No. of Disputes',
+      img: Img.msg,
+    },
+    {
+      id: 2,
+      number: 25,
+      desc: 'No. of complaints',
+      img: Img.comp,
+    },
+    {
+      id: 3,
+      number: '₹50',
+      desc: 'No. of complaints',
+      img: Img.msg,
+    },
+  ];
+  const navigation = useNavigation();
+
+  const handleMenuPress = () => {
+    if (navigation.openDrawer) {
+      navigation.openDrawer();
+    } else {
+      console.log('openDrawer is not available');
+    }
+  };
+
+  const handleLogout = () => {
+    navigation.reset({
+      index: 0,
+      routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+    });
+  };
+
+  const rendetItem = (item: any) => {
     return (
-        <View style={styles.container}>
-            <StatusBar
-                backgroundColor={'transparent'}
-                barStyle={'light-content'}
-                translucent={true}
-            />
-            {/* <LinearGradient colors={['#010101', '#484848']}
+      <View style={styles.subContent}>
+        <View style={{padding: 10}}>
+          <Text style={styles.numbert}>{item?.number}</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 10,
+          }}>
+          <Text
+            style={[
+              styles.desc,
+              {width: Platform.OS === 'android' ? '85%' : '80%'},
+            ]}>
+            {item?.desc}
+          </Text>
+          <View style={{}}>
+            <Image source={item?.img} style={styles.image} />
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <StatusBar
+        backgroundColor={'transparent'}
+        barStyle={'light-content'}
+        translucent={true}
+      />
+      {/* <LinearGradient colors={['#010101', '#484848']}
                 style={styles.linearGradient}>
                 <View style={[styles.header, {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
@@ -131,226 +153,246 @@ const Home = ({ route }) => {
 
 
             </LinearGradient> */}
-            <Header />
-            <ScrollView>
-                <View style={{ marginTop: 20 }}>
-                    <Card />
-                </View>
+      <Header />
+      <ScrollView>
+        <View style={{marginTop: 20}}>
+          <Card />
+        </View>
 
-                <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, marginBottom: 10 }}>
-                    <View>
-                        <Text style={styles.overView}>Overview</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                        <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text>
-                        <Image
-                            source={Img.collapse}
-                            style={styles.collapseImg}
-                        />
-                    </View>
-                </View>
-                <View>
-                    <FlatList
-                        contentContainerStyle={{ marginHorizontal: 15 }}
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        data={data}
-                        renderItem={({ item }) => rendetItem(item)}
-                        keyExtractor={(item) => item.id?.toString()}
-                        ItemSeparatorComponent={() => <View style={{
-                            paddingHorizontal
-                                : 10,
-                        }} />}
-                        ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
-                    />
-                </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: '90%',
+            alignSelf: 'center',
+            marginTop: 30,
+            marginBottom: 10,
+          }}>
+          <View>
+            <Text style={styles.overView}>Overview</Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginLeft: 'auto',
+            }}>
+            <Text style={[styles.today, {paddingHorizontal: 4}]}>Today</Text>
+            <Image source={Img.collapse} style={styles.collapseImg} />
+          </View>
+        </View>
+        <View>
+          <FlatList
+            contentContainerStyle={{marginHorizontal: 15}}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={data}
+            renderItem={({item}) => rendetItem(item)}
+            keyExtractor={item => item.id?.toString()}
+            ItemSeparatorComponent={() => (
+              <View
+                style={{
+                  paddingHorizontal: 10,
+                }}
+              />
+            )}
+            ListFooterComponent={() => <View style={{marginHorizontal: 20}} />}
+          />
+        </View>
 
-                <MonthlySummary />
-                <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
-                    <Text style={styles.overView}>Payment summary</Text>
-                </View>
-                <PaymentSummary />
-                <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
-                    <Text style={styles.overView}>Bill Board</Text>
-                </View>
-                <BillBoard />
-            </ScrollView>
+        <MonthlySummary />
+        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+          <Text style={styles.overView}>Payment summary</Text>
+        </View>
+        <PaymentSummary />
+        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+          <Text style={styles.overView}>Bill Board</Text>
+        </View>
+        <BillBoard />
+      </ScrollView>
 
-            {isFromlogOut === true && <Modal
-                animationType="slide"
-                transparent={true}
-                visible={modalVisible}
-                onRequestClose={() => {
-                    setModalVisible(!modalVisible);
-                }}>
-                <View style={styles.centeredView}>
-                    <View style={styles.modalView}>
-                        <Text style={styles.modalText}>Are you Sure Logout the Property</Text>
-                        <View style={styles.btnContainer}>
-                            <TouchableOpacity style={styles.yesContainer}
-                                onPress={handleLogout}>
-                                <Text style={styles.yes}>Yes</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.noContainer} onPress={handleCloseModal}>
-                                <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-            </Modal>}
-        </View >
-    )
-}
+      {isFromlogOut === true && (
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalVisible}
+          onRequestClose={() => {
+            setModalVisible(!modalVisible);
+          }}>
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <Text style={styles.modalText}>
+                Are you Sure Logout the Property
+              </Text>
+              <View style={styles.btnContainer}>
+                <TouchableOpacity
+                  style={styles.yesContainer}
+                  onPress={handleLogout}>
+                  <Text style={styles.yes}>Yes</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.noContainer}
+                  onPress={handleCloseModal}>
+                  <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
+    </View>
+  );
+};
 
-export default Home
+export default Home;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: Color.white
+  container: {
+    flex: 1,
+    backgroundColor: Color.white,
+  },
+  bgImage: {
+    width: '100%',
+    height: 151,
+    alignSelf: 'center',
+  },
+  menu: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  splash: {
+    width: 75.77,
+    height: 24.37,
+    resizeMode: 'contain',
+  },
+  linearGradient: {
+    // flex: 1,
+    height: 110,
+  },
+  overView: {
+    fontFamily: FontText.medium,
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  today: {
+    fontFamily: FontText.light,
+    fontSize: 10,
+    fontWeight: '400',
+    lineHeight: 20,
+    color: Color.black,
+  },
+  collapseImg: {
+    width: 16,
+    height: 16,
+    resizeMode: 'contain',
+  },
+  subContent: {
+    backgroundColor: '#FFCF9D1A',
+    borderColor: '#FF945780',
+    borderWidth: 1,
+    borderRadius: 8,
+    width: 144,
+    height: 94,
+  },
+  numbert: {
+    fontFamily: FontText.medium,
+    fontSize: 20,
+    fontWeight: '500',
+    color: '#0094FD',
+  },
+  desc: {
+    fontFamily: FontText.regular,
+    fontSize: 12,
+    fontWeight: '400',
+    color: '#000',
+    lineHeight: 18,
+  },
+  image: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalView: {
+    margin: 20,
+    backgroundColor: 'white',
+    borderRadius: 15,
+    padding: 30,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
     },
-    bgImage: {
-        width: '100%',
-        height: 151,
-        alignSelf: "center"
-    },
-    menu: {
-        width: 24,
-        height: 24,
-        resizeMode: "contain"
-    },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-    },
-    splash: {
-        width: 75.77,
-        height: 24.37,
-        resizeMode: "contain"
-    },
-    linearGradient: {
-        // flex: 1,
-        height: 110
-    },
-    overView: {
-        fontFamily: FontText.medium,
-        fontSize: 14,
-        fontWeight: "500",
-        lineHeight: 20
-    },
-    today: {
-        fontFamily: FontText.light,
-        fontSize: 10,
-        fontWeight: "400",
-        lineHeight: 20,
-        color: Color.black
-    },
-    collapseImg: {
-        width: 16,
-        height: 16,
-        resizeMode: "contain"
-    },
-    subContent: {
-        backgroundColor: '#FFCF9D1A',
-        borderColor: '#FF945780',
-        borderWidth: 1,
-        borderRadius: 8,
-        width: 144,
-        height: 94,
-    },
-    numbert: {
-        fontFamily: FontText.medium,
-        fontSize: 20,
-        fontWeight: "500",
-        color: '#0094FD'
-    },
-    desc: {
-        fontFamily: FontText.regular,
-        fontSize: 12,
-        fontWeight: "400",
-        color: '#000',
-        lineHeight: 18
-    },
-    image: {
-        width: 24,
-        height: 24,
-        resizeMode: "contain"
-    },
-    centeredView: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.5)'
-    },
-    modalView: {
-        margin: 20,
-        backgroundColor: 'white',
-        borderRadius: 15,
-        padding: 30,
-        alignItems: 'center',
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.25,
-        shadowRadius: 4,
-        elevation: 5,
-    },
-    button: {
-        borderRadius: 20,
-        padding: 10,
-        elevation: 2,
-    },
-    buttonOpen: {
-        backgroundColor: '#F194FF',
-    },
-    buttonClose: {
-        backgroundColor: '#2196F3',
-    },
-    textStyle: {
-        color: 'white',
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    modalText: {
-        marginBottom: 15,
-        textAlign: 'center',
-        fontSize: 14,
-        fontFamily: FontText.medium,
-        fontWeight: '400',
-        color: '#101010',
-        lineHeight: 18,
-    },
-    yes: {
-        fontSize: 14,
-        fontFamily: FontText.medium,
-        fontWeight: '500',
-        color: Color.white,
-        lineHeight: 18,
-    },
-    yesContainer: {
-        backgroundColor: Color.primary,
-        paddingVertical: 10,
-        paddingHorizontal: 30,
-        borderRadius: 12
-    },
-    noContainer: {
-        backgroundColor: Color.white,
-        paddingVertical: 10,
-        paddingHorizontal: 30,
-        borderRadius: 12,
-        borderColor: Color.primary,
-        borderWidth: 1,
-        marginLeft: 15
-    },
-    btnContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    logoImg: {
-        width: 75.77,
-        height: 24.37,
-        resizeMode: "contain"
-    }
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  button: {
+    borderRadius: 20,
+    padding: 10,
+    elevation: 2,
+  },
+  buttonOpen: {
+    backgroundColor: '#F194FF',
+  },
+  buttonClose: {
+    backgroundColor: '#2196F3',
+  },
+  textStyle: {
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  modalText: {
+    marginBottom: 15,
+    textAlign: 'center',
+    fontSize: 14,
+    fontFamily: FontText.medium,
+    fontWeight: '400',
+    color: '#101010',
+    lineHeight: 18,
+  },
+  yes: {
+    fontSize: 14,
+    fontFamily: FontText.medium,
+    fontWeight: '500',
+    color: Color.white,
+    lineHeight: 18,
+  },
+  yesContainer: {
+    backgroundColor: Color.primary,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+  },
+  noContainer: {
+    backgroundColor: Color.white,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+    borderColor: Color.primary,
+    borderWidth: 1,
+    marginLeft: 15,
+  },
+  btnContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  logoImg: {
+    width: 75.77,
+    height: 24.37,
+    resizeMode: 'contain',
+  },
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, ViewStyle, TextStyle, ActivityIndicator } from 'react-native';
 import React from 'react';
 
 import { useNavigation } from '@react-navigation/native';
@@ -14,7 +14,9 @@ interface PrimaryBtnProps {
   brdcolor?: string;
   brdwdth?: number;
   mgntop?: number | string;
-  mgnBtm?: number
+  mgnBtm?: number,
+  onPress : () => void
+  loading : boolean
 }
 
 const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
@@ -25,7 +27,9 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
   brdcolor,
   brdwdth,
   mgntop,
-  mgnBtm
+  mgnBtm,
+  onPress,
+  loading,
 }) => {
   const navigation = useNavigation();
 
@@ -42,6 +46,13 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
     };
   }
 
+  const handlePress = () => {
+    // Call the custom onPress function first
+    onPress();
+    // Then call the navigation logic
+    handleNavigation();
+  }
+
   return (
     <TouchableOpacity
       style={[
@@ -54,9 +65,11 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
           marginBottom: mgnBtm
         },
       ]}
-      onPress={handleNavigation}
+      onPress={handlePress} 
+      // onPress={handleNavigation}
     >
-      <Text style={[styles.txt, { color: clr }]}>{txt}</Text>
+      
+      <Text style={[styles.txt, { color: clr }]}>{loading ? <ActivityIndicator  color={Color.white}/> :  txt}</Text>
     </TouchableOpacity>
   );
 };

@@ -1,0 +1,59 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { Endpoint, catchHandling } from "../../Config/Config";
+import {  UserCreate, UserLoginParamsType, userLoginResponseType, UserVerifyOtp} from "../../Interfaces/interface";
+import { ServiceResponse } from "../../utils/utli";
+
+// User Login
+export const userLogin = async (body: UserLoginParamsType): Promise<ServiceResponse<userLoginResponseType>> => {
+ try {
+
+        const response = await Endpoint.post(`/loginLandLord`, body);
+        console.log(JSON.stringify(response), 'response in userLogin');
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error');
+        return catchHandling(error);
+    }
+}
+export const userValidateOTP = async (body: UserVerifyOtp): Promise<ServiceResponse<UserVerifyOtp>> => {
+    // console.log("BODY INSIDE userValidateEmailOTP", body)
+    try {
+
+        const response = await Endpoint.post(`/validationAndSendOtpLandLord`, body);
+        // console.log("respomse>>>",JSON.stringify(response));
+        
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        }
+    }
+    catch (error) {
+        console.log(JSON.stringify(error), 'error in email verify...');
+        return catchHandling(error);
+    }
+}
+export const userCreate = async (body: UserCreate): Promise<ServiceResponse<UserCreate>> => {
+    // console.log("BODY INSIDE userValidateEmailOTP", body)
+    try {
+
+        const response = await Endpoint.post(`/updateLandLordProfile`, body);
+        // console.log("respomse>>>",JSON.stringify(response));
+        
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        }
+    }
+    catch (error) {
+        console.log(JSON.stringify(error), 'error in Create verify...');
+        return catchHandling(error);
+    }
+}
