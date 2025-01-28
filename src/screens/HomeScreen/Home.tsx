@@ -30,6 +30,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Home = ({route}) => {
   const count = useSelector((state: RootState) => state.user.token);
+  console.log('count token',count);
+  
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;

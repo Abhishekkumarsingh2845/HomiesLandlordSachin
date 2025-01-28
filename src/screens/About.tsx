@@ -6,41 +6,53 @@ import {
     SafeAreaView,
     StatusBar,
   } from 'react-native';
-  import React from 'react';
+  import { useDispatch, useSelector, } from 'react-redux';
+  import React, {useState } from 'react';
 
 import { FontText } from '../utils/CustomFont';
 import { Color } from '../utils/colors';
 import HeaderWithArrow from '../components/HeaderWithArrow';
+import { getStaticContent } from '../redux/static.slice';
+import { AppDispatch, RootState } from '../redux/store';
+  const [loading, setloading] = useState<boolean>(false);
+
+
 
   const AboutUs = () => {
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    React.useEffect(() => {
+        getAboutUs();
+    }, [])
+
+    const staticContentData = useSelector((state: RootState) => state.staticContent);
+    console.log('staticContentData', staticContentData);  
+
+
+    const getAboutUs = async () => {
+      try {
+
+        await dispatch(getStaticContent()).unwrap();
+      } catch (err) {
+        console.log('Error fetching static content:', err);
+      }      
+  }
+
     return (
       <View style={styles.container}>
         <StatusBar backgroundColor={'white'} barStyle={'dark-content'} />
         <HeaderWithArrow title="About Us" />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.section}>
-            <Text style={styles.text}>
-              Welcome to Asteria hostel, where comfort meets community! We are
-              dedicated to providing a welcoming and affordable living environment
-              for students and working professionals. Our hostel is designed to
-              meet the needs of modern lifestyles, offering clean, safe, and
-              well-furnished accommodations Our convenient location ensures easy
-              access to public transport, educational institutions, and local
-              amenities, making your daily commute hassle-free. We pride ourselves
-              on our attentive staff, who are always ready to assist you in making
-              your stay comfortable and enjoyable.
-            </Text>
-            <Text style={styles.text}>
-              Our convenient location ensures easy access to public transport,
-              educational institutions, and local amenities, making your daily
-              commute hassle-free. We pride ourselves on our attentive staff, who
-              are always ready to assist you in making your stay comfortable and
-              enjoyable.
-            </Text>
-            <Text style={styles.text}>
-              Join our vibrant community at Asteria hostel and experience a home
-              away from home!
-            </Text>
+          <View style={styles.section}>
+          {staticContentData?.aboutUs ? (
+            <Text style={styles.text}>{staticContentData.description}</Text>
+          ) : (
+            <Text style={styles.text}>No content available</Text>
+          )}
+        </View>
+           
           </View>
         </ScrollView>
       </View>

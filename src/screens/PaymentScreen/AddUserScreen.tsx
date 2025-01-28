@@ -307,9 +307,6 @@ const styles = StyleSheet.create({
         color: Color.black,
         borderColor: '#D9D9D9',
         borderWidth: 1,
-
-
-
     },
     collapseImg: {
         width: 16,

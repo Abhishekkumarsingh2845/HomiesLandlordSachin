@@ -9,7 +9,7 @@ export const userLogin = async (body: UserLoginParamsType): Promise<ServiceRespo
  try {
 
         const response = await Endpoint.post(`/loginLandLord`, body);
-        console.log(JSON.stringify(response), 'response in userLogin');
+        console.log(JSON.stringify(response?.data?.data?.jwtToken), 'response in userLogin');
         return {
             status: response.data.success,
             message: response.data.message,

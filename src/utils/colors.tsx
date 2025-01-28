@@ -17,3 +17,14 @@ const Color = {
     yellow:"##FFB83A"
 };
 export { Color };
+
+
+
+export const LOG_COLORS = {
+    green: "\x1b[38;5;2m",
+    red: "\x1b[38;5;9m",
+    yellow: "\x1b[38;5;11m",
+    pink: "\x1b[38;5;13m",
+    dark: "\x1b[38;5;1m",
+    blue: "\x1b[38;5;21m"
+}

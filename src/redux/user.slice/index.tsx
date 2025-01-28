@@ -21,6 +21,16 @@ export const userCreates = createAsyncThunk(
 const intialData = {
   token: '',
   otp: '',
+  LandLord_id: '',
+  phone: '',
+  profileImage: '',
+  adminApproval: '',
+  isBlocked: false,
+  fcmToken: {
+    deviceType: '',
+    deviceToken: '',
+  }
+  
 };
 const UserSlice = createSlice({
   name: 'user',
@@ -31,10 +41,19 @@ const UserSlice = createSlice({
       userAuthentication.fulfilled,
       (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
         // console.log('payload',JSON.stringify(payload));
+        // if (payload && payload?.status === true) {
+        //   state.token = payload?.response?.jwtToken;
+        // }
         if (payload && payload?.status === true) {
-          state.token = payload?.response?.jwtToken;
+          const data = payload?.response?.data;
+          state.token = data?.jwtToken || '';
+          state.LandLord_id = data?.LandLord_id || '';
+          state.phone = data?.phone || '';
+          state.profileImage = data?.profileImage || '';
+          state.adminApproval = data?.adminApproval || '';
+          state.isBlocked = data?.isBlocked || false;
+          state.fcmToken = data?.fcmToken || { deviceType: '', deviceToken: '' };
         }
-
         return state;
       },
     );

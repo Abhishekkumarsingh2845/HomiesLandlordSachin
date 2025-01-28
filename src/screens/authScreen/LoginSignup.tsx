@@ -7,7 +7,7 @@ import {
   SafeAreaView,
   Platform,
 } from 'react-native';
-import React, {useState,useCallback,useEffect} from 'react';
+import React, {useState, useCallback, useEffect} from 'react';
 
 import PrimaryBtn from '../../components/PrimaryBtn';
 
@@ -27,9 +27,10 @@ import {useDispatch, useSelector} from 'react-redux';
 import {AppDispatch, RootState} from '../../redux/store';
 import {userAuthentication} from '../../redux/user.slice';
 import {userValidation} from '../../redux/user.slice';
-import { useCountdownTimer } from '../../utils/utli';
-import { formatPhoneNumber } from '../../utils/utli';
+import {useCountdownTimer} from '../../utils/utli';
+import {formatPhoneNumber} from '../../utils/utli';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 
 const LoginSignup = ({route}) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -37,11 +38,9 @@ const LoginSignup = ({route}) => {
   const [loading, setloading] = useState<boolean>(false);
   const [resetTimer, setResetTimer] = useState<boolean>(false);
 
-  console.log('count>>>', count);
-
   const OtpValue = route?.params?.otp;
   const phn = route?.params?.phoneNum;
-  const navigation = useNavigation(); 
+  const navigation = useNavigation();
 
   const [value, setValue] = React.useState<number>(0);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -50,9 +49,7 @@ const LoginSignup = ({route}) => {
   });
   const CELL_COUNT = 4;
   const timeLeft = useCountdownTimer(29, () => console.log('Timer finished'));
-   const formattedPhoneNumber = formatPhoneNumber(phn);
-
-  
+  const formattedPhoneNumber = formatPhoneNumber(phn);
 
   const ref = useBlurOnFulfill({value, cellCount: CELL_COUNT});
 
@@ -62,7 +59,6 @@ const LoginSignup = ({route}) => {
       Toast.show({
         type: 'error',
         text1: 'Please enter OTP.',
-        
       });
       return;
     } else if (value !== count) {
@@ -100,7 +96,7 @@ const LoginSignup = ({route}) => {
       });
       return;
     }
-  
+
     if (phn.length !== 10) {
       Toast.show({
         type: 'error',
@@ -108,28 +104,26 @@ const LoginSignup = ({route}) => {
       });
       return;
     }
-  
+
     try {
       setloading(true);
-      
+
       const response = await dispatch(
         userValidation({
-          phone: phn,  
+          phone: phn,
         }),
       ).unwrap();
-  
+
       setloading(false);
-  
+
       if (response?.status === 200 && response?.response?.data?.isExist) {
         const otp = response?.response?.data?.otp;
-  
+
         Toast.show({
           type: 'success',
           text1: 'OTP Sent Successfully',
           text2: `Your OTP is: ${response?.response?.data?.otp}`,
         });
-        
-  
       } else {
         Toast.show({
           type: 'error',
@@ -149,10 +143,9 @@ const LoginSignup = ({route}) => {
     }
   };
   const handleResendCode = useCallback(() => {
-    setResetTimer(true); 
-    hdLogin(); 
+    setResetTimer(true);
+    hdLogin();
   }, [phn]);
-
 
   const handleNavigation = () => {
     navigation.navigate('Otpverify');
@@ -160,7 +153,12 @@ const LoginSignup = ({route}) => {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView />
+      <SafeAreaView /> 
+      <FocusAwareStatusBar
+        barStyle={'dark-content'}
+        // backgroundColor={'transparent'}
+        // translucent={true}
+      />
       <View style={{paddingHorizontal: 20}}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image source={Img.goback} style={styles.arrow} />
@@ -208,7 +206,9 @@ const LoginSignup = ({route}) => {
         </View>
 
         <View style={styles.timer}>
-          <Text style={styles.timerTxt}>{timeLeft < 10 ? `00:0${timeLeft}` : `00:${timeLeft}`}</Text>
+          <Text style={styles.timerTxt}>
+            {timeLeft < 10 ? `00:0${timeLeft}` : `00:${timeLeft}`}
+          </Text>
           <TouchableOpacity onPress={() => handleResendCode()}>
             <Text style={styles.resend}>Resend Code</Text>
           </TouchableOpacity>

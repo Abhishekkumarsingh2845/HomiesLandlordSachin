@@ -26,5 +26,15 @@ export interface UserVerifyOtp {
 }
 export interface UserCreate {
     name: String,
-   
+
+}
+export interface userExistsOrNotParams {
+    title?: string
+    appType?: string,
+}
+export interface getStaticContentResponse {
+    success: string,
+    message: string,
+    data: any
+
 }
