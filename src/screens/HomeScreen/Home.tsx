@@ -25,7 +25,7 @@ import BillBoard from '../../components/BillBoard';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import Header from '../../components/Header';
 import {useDispatch, useSelector} from 'react-redux';
-import Store, {AppDispatch, RootState, useAppSelector} from '../../redux/store';
+import Store, {AppDispatch, RootState} from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getProfile} from '../../redux/profile.slice';
 import {getlogout} from '../../redux/static.slice';
@@ -36,21 +36,10 @@ const Home = ({route}) => {
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
   const dispatch = useDispatch<AppDispatch>();
-  const userTemp = useSelector(state => state.ProfileSlice.userProfile);
+  const userTemp = useSelector((state : RootState) => state.profile.userProfile);
   console.log('userTemp', userTemp);
 
-  useEffect(() => {
-    profile();
-  }, []);
-
-  const profile = async () => {
-    try {
-      const res = await dispatch(getProfile()).unwrap();
-      console.log('resresresres------->', res);
-    } catch (err) {
-      console.log('Error fetching static content:', err);
-    }
-  };
+ 
 
   useEffect(() => {
     if (isFromlogOut) {

@@ -12,7 +12,7 @@ export const getProfileCall = async (): Promise<ServiceResponse<userLoginRespons
       return {
         status: response.data.success,
         message: response.data.message,
-        response: response?.data?.data,
+        response: response?.data,
       };
     }
     catch (error) {

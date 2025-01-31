@@ -13,14 +13,14 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Img} from '../utils/ImagePath';
 import {useDispatch, useSelector} from 'react-redux';
 import {getProfile} from '../redux/profile.slice';
-import {AppDispatch, RootState, useAppSelector} from '../redux/store';
+import {AppDispatch, RootState} from '../redux/store';
 
 const Header = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
-  const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
-  console.log('profiless', profiles);
+  // const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
+  // console.log('profiless', profiles);
 
 
   useEffect(() => {

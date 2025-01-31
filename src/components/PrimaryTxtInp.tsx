@@ -3,7 +3,7 @@ import React from 'react';
 import { FontText } from '../utils/CustomFont';
 
 
-const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText }) => {
+const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText,keyboardtype,maxlength}) => {
     return (
         <View style={[styles.container, { marginTop: mrgtop }]}>
             <TextInput
@@ -12,6 +12,8 @@ const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText }) => {
                 placeholderTextColor={plsTxtClr}
                 value={value}
                 onChangeText={onChangeText}
+                keyboardType={keyboardtype}
+                maxLength={maxlength}
             />
         </View>
     );

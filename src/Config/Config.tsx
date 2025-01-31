@@ -20,7 +20,6 @@ Endpoint.interceptors.request.use(
     return config;
   },
   function (error) {
-    // Do something with request error
     return Promise.reject(error);
   },
 );
@@ -31,14 +30,15 @@ Endpoint.interceptors.response.use(function (response) {
     return response;
 
 }, function (error) {
+
+  handleApiError(error); 
+
     console.log('Error===api url==', LOG_COLORS.red, JSON.stringify(error?.request?._url),error);
     return Promise.reject(error);
 });
 
 export const catchHandling = (params) => {
-    // console.log("params", params)
     if (axios.isAxiosError(params)) {
-        // showToastMessage(params.response?.data?.message, 'error');
         return {
             status: params.response?.data?.success,
             message: params.response?.data?.message,
@@ -46,7 +46,6 @@ export const catchHandling = (params) => {
         }
     }
     else {
-        // showToastMessage(params.toString(), 'error');
         return {
             status: false,
             message: params
@@ -55,4 +54,43 @@ export const catchHandling = (params) => {
 
 }
 
+export const handleApiError = (error) => {
+  console.log("Error in API Call ---->", LOG_COLORS.red, JSON.stringify(error?.request?._url), error);
+
+  if (axios.isAxiosError(error)) {
+    const status = error?.response?.status;
+    const message = error?.response?.data?.message ?? "An error occurred";
+
+    if (error.code === "ECONNABORTED") {
+      return new Error("Request Timeout !!");
+    }
+
+    switch (status) {
+      case 401:
+        handleSessionExpiration();
+        return new Error(message || "Unauthorized access");
+
+      case 406:
+        const { authSlice } = Store.getState();
+        if (authSlice?.token) {
+          handleSessionExpiration();
+        }
+        return new Error("Your account has been blocked");
+
+      case 408:
+        handleSessionExpiration();
+        return new Error("Your session has expired from this device");
+
+      default:
+        return new Error(message);
+    }
+  }
+
+  return new Error(error.toString());
+};
+
+
+const handleSessionExpiration = () => {
+  console.log("Session expired. Logging out...");
+};
 

@@ -13,10 +13,7 @@ export const userValidation = createAsyncThunk(
   '/validationAndSendOtpLandLord',
   userValidateOTP,
 );
-export const userCreates = createAsyncThunk(
-  '/updateLandLordProfile',
-  userCreate,
-);
+export const userCreates = createAsyncThunk('/updateLandLordProfile',userCreate,);
 
 const intialData = {
   token: '',
@@ -57,7 +54,6 @@ const UserSlice = createSlice({
     builder.addCase(
       userValidation.fulfilled,
       (state, {payload}: {payload: ServiceResponse<UserVerifyOtp>}) => {
-        console.log('inside userValidation>>>', JSON.stringify(payload));
         if (payload && payload?.status ===  200) {
           state.otp = payload?.response?.data?.otp;
         }
@@ -65,7 +61,10 @@ const UserSlice = createSlice({
     );
     builder.addCase(
       userCreates.fulfilled,
-      (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {},
+      (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {
+        if (payload && payload?.status ===  200) {
+        }
+      },
     );
   },
 });

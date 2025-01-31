@@ -19,6 +19,7 @@ import {AppDispatch} from '../../redux/store';
 import {userValidation} from '../../redux/user.slice';
 import Toast from 'react-native-toast-message';
 import {useNavigation} from '@react-navigation/native';
+import { showToast, TOAST_TYPE } from '../../utils/Toast';
 
 const Login = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -34,10 +35,7 @@ const Login = () => {
 
   const hdLogin = async () => {
     if (!phone) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please enter phone number.',
-      });
+      showToast(TOAST_TYPE.Error, 'Please enter phone number');
       return;
     }
 
@@ -56,7 +54,7 @@ const Login = () => {
           phone: phone,
         }),
       ).unwrap();
-      setloading(false);
+      console.log('response>>>>', JSON.stringify(response));
       if (response?.status === 200 && response?.response?.data?.isExist) {
         setotp(response?.response?.data?.otp);
         Toast.show({
@@ -66,19 +64,14 @@ const Login = () => {
         });
 
         handleNavigation();
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'User not found.',
-          text2: ' Please check your phone number or sign up.',
-        });
       }
-    } catch (error) {
-      console.log('Error during login:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'An error occurred. Please try again later.',
-      });
+      else {
+        showToast(TOAST_TYPE.Error, "User not found. Please check your phone number or sign up.");
+      }
+    } catch (error: any) {
+      showToast(TOAST_TYPE.Error, error.message);
+    } finally {
+      setloading(false);
     }
   };
 
@@ -97,6 +90,8 @@ const Login = () => {
           plsTxtClr={'#737373'}
           value={phone}
           onChangeText={setPhone}
+          keyboardtype='number-pad'
+          maxlength={10}
         />
       </View>
 

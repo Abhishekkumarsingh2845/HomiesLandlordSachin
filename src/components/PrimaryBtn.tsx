@@ -55,6 +55,7 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
 
   return (
     <TouchableOpacity
+    activeOpacity={1}
       style={[
         styles.container,
         {
@@ -79,9 +80,11 @@ export default PrimaryBtn;
 const styles = StyleSheet.create({
   container: {
     width: '90%',
-    paddingVertical: 13,
+    height:50,
     borderRadius: 8,
-    alignSelf: "center"
+    alignSelf: "center",
+    alignItems:"center",
+    justifyContent:"center"
   } as ViewStyle,
   txt: {
     alignSelf: 'center',

@@ -5,9 +5,12 @@ import UserSlice from '../redux/user.slice/index';
 import ProfileNavigator from '../navigations/ProfileNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import ProfileSlice from "../redux/profile.slice/index"
+import staticContent from '../redux/static.slice'
 const RootReducers = combineReducers({
   user: UserSlice,
   profile:ProfileSlice, 
+  staticContent: staticContent,
+
 });
 const persistConfig = {
   key: 'root',

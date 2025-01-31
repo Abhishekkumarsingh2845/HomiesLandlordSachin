@@ -9,6 +9,8 @@ export const staticContent = async (): Promise<ServiceResponse<getStaticContentR
     try {
 
         const response = await Endpoint.get(`/landLordAboutUsContent`);
+        console.log('response in 12',JSON.stringify(response));
+        
         return {
             status: response.data.success,
             message: response.data.message,
@@ -36,6 +38,39 @@ export const contact = async (): Promise<ServiceResponse<ContactDetailProps>> =>
   }
 }
 
+export const privacyPolicy = async (): Promise<ServiceResponse<getStaticContentResponse>> => {
+    try {
+  
+        const response = await Endpoint.get(`/landLordPrivacyPolicy`);
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error in static content response');
+        return catchHandling(error);
+    }
+  }
+
+  export const termCondition = async (): Promise<ServiceResponse<getStaticContentResponse>> => {
+    try {
+  
+        const response = await Endpoint.get(`/landLordTermsAndCondition`);
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error in static content response');
+        return catchHandling(error);
+    }
+  }
+
+
 export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>> => {
     try {
   
@@ -52,6 +87,10 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
         return catchHandling(error);
     }
   }
+
+
+
+  
   export const logout = async (): Promise<ServiceResponse<userLoginResponseType>> => {
     try {
   

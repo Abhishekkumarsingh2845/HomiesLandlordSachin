@@ -26,7 +26,8 @@ import { AppDispatch, RootState } from '../redux/store';
         getAboutUs();
     }, [])
 
-    const staticContentData = useSelector((state: RootState) => state.staticContent);
+      const staticContentData = useSelector((state : RootState) => state.staticContent.staticContentData);
+    
     console.log('staticContentData', staticContentData);  
 
 
@@ -45,11 +46,10 @@ import { AppDispatch, RootState } from '../redux/store';
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.section}>
           <View style={styles.section}>
-          {staticContentData?.aboutUs ? (
-            <Text style={styles.text}>{staticContentData.description}</Text>
-          ) : (
-            <Text style={styles.text}>No content available</Text>
-          )}
+            <Text style={styles.text}>
+             {staticContentData?.data[0]?.description}
+              </Text>
+        
         </View>
            
           </View>

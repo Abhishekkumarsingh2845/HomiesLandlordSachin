@@ -16,6 +16,8 @@ export interface UserLoginParamsType {
     email:string,
     location:string
 }
+
+
 export interface userLoginResponseType {
     success: string,
     token : string

@@ -14,7 +14,7 @@ type intialStateProp = {
   userProfile: IUserProfile | null;
 };
 const intialState: intialStateProp = {
-  userProfile: [],
+  userProfile: null,
 };
 
 const ProfileSlice = createSlice({
