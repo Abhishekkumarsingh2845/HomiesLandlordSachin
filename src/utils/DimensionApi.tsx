@@ -1,7 +1,7 @@
-import { Dimensions } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
-
+ const BOTTOM_PADDING_SPACE  = Platform.OS == 'android' ? 15 : 30
 interface ScreenDimensionsType {
   screenWidth: number;
   screenHeight: number;
@@ -14,4 +14,4 @@ const ScreenDimensions: ScreenDimensionsType = {
   isSmallDevice: width < 360,
 };
 
-export { ScreenDimensions };
+export { ScreenDimensions ,BOTTOM_PADDING_SPACE};

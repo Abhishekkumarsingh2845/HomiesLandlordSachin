@@ -4,7 +4,9 @@ import { LOG_COLORS } from "../utils/colors";
 
 const BASE_URL = 'http://15.206.16.230:8084/api/v1/landlord';
 export const Endpoint = axios.create({
-    baseURL: BASE_URL
+    baseURL: BASE_URL,
+    timeout:  1000,
+
 })
 
 Endpoint.interceptors.request.use(
@@ -25,7 +27,7 @@ Endpoint.interceptors.request.use(
 
 Endpoint.interceptors.response.use(function (response) {
     console.log('Request Url------>', LOG_COLORS.green, response?.request?._url);
-    console.log('Request Url------>', LOG_COLORS.dark, response?.data)
+    console.log('Request Url ataa------>', LOG_COLORS.dark, response?.data)
     return response;
 
 }, function (error) {

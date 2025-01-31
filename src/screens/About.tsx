@@ -14,11 +14,11 @@ import { Color } from '../utils/colors';
 import HeaderWithArrow from '../components/HeaderWithArrow';
 import { getStaticContent } from '../redux/static.slice';
 import { AppDispatch, RootState } from '../redux/store';
-  const [loading, setloading] = useState<boolean>(false);
 
 
 
   const AboutUs = () => {
+  const [loading, setloading] = useState<boolean>(false);
 
     const dispatch = useDispatch<AppDispatch>();
 
@@ -32,7 +32,6 @@ import { AppDispatch, RootState } from '../redux/store';
 
     const getAboutUs = async () => {
       try {
-
         await dispatch(getStaticContent()).unwrap();
       } catch (err) {
         console.log('Error fetching static content:', err);

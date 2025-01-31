@@ -32,6 +32,7 @@ import {formatPhoneNumber} from '../../utils/utli';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 
+
 const LoginSignup = ({route}) => {
   const dispatch = useDispatch<AppDispatch>();
   const count = useSelector((state: RootState) => state.user.otp);

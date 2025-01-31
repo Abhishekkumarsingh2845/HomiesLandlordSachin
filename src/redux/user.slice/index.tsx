@@ -35,25 +35,22 @@ const intialData = {
 const UserSlice = createSlice({
   name: 'user',
   initialState: intialData,
-  reducers: {},
+  reducers: {
+    clearToken: (state) => {
+      console.log('shivam')
+      state.token = null; 
+    },
+  },
+  
   extraReducers(builder) {
     builder.addCase(
       userAuthentication.fulfilled,
       (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
-        // console.log('payload',JSON.stringify(payload));
-        // if (payload && payload?.status === true) {
-        //   state.token = payload?.response?.jwtToken;
-        // }
+        console.log('payload',JSON.stringify(payload));
         if (payload && payload?.status === true) {
-          const data = payload?.response?.data;
-          state.token = data?.jwtToken || '';
-          state.LandLord_id = data?.LandLord_id || '';
-          state.phone = data?.phone || '';
-          state.profileImage = data?.profileImage || '';
-          state.adminApproval = data?.adminApproval || '';
-          state.isBlocked = data?.isBlocked || false;
-          state.fcmToken = data?.fcmToken || { deviceType: '', deviceToken: '' };
+          state.token = payload?.response?.jwtToken;
         }
+      
         return state;
       },
     );
@@ -72,5 +69,6 @@ const UserSlice = createSlice({
     );
   },
 });
+export const { clearToken } = UserSlice.actions;
 
 export default UserSlice.reducer;

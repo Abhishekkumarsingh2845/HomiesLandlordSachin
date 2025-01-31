@@ -1,88 +1,112 @@
-import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
-import LinearGradient from 'react-native-linear-gradient'
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Img } from '../utils/ImagePath';
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, { useEffect } from 'react';
+import LinearGradient from 'react-native-linear-gradient';
+import {useNavigation} from '@react-navigation/native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Img} from '../utils/ImagePath';
+import {useDispatch, useSelector} from 'react-redux';
+import {getProfile} from '../redux/profile.slice';
+import {AppDispatch, RootState, useAppSelector} from '../redux/store';
 
 const Header = () => {
-    const navigation = useNavigation();
-    const insets = useSafeAreaInsets();
-
-    const handleMenuPress = () => {
-        if (navigation.openDrawer) {
-            navigation.openDrawer();
-        } else {
-            console.log('openDrawer is not available');
-        }
-    };
-    return (
-        <LinearGradient colors={['#010101', '#484848']}
-            style={styles.linearGradient}>
-            <View style={[styles.header, {
-                paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-                    + 40
-            }]}>
-                <TouchableOpacity style={{ marginHorizontal: 15 }}
-                    onPress={() => handleMenuPress()}>
-                    <Image
-                        source={Img.menu}
-                        style={styles.menu}
-
-                    />
-                </TouchableOpacity>
-                <View>
-                    <Image
-                        source={require('../assets/Icons/homieLogo.png')}
-                        // source={Img.splashscr}
-                        style={styles.logoImg}
-                    />
-                </View>
-                <View style={{ marginLeft: "auto" }}>
-
-                    <TouchableOpacity
-                        onPress={() => navigation.navigate('HomeNavigator', {
-                            screen: 'Notification',
-                        })}>
-                        <Image
-                            source={Img.bell}
-                            style={styles.splash}
-                        />
-                    </TouchableOpacity>
-
-                </View>
-            </View>
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const dispatch = useDispatch<AppDispatch>();
+  const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
+  console.log('profiless', profiles);
 
 
-        </LinearGradient>
-    )
-}
+  useEffect(() => {
+    profile();
+  }, []);
 
-export default Header
+  const profile = async () => {
+    try {
+      const res = await dispatch(getProfile()).unwrap();
+      console.log('resresresres------->', res);
+    } catch (err) {
+      console.log('Error fetching static content:', err);
+    }
+  };
+
+  const handleMenuPress = () => {
+    if (navigation.openDrawer) {
+      navigation.openDrawer();
+    } else {
+      console.log('openDrawer is not available');
+    }
+  };
+  return (
+    <LinearGradient
+      colors={['#010101', '#484848']}
+      style={styles.linearGradient}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop:
+              Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+          },
+        ]}>
+        <TouchableOpacity
+          style={{marginHorizontal: 15}}
+          onPress={() => handleMenuPress()}>
+          <Image source={Img.menu} style={styles.menu} />
+        </TouchableOpacity>
+        <View>
+          <Image
+            source={require('../assets/Icons/homieLogo.png')}
+            // source={Img.splashscr}
+            style={styles.logoImg}
+          />
+        </View>
+        <View style={{marginLeft: 'auto'}}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('HomeNavigator', {
+                screen: 'Notification',
+              })
+            }>
+            <Image source={Img.bell} style={styles.splash} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </LinearGradient>
+  );
+};
+
+export default Header;
 
 const styles = StyleSheet.create({
-    menu: {
-        width: 24,
-        height: 24,
-        resizeMode: "contain"
-    },
-    header: {
-        flexDirection: "row",
-        alignItems: "center",
-    },
-    splash: {
-        width: 75.77,
-        height: 24.37,
-        resizeMode: "contain"
-    },
-    linearGradient: {
-        // flex: 1,
-        height: 110
-    },
-    logoImg: {
-        width: 75.77,
-        height: 24.37,
-        resizeMode: "contain",
-        // opacity:1
-    }
-})
+  menu: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  splash: {
+    width: 75.77,
+    height: 24.37,
+    resizeMode: 'contain',
+  },
+  linearGradient: {
+    // flex: 1,
+    height: 110,
+  },
+  logoImg: {
+    width: 75.77,
+    height: 24.37,
+    resizeMode: 'contain',
+    // opacity:1
+  },
+});

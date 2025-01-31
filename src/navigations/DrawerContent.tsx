@@ -1,4 +1,6 @@
 import React from 'react';
+import { useDispatch,useSelector } from 'react-redux';
+
 import { View, Text, Image, StyleSheet, TouchableOpacity, SafeAreaView, Platform, StatusBar } from 'react-native';
 import { Img } from '../utils/ImagePath';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
@@ -6,9 +8,17 @@ import { Color } from '../utils/colors';
 import { FontText } from '../utils/CustomFont';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+
+import { AppDispatch, RootState, useAppSelector,  } from '../redux/store';
+
 const DrawerContent = () => {
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
+    // const profiles = useSelector((state: RootState) => state.profile.userProfile);
+    // console.log('profiless',profiles);
+    
+
+    const dispatch = useDispatch<AppDispatch>();
 
     const handleLogout = () => {
         navigation.dispatch(DrawerActions.closeDrawer());
@@ -19,7 +29,7 @@ const DrawerContent = () => {
             });
 
         }, 300);
-    };
+    }
 
 
     return (
@@ -29,8 +39,13 @@ const DrawerContent = () => {
                 <Image source={Img.profileImg} style={styles.headerImage} />
                 <View style={{ marginHorizontal: 10, marginVertical: 10 }}>
                     <View>
-                        <Text style={styles.profileName}>Daniela Chikitani</Text>
-                        <Text style={[styles.profileEmail, { paddingTop: 5 }]}>daniela@gmail.com</Text>
+                      {/* {profiles && (
+                        <>
+                            <Text style={styles.profileName}>{profiles?.phone}Daniela Chikitani</Text>
+                            <Text style={[styles.profileEmail, { paddingTop: 5 }]}>{profiles?.gmail}daniela@gmail.com</Text>
+                        </>
+                    
+                    )} */}
                     </View>
                     <TouchableOpacity
                         style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}

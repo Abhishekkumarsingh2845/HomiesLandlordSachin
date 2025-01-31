@@ -38,3 +38,29 @@ export interface getStaticContentResponse {
     data: any
 
 }
+export interface ContactDetailProps {
+    title: string;
+    message: string;
+    imageSource: any;
+    contactInfo?: string; 
+}
+
+export interface IUserProfile {
+    LandLord_id: string
+    _id: string
+    active: boolean
+    adminApproval: string
+    createdAt: string
+    delete: boolean
+    fcmToken: IFcmToken
+    isBlocked: boolean
+    jwtToken: string
+    phone: string
+    profileImage: string
+    status: string
+  }
+  
+  export interface IFcmToken {
+    deviceToken: string
+    deviceType: string
+  }

@@ -11,6 +11,8 @@ import {
     View,
   } from 'react-native';
   import React from 'react';
+  import { useSelector } from 'react-redux';
+
   import Swiper from 'react-native-swiper';
   import PrimaryBtn from '../../components/PrimaryBtn';
 import { Color } from '../../utils/colors';
@@ -18,12 +20,33 @@ import DotIndicatorImg from '../../components/DotIndicatorImage';
 import { deviceWidth } from '../../utils/utli';
 import { FontText } from '../../utils/CustomFont';
 import { useNavigation } from '@react-navigation/native';
+import { RootState } from '../../redux/store';
 
   const Intro = () => {
     const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
     const navigation = useNavigation();
+    const token = useSelector((state:RootState) => state.user.token);
+    console.log('tokenss:', token);
 
+
+    const handleNavigation = () => {
+      if (token) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'HomeTabNavigator', params: { screen: 'Home' } }],
+        });
+        
+      } else {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Login' }],
+        });
+      }
+    };
     return (
+
+
+      
       <View style={styles.container}>
         <SafeAreaView />
         <TouchableOpacity style={{marginTop: Platform.OS === 'android' ? StatusBar.currentHeight : StatusBar.currentHeight}}
@@ -59,7 +82,8 @@ import { useNavigation } from '@react-navigation/native';
           clr={Color.white}
           bgcolor={Color.primary}
           mgntop={Platform.OS === 'android' ? 60 : 30}
-          onPress={() => navigation.navigate('Login')}
+          onPress={handleNavigation} // Using the handleNavigation function
+
         />
         <View style={{marginBottom: 50}}></View>
       </View>

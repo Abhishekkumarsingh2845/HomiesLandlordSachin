@@ -14,6 +14,8 @@ const Stack = createStackNavigator();
 const Drawer = createDrawerNavigator();
 
 const MainNavigation = () => {
+  
+    
     return (
 
         <Drawer.Navigator screenOptions={{ headerShown: false }} initialRouteName='AuthNavigator'

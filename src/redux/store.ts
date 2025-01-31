@@ -1,23 +1,31 @@
-import { configureStore, combineReducers, } from '@reduxjs/toolkit'
-import { persistStore, persistReducer } from 'redux-persist';
+import {configureStore, combineReducers} from '@reduxjs/toolkit';
+import {persistStore, persistReducer} from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import UserSlice from '../redux/user.slice/index'
-
+import UserSlice from '../redux/user.slice/index';
+import ProfileNavigator from '../navigations/ProfileNavigator';
+import { useDispatch, useSelector } from 'react-redux';
+import ProfileSlice from "../redux/profile.slice/index"
 const RootReducers = combineReducers({
-  user: UserSlice
+  user: UserSlice,
+  profile:ProfileSlice, 
 });
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  blacklist: []
+  blacklist: [],
 };
 const persistedReducer = persistReducer(persistConfig, RootReducers);
-export type AppDispatch = typeof Store.dispatch
-export type RootState = ReturnType<typeof RootReducers>;
+
 
 const Store = configureStore({
   reducer: persistedReducer,
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false, immutableCheck: false, }),
-})
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({serializableCheck: false, immutableCheck: false}),
+});
 export default Store;
 export const persistor = persistStore(Store);
+
+export type AppDispatch = typeof Store.dispatch;
+export type RootState = ReturnType<typeof RootReducers>;
+// export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
+// export const useAppSelector = useSelector.withTypes<RootState>()

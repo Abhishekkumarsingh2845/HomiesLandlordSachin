@@ -1,135 +1,165 @@
-import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, Modal, Alert, Pressable } from 'react-native'
-import React, { useState } from 'react'
+import { FlatList, Image, Platform, StatusBar,KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View, Modal, Alert, Pressable } from 'react-native'
+import React, { useState, } from 'react'
+import { useDispatch, useSelector, } from 'react-redux';
+
 import LinearGradient from 'react-native-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { FontText } from '../../utils/CustomFont'
 import { Img } from '../../utils/ImagePath'
 import { Color } from '../../utils/colors'
-
+import { ScrollView } from 'react-native-gesture-handler'
+import { deviceHeight } from '../../utils/utli'
+import { BOTTOM_PADDING_SPACE } from '../../utils/DimensionApi'
+import { getdeletes, getStaticContent } from '../../redux/static.slice';
+import { AppDispatch, RootState, useAppSelector } from '../../redux/store';
 
 const MyProfile = () => {
     const insets = useSafeAreaInsets();
     const [modalVisible, setModalVisible] = useState(false);
     const navigation = useNavigation();
 
+//  const profiles = useSelector((state: RootState) => state.profile.Profile);
+   const {userProfile} = useAppSelector((state)=>state.profile)
+    const dispatch = useDispatch<AppDispatch>();
+
+    // React.useEffect(() => {
+    //     getAboutUs();
+    // }, [])
+
+    const deleteAccount = async () => {
+      try {
+               console.log("Logging out...");  
+               await dispatch(getdeletes()).unwrap();
+               console.log("Resetting navigation...");
+     
+               navigation.reset({
+                 index: 0,
+                 routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+               });
+             } catch (err) {
+               console.log('Error logging out:', err);
+             }
+            
+      
+  }
+
+  const OnYesClick = () => {
+    deleteAccount();
+    setModalVisible(!modalVisible);
+  };
     return (
-        <View style={styles.container}>
-            <StatusBar translucent={true} barStyle={'light-content'} />
-            <LinearGradient colors={['#010101', '#484848']}
-                style={styles.linearGradient}>
-                <View style={[styles.header, {
-                    paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40
-                }]}>
-                    <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        onPress={() => navigation.goBack()}
-                    >
-                        <Image
-                            source={Img.goback}
-                            style={styles.menu}
-                        />
-                    </TouchableOpacity>
-                    <View>
-                        <Text style={styles.leadTxt}>My Profile</Text>
-                    </View>
-                </View>
-            </LinearGradient>
-            <View style={styles.userDetail}>
-                <Image
-                    source={Img.newProfile}
-                    style={styles.user}
-                />
-                <View style={styles.editContainer}>
-                    <Image
-                        source={Img.edit}
-                        style={styles.editImg}
-                    />
-                </View>
-            </View>
-            <View style={{ marginTop: 10 }}>
-                <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-                    <Text style={styles.Name}>Name</Text>
-                </View>
-
-                <TextInput
-                    placeholder='Enter Name'
-                    style={styles.inputt}
-                />
-                <View style={styles.editContainerImg}>
-                    <Image
-                        source={Img.edit}
-                        style={styles.editImg}
-                    />
-                </View>
-            </View>
-            <View style={{ marginTop: 0 }}>
-                <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-                    <Text style={styles.Name}>Email</Text>
-                </View>
-
-                <TextInput
-                    placeholder='Enter Email ID'
-                    style={styles.inputt}
-                />
-                <View style={styles.editContainerImg}>
-                    <Image
-                        source={Img.edit}
-                        style={styles.editImg}
-                    />
-                </View>
-            </View>
-            <View>
-                <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-                    <Text style={styles.Name}>Phone Number</Text>
-                </View>
-
-                <TextInput
-                    placeholder='Enter Phone Number'
-                    style={styles.inputt}
-                />
-                <View style={styles.editContainerImg}>
-                    <Image
-                        source={Img.edit}
-                        style={styles.editImg}
-                    />
-                </View>
-            </View>
-            <TouchableOpacity style={styles.deleteBtn} onPress={() => setModalVisible(!modalVisible)} >
-                <Text style={styles.delete}>Delete Account</Text>
+      <View style={styles.container}>
+        <StatusBar translucent={true} barStyle={'light-content'} />
+        <LinearGradient
+          colors={['#010101', '#484848']}
+          style={styles.linearGradient}>
+          <View
+            style={[
+              styles.header,
+              {
+                paddingTop:
+                  Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+              },
+            ]}>
+            <TouchableOpacity
+              style={{marginHorizontal: 15}}
+              onPress={() => navigation.goBack()}>
+              <Image source={Img.goback} style={styles.menu} />
             </TouchableOpacity>
-
-            <Modal
-                animationType="slide"
-                transparent={true}
-                visible={modalVisible}
-                onRequestClose={() => {
-                    Alert.alert('Modal has been closed.');
-                    setModalVisible(!modalVisible);
-                }}>
-                <View style={styles.centeredView}>
-                    <View style={styles.modalView}>
-                        <Text style={styles.modalText}>Are you Sure you want to delete
-                            this account</Text>
-                        <View style={styles.btnContainer}>
-                            <TouchableOpacity style={styles.yesContainer} onPress={() => setModalVisible(!modalVisible)}>
-                                <Text style={styles.yes}>Yes</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.noContainer} onPress={() => setModalVisible(!modalVisible)}>
-                                <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-            </Modal>
+            <View>
+              <Text style={styles.leadTxt}>My Profile</Text>
+            </View>
+          </View>
+        </LinearGradient>
+        <View style={styles.userDetail}>
+          <Image source={Img.newProfile} style={styles.user} />
+          <View style={styles.editContainer}>
+            <Image source={Img.edit} style={styles.editImg} />
+          </View>
         </View>
-    )
+        <ScrollView
+          style={{}}
+          contentContainerStyle={{
+            paddingTop: 15,
+            paddingBottom: 30,
+          }}
+          automaticallyAdjustKeyboardInsets={true}>
+          <View>
+            <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
+              <Text style={styles.Name}>Name</Text>
+            </View>
+            <TextInput placeholder="Enter Name" style={styles.inputt} />
+            <View style={styles.editContainerImg}>
+              <Image source={Img.edit} style={styles.editImg} />
+            </View>
+          </View>
+          <View style={{marginTop: 0}}>
+            <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
+              <Text style={styles.Name}>Email</Text>
+            </View>
+
+            <TextInput placeholder="Enter Email ID" style={styles.inputt} />
+            <View style={styles.editContainerImg}>
+              <Image source={Img.edit} style={styles.editImg} />
+            </View>
+          </View>
+          <View>
+            <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
+              <Text style={styles.Name}>Phone Number</Text>
+            </View>
+
+            <TextInput placeholder="Enter Phone Number" style={styles.inputt} />
+            <View style={styles.editContainerImg}>
+              <Image source={Img.edit} style={styles.editImg} />
+            </View>
+          </View>
+        </ScrollView>
+        <TouchableOpacity
+          style={styles.deleteBtn}
+          onPress={() => setModalVisible(!modalVisible)}>
+          <Text style={styles.delete}>Delete Account</Text>
+
+
+        </TouchableOpacity>
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalVisible}
+          onRequestClose={() => {
+            Alert.alert('Modal has been closed.');
+            setModalVisible(!modalVisible);
+          }}>
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <Text style={styles.modalText}>
+                Are you Sure you want to delete this account
+              </Text>
+              <View style={styles.btnContainer}>
+                <TouchableOpacity
+                  style={styles.yesContainer}
+                  onPress={OnYesClick}>
+                  <Text style={styles.yes}>Yes</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.noContainer}
+                  onPress={() => setModalVisible(!modalVisible)}>
+                  <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    );
 }
 
 export default MyProfile
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1
+        flex: 1,
+        paddingBottom:BOTTOM_PADDING_SPACE
     },
     header: {
         flexDirection: "row",
@@ -356,8 +386,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: Color.black,
         borderRadius: 8,
-        position: "absolute",
-        bottom: 20
     },
     centeredView: {
         flex: 1,

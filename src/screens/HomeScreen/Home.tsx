@@ -24,17 +24,33 @@ import PaymentSummary from '../../components/PaymentSummary';
 import BillBoard from '../../components/BillBoard';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import Header from '../../components/Header';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
+import {useDispatch, useSelector} from 'react-redux';
+import Store, {AppDispatch, RootState, useAppSelector} from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {getProfile} from '../../redux/profile.slice';
+import {getlogout} from '../../redux/static.slice';
+import {clearToken} from '../../redux/user.slice';
 
 const Home = ({route}) => {
-  const count = useSelector((state: RootState) => state.user.token);
-  console.log('count token',count);
-  
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
+  const dispatch = useDispatch<AppDispatch>();
+  const userTemp = useSelector(state => state.ProfileSlice.userProfile);
+  console.log('userTemp', userTemp);
+
+  useEffect(() => {
+    profile();
+  }, []);
+
+  const profile = async () => {
+    try {
+      const res = await dispatch(getProfile()).unwrap();
+      console.log('resresresres------->', res);
+    } catch (err) {
+      console.log('Error fetching static content:', err);
+    }
+  };
 
   useEffect(() => {
     if (isFromlogOut) {
@@ -82,6 +98,22 @@ const Home = ({route}) => {
       index: 0,
       routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
     });
+  };
+
+  const logout = async () => {
+    try {
+      console.log('Logging out...');
+      await dispatch(getlogout()).unwrap();
+      dispatch(clearToken());
+      console.log('Resetting navigation...');
+
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+      });
+    } catch (err) {
+      console.log('Error logging out:', err);
+    }
   };
 
   const rendetItem = (item: any) => {
@@ -227,9 +259,7 @@ const Home = ({route}) => {
                 Are you Sure Logout the Property
               </Text>
               <View style={styles.btnContainer}>
-                <TouchableOpacity
-                  style={styles.yesContainer}
-                  onPress={handleLogout}>
+                <TouchableOpacity style={styles.yesContainer} onPress={logout}>
                   <Text style={styles.yes}>Yes</Text>
                 </TouchableOpacity>
                 <TouchableOpacity

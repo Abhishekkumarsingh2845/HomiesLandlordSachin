@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { catchHandling, Endpoint } from "../../Config/Config";
-import { getStaticContentResponse,  } from "../../Interfaces/interface";
+import { ContactDetailProps, getStaticContentResponse, userLoginResponseType, } from "../../Interfaces/interface";
 import { ServiceResponse } from "../../utils/utli";
 import { RootState } from "../store";
 import { useSelector } from "react-redux";
@@ -20,7 +20,7 @@ export const staticContent = async (): Promise<ServiceResponse<getStaticContentR
         return catchHandling(error);
     }
 }
-export const contact = async (): Promise<ServiceResponse<getStaticContentResponse>> => {
+export const contact = async (): Promise<ServiceResponse<ContactDetailProps>> => {
   try {
 
       const response = await Endpoint.get(`/landLordContactUsContent`);
@@ -35,3 +35,36 @@ export const contact = async (): Promise<ServiceResponse<getStaticContentRespons
       return catchHandling(error);
   }
 }
+
+export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+  
+        const response = await Endpoint.put(`/updatedLandLordStatus?status=deleted`);
+        console.log('response in delete',JSON.stringify(response));
+
+        return {
+            status: response.data.success,
+            message: response.data.message,
+        }
+    }
+    catch (error) {
+        console.log(error, 'error in static content response');
+        return catchHandling(error);
+    }
+  }
+  export const logout = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+  
+        const response = await Endpoint.post(`/logoutLandLord`);
+        
+        return {
+            status: response.data.success,
+            message: response.data.message,
+        }
+    }
+    catch (error) {
+        console.log(error, 'error in static content response');
+        return catchHandling(error);
+    }
+  }
+  
