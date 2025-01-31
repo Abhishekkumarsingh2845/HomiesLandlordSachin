@@ -36,7 +36,7 @@ const Home = ({route}) => {
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
   const dispatch = useDispatch<AppDispatch>();
-  const userTemp = useSelector(state => state.ProfileSlice.userProfile);
+  const userTemp = useSelector((state : RootState) => state.profile.userProfile);
   console.log('userTemp', userTemp);
 
   useEffect(() => {

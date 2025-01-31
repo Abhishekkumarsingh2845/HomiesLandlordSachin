@@ -19,22 +19,22 @@ const Header = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
-  const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
-  console.log('profiless', profiles);
+  // const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
+  // console.log('profiless', profiles);
 
 
-  useEffect(() => {
-    profile();
-  }, []);
+  // useEffect(() => {
+  //   profile();
+  // }, []);
 
-  const profile = async () => {
-    try {
-      const res = await dispatch(getProfile()).unwrap();
-      console.log('resresresres------->', res);
-    } catch (err) {
-      console.log('Error fetching static content:', err);
-    }
-  };
+  // const profile = async () => {
+  //   try {
+  //     const res = await dispatch(getProfile()).unwrap();
+  //     console.log('resresresres------->', res);
+  //   } catch (err) {
+  //     console.log('Error fetching static content:', err);
+  //   }
+  // };
 
   const handleMenuPress = () => {
     if (navigation.openDrawer) {

@@ -14,7 +14,7 @@ type intialStateProp = {
   userProfile: IUserProfile | null;
 };
 const intialState: intialStateProp = {
-  userProfile: [],
+  userProfile: null,
 };
 
 const ProfileSlice = createSlice({
@@ -29,8 +29,6 @@ const ProfileSlice = createSlice({
         if (payload && payload?.status === true) {
           state.userProfile = payload?.response;
         }
-
-        return state;
       },
     );
     builder.addCase(
