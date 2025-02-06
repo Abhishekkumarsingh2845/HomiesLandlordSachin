@@ -24,7 +24,8 @@ const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('userTemp:', JSON.stringify(userTemp));
+
+  
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       profile();

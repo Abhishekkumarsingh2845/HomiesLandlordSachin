@@ -20,7 +20,7 @@ const Header = () => {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
   const profiles = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('profiless', profiles);
+
 
   React.useEffect(() => {
 

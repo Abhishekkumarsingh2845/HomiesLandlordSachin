@@ -28,9 +28,7 @@ const Disputecard = () => {
 
   const fetchDispute = async () => {
     try {
-      console.log('Dispatching getMyDispute action...');
       const response = await dispatch(getMyDispute()).unwrap();
-      console.log('API Response:', response);
     } catch (err) {
       console.log('Error fetching disputes:', err);
     }
@@ -39,26 +37,28 @@ const Disputecard = () => {
   const renderItem = ({ item }: { item: IUserDispute }) => (
     <TouchableOpacity style={styles.card}>
       <View style={styles.nameContainer}>
-        <Text style={styles.name}>{item.propertyName ?? ''}</Text> 
+        <Text style={styles.name}>{item.propertyName ?? ''}</Text>
         <Image source={Img.delete} style={styles.image} />
       </View>
-      
-      
+
+
       <Text style={styles.complaintIdText}>
-      Dispute ID: {item.dispute_id ?? ''} {/* Default value for status */}
+        Dispute ID: {item.dispute_id ?? ''} 
       </Text>
     </TouchableOpacity>
   );
-  
-return (
-  <FlatList
-    data={getUserDispute}
-    renderItem={renderItem}
-    keyExtractor={(item) => item._id.toString()} 
-    contentContainerStyle={styles.container}
-    showsVerticalScrollIndicator={false}
-  />
-);
+
+  return (
+    <FlatList
+      style={{ marginTop: 10 }}
+      data={getUserDispute}
+      renderItem={renderItem}
+      keyExtractor={(item) => item._id.toString()}
+      // contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+      ListFooterComponent={() => <View style={{ marginBottom: 50 }} />}
+    />
+  );
 
 };
 
@@ -66,6 +66,7 @@ return (
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
   card: {
+    width: '90%', alignSelf: "center",
     backgroundColor: '#fff',
     padding: 16,
     marginBottom: 16,

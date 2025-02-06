@@ -26,8 +26,6 @@ const MonthlySummary = () => {
         },
     ]
     const rendetItem = (item: any) => {
-        console.log(JSON.stringify(item), 'itemmm');
-
         return (
             <View style={styles.subContent}>
                 <View style={{ padding: 10 }}>

@@ -23,13 +23,13 @@ const Stack = createStackNavigator<AuthStackParamList>(); // Type the Stack navi
 
 const authNavigator: React.FC = () => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Splash">
-      <Stack.Screen name="Splash" component={Splash} />
-      <Stack.Screen name="Intro" component={Intro} />
-      <Stack.Screen name="Login" component={Login} />
-      <Stack.Screen name="LoginSignup" component={LoginSignup} />
-      <Stack.Screen name="Otpverify" component={OtpVerify} />
-      <Stack.Screen name="SignUp" component={SignUp} />
+    <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Splash" >
+      <Stack.Screen name="Splash" component={Splash} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="Intro" component={Intro} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="Login" component={Login} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="LoginSignup" component={LoginSignup} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="Otpverify" component={OtpVerify} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="SignUp" component={SignUp} options={{ gestureEnabled: false }} />
 
     </Stack.Navigator>
   );

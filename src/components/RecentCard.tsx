@@ -29,7 +29,9 @@ const RecentCard = () => {
     }
   };
 
-  const renderItem = ({ item }: { item: any }) => {
+  const renderItem = ( item : { item: any }) => {
+    console.log("inside renderItem",JSON.stringify(item));
+    
     const userName = item?.userDetails?.length > 0 ? item.userDetails[0]?.name : 'No name available';
     const building = item?.propertyDetails?.length > 0 ? item.propertyDetails[0]?.building : 'No building info';
     const time = item?.time || 'No time info';
