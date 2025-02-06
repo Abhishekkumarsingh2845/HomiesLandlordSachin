@@ -2,46 +2,81 @@ import React from 'react';
 import { Img } from '../utils/ImagePath';
 import { View, Text, ScrollView, StyleSheet, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../redux/store';
+import { getMyComplaints } from '../redux/complaint.slice';
+import { FlatList } from 'react-native-gesture-handler';
 
 const ListingCard = () => {
   const navigation = useNavigation();
+  const getUserComplaint = useSelector(
+    (state: RootState) => state.Complaint.userComplaint, // This assumes 'userComplaint' is in state
+  );
+  const dispatch = useDispatch<AppDispatch>();
 
-  const complaints = [
-    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
-    { name: 'John Doe', contact: '+463 634 6774', email: 'john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
-    { name: 'Jane Smith', contact: '+463 634 6774', email: 'jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
-  ];
+  React.useEffect(() => {
+    fetchComplaints();
+  }, []);
+
+  const fetchComplaints = async () => {
+    try {
+      await dispatch(getMyComplaints()).unwrap();
+    } catch (err) {
+      console.log('Error fetching complaints:', err);
+    }
+  };
+
+  // Render function for each item
+  const renderItem = ({ item }: { item: any }) => {
+    console.log('Complaint Item:', JSON.stringify(item)); // Check if data exists
+
+    return (
+      <View
+        style={styles.card}
+        onTouchEnd={() => navigation.navigate('ComplaintDetails', { complaintId: item._id })} // Assuming you have a complaint details screen
+      >
+        <View style={styles.nameContainer}>
+          {/* Displaying name of the person who complained */}
+          <Text style={styles.name}>{item?.userDetails?.[0]?.name ?? 'N/A'}</Text>
+          <Image source={Img.delete} style={styles.image} /> {/* Assuming Img.delete is a delete icon */}
+        </View>
+
+        <Text style={styles.complaintIdText}>
+          {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
+        </Text>
+
+ {/* Displaying complaint ID */}
+ <Text style={styles.complaintIdText}>
+          Complaint ID: {item?.complaint_id ?? 'N/A'}
+        </Text>
+        {/* Displaying Room details */}
+        <Text style={styles.complaintIdText}>
+          Room No: {item?.propertyDetails?.[0]?.building ?? 'N/A'}
+        </Text>
+
+       
+
+        {/* Accept button */}
+        <View style={styles.containers}>
+          <View style={styles.row}>
+            <View style={styles.greenCircle} />
+            <Text style={styles.text}>Accept</Text>
+          </View>
+        </View>
+      </View>
+    );
+  };
 
   return (
     <ScrollView style={styles.container}>
-      {complaints.map((complaint, index) => (
-        <View
-          key={index}
-          style={styles.card}
-          onPress={() => navigation.navigate('HomeNavigator', {
-            screen: 'UserDetails',
-          })}
-        >
-          <View style={styles.nameContainer}>
-            <Text style={styles.name}>{complaint.name}</Text>
-
-            <Image
-              source={Img.delete}
-              style={styles.image}
-            />
-          </View>
-          <Text style={styles.complaintIdText}>{complaint.contact} | {complaint.email}</Text>
-          <Text style={styles.complaintIdText}>Complaints ID: {complaint.id}</Text>
-          <Text style={styles.complaintIdText}>Room No: {complaint.room}</Text>
-          <View style={styles.containers}>
-            <View style={styles.row}>
-              <View style={styles.greenCircle} />
-              <Text style={styles.text}>Accept</Text>
-            </View>
-          </View>
-        </View>
-
-      ))}
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={getUserComplaint} // Your list of complaints data
+        renderItem={renderItem}
+        keyExtractor={(item) => item._id.toString() ?? Math.random().toString()} // Use _id as the key
+        ItemSeparatorComponent={() => <View style={{ paddingVertical: 10 }} />}
+        ListFooterComponent={() => <View style={{ height: 50 }} />}
+      />
     </ScrollView>
   );
 };
@@ -56,13 +91,13 @@ const styles = StyleSheet.create({
     elevation: 4,
     overflow: 'hidden',
     flexDirection: 'column',
-  }, row: {
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center', // Centers items vertically
   },
   containers: {
     flex: 1,
-
   },
   text: {
     fontSize: 16,
@@ -70,9 +105,7 @@ const styles = StyleSheet.create({
     marginTop: 10, // Add some spacing before the circle
     marginStart: 4,
     alignItems: 'center', // Centers items vertically
-
   },
-
   nameContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -104,8 +137,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: '#555555',
     marginBottom: 3,
-
-  }
+  },
 });
 
 export default ListingCard;

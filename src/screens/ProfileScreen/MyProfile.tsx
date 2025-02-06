@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import React, {useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
-
+import {Asset, launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
@@ -31,39 +31,46 @@ import Toast from 'react-native-toast-message';
 import PrimaryBtn from '../../components/PrimaryBtn';
 import {showToast, TOAST_TYPE} from '../../utils/Toast';
 import {userCreate} from '../../redux/user.slice/user.networks';
+import {userCreates} from '../../redux/user.slice';
+import { getUpload } from '../../redux/complaint.slice';
 
 const MyProfile = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [image, setImage] = useState<Partial<Asset>>({})
   const navigation = useNavigation();
 
   //  const profiles = useSelector((state: RootState) => state.profile.Profile);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('userTempuserTemp', JSON.stringify(userTemp));
   const dispatch = useDispatch<AppDispatch>();
 
   const [name, setName] = useState(userTemp?.data?.name || '');
-
+  const closeModal = () => {
+    setModalVisible(false);
+  };
   const profileUpdate = async () => {
     try {
       // setloading(true);
       const response = await dispatch(
-        userCreate({
+        userCreates({
           name,
         }),
       ).unwrap();
       // setloading(false);
-
-      console.log('Response:', JSON.stringify(response));
-
       if (response?.status === true) {
         Toast.show({
           type: 'success',
           text1: 'name change',
         });
       }
+      navigation.navigate('HomeTabNavigator', {
+        screen: 'Home',
+      });
       // handleNavigation();
-    } catch (error: any) {}
+    } catch (error: any) {
+      console.log('error insode 70', error);
+    }
   };
 
   const deleteAccount = async () => {
@@ -80,6 +87,32 @@ const MyProfile = () => {
       console.log('Error logging out:', err);
     }
   };
+
+
+  const chooseImageFromGallery = async() => {
+    const result = await launchCamera('photo');
+    console.log(' inside 106',result);
+    setImage(result.assets[0])
+    
+  };
+
+
+
+  const handleImageUpload = async () => {
+    if (image) {
+      try {
+        await dispatch(getUpload(image)).unwrap(); 
+        console.log('Image uploaded successfully');
+      } catch (error) {
+        console.error('Error uploading image:', error);
+      }
+    } else {
+      console.log('No image selected');
+    }
+  };
+
+  // const chooseVideoFromGallery = () =>
+  //   handleImageSelection(ImagePicker.openPicker, 'video');
 
   const OnYesClick = () => {
     deleteAccount();
@@ -101,11 +134,11 @@ const MyProfile = () => {
           ]}>
           <TouchableOpacity
             style={{marginHorizontal: 15}}
-               onPress={() =>
-                navigation.navigate('HomeTabNavigator', {
-                  screen: 'Home',
-            })
-          }>
+            onPress={() =>
+              navigation.navigate('HomeTabNavigator', {
+                screen: 'Home',
+              })
+            }>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -114,11 +147,14 @@ const MyProfile = () => {
         </View>
       </LinearGradient>
       <View style={styles.userDetail}>
-        <Image source={Img.newProfile} style={styles.user} />
-        <View style={styles.editContainer}>
+        <Image source={Object.keys(image).length>0?{uri: image.originalPath}: Img.newProfile} style={styles.user} />
+        <TouchableOpacity
+          style={styles.editContainer}
+          onPress={() => setIsModalVisible(!isModalVisible)}>
           <Image source={Img.edit} style={styles.editImg} />
-        </View>
+        </TouchableOpacity>
       </View>
+
       <ScrollView
         style={{}}
         contentContainerStyle={{
@@ -148,6 +184,7 @@ const MyProfile = () => {
           <TextInput
             placeholder={userTemp?.data?.email}
             style={styles.inputt}
+            editable={false}
           />
           <View style={styles.editContainerImg}>
             <Image source={Img.edit} style={styles.editImg} />
@@ -161,17 +198,23 @@ const MyProfile = () => {
           <TextInput
             placeholder={userTemp?.data?.phone}
             style={styles.inputt}
+            editable={false}
           />
+
           <View style={styles.editContainerImg}>
             <Image source={Img.edit} style={styles.editImg} />
           </View>
         </View>
       </ScrollView>
-    
+
       <TouchableOpacity
         style={styles.savebtn}
-        activeOpacity={0.7} 
-        onPress={() => profileUpdate()}>
+        activeOpacity={0.7}
+        // onPress={() => profileUpdate()}>
+          onPress={() => {
+    handleImageUpload();
+     profileUpdate();
+  }}>
         <Text style={styles.save}>Save</Text>
       </TouchableOpacity>
 
@@ -205,6 +248,38 @@ const MyProfile = () => {
                 <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isModalVisible}
+        onRequestClose={() => {
+          setIsModalVisible(!isModalVisible);
+        }}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
+              <Image
+                source={Img.goback}                // style={styles.closeIcon}
+              />
+            </TouchableOpacity>
+            <Text style={styles.modalText}>Select Image</Text>
+            <TouchableOpacity onPress={() => chooseImageFromGallery()}>
+              <Text>upload</Text>
+            </TouchableOpacity>
+            {/* <View style={{marginVertical: 30, width: '90%'}}>
+              <YellowButton
+                title="Photo"
+                onPress={() => chooseImageFromGallery()}
+              />
+              <View style={{marginVertical: 20}}>
+                <YellowButton
+                  title="Video"
+                  onPress={() => chooseVideoFromGallery()}
+                /> */}
           </View>
         </View>
       </Modal>
@@ -518,7 +593,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   savebtn: {
-    backgroundColor: '#FFB83A',  
+    backgroundColor: '#FFB83A',
     padding: 10,
     borderRadius: 5,
     alignItems: 'center',
@@ -526,11 +601,11 @@ const styles = StyleSheet.create({
     width: '90%',
     alignSelf: 'center',
     paddingVertical: 15,
-    marginBottom:15
+    marginBottom: 15,
   },
   save: {
-    color: 'black', 
+    color: 'black',
     fontSize: 16,
     fontWeight: 'bold',
-  }
+  },
 });

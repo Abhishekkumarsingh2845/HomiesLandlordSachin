@@ -18,21 +18,25 @@ import {FontText} from '../utils/CustomFont';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppDispatch, RootState} from '../redux/store';
-import { getProfile } from '../redux/profile.slice';
+import {getProfile} from '../redux/profile.slice';
 
 const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('userTempuserTemp', JSON.stringify(userTemp));
+  console.log('userTemp:', JSON.stringify(userTemp));
+  React.useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      profile();
+    });
 
-  useEffect(() => {
-    profile();
-  }, []);
+    return unsubscribe;
+  }, [navigation]);
 
   const profile = async () => {
     try {
       const res = await dispatch(getProfile()).unwrap();
+      console.log('res fetching static content:', res);
     } catch (err) {
       console.log('Error fetching static content:', err);
     }
@@ -40,6 +44,8 @@ const DrawerContent = () => {
 
   const dispatch = useDispatch<AppDispatch>();
 
+
+  
   const handleLogout = () => {
     navigation.dispatch(DrawerActions.closeDrawer());
     setTimeout(() => {
@@ -63,16 +69,16 @@ const DrawerContent = () => {
         ]}>
         <Image source={Img.profileImg} style={styles.headerImage} />
         <View style={{marginHorizontal: 10, marginVertical: 10}}>
-          <View>
-            {userTemp && (
+          {userTemp && userTemp?.data?.email && (
+            <View>
               <>
                 <Text style={styles.profileName}>{userTemp?.data?.name}</Text>
                 <Text style={[styles.profileEmail, {paddingTop: 5}]}>
                   {userTemp?.data?.email}
                 </Text>
               </>
-            )}
-          </View>
+            </View>
+          )}
           <TouchableOpacity
             style={{flexDirection: 'row', alignItems: 'center', marginTop: 8}}
             onPress={() =>
@@ -87,6 +93,21 @@ const DrawerContent = () => {
       </View>
 
       {/* Drawer Items */}
+
+      <TouchableOpacity
+        style={styles.drawerItem}
+        onPress={() =>
+          navigation.navigate('StaticContentNavigator', {screen: 'AboutUs'})
+        }>
+        <View style={styles.itemIconConatiner}>
+          <Text style={styles.drawerItemText}>About us </Text>
+          <View style={{marginLeft: 'auto'}}>
+            <Image source={Img.rightIcon} style={styles.rightIcon} />
+          </View>
+        </View>
+        <View style={styles.emptyBorderContainer} />
+      </TouchableOpacity>
+
       <TouchableOpacity
         style={styles.drawerItem}
         onPress={() =>
@@ -102,19 +123,7 @@ const DrawerContent = () => {
         </View>
         <View style={styles.emptyBorderContainer} />
       </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.drawerItem}
-        onPress={() =>
-          navigation.navigate('StaticContentNavigator', {screen: 'AboutUs'})
-        }>
-        <View style={styles.itemIconConatiner}>
-          <Text style={styles.drawerItemText}>About us </Text>
-          <View style={{marginLeft: 'auto'}}>
-            <Image source={Img.rightIcon} style={styles.rightIcon} />
-          </View>
-        </View>
-        <View style={styles.emptyBorderContainer} />
-      </TouchableOpacity>
+
       <TouchableOpacity
         style={styles.drawerItem}
         onPress={() =>

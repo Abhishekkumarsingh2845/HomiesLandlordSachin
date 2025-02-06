@@ -1,66 +1,137 @@
 import React from 'react';
-import { Img } from '../utils/ImagePath';
-import { FontText } from '../utils/CustomFont'
-import { View, Text, ScrollView, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {Img} from '../utils/ImagePath';
+import {FontText} from '../utils/CustomFont';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  FlatList,
+} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {useDispatch, useSelector} from 'react-redux';
+import {AppDispatch, RootState} from '../redux/store';
+import {
+  getMyComplaints,
+  getMyFilter,
+  getMyDelete,
+} from '../redux/complaint.slice'; // Import deleteComplaint
+import {getdeletes} from '../redux/static.slice';
+import Toast from 'react-native-toast-message';
 
 const RequestCard = () => {
-  const navigation = useNavigation(); // Access navigation object
+  const navigation = useNavigation();
+  const getUserComplaint = useSelector(
+    (state: RootState) => state.Complaint.userComplaint,
+  );
 
-  const complaints = [
-    { name: 'Daniela Chikitani', contact: '+463 634 6774', email: 'daniela@gmail.com', id: '12345678', room: '105', image: 'https://placekitten.com/40/40' },
-    { name: 'John Doe', contact: '+463 634 6774', email: 'john.doe@gmail.com', id: '12345679', room: '106', image: 'https://placekitten.com/40/40' },
-    { name: 'Jane Smith', contact: '+463 634 6774', email: 'jane.smith@gmail.com', id: '12345680', room: '107', image: 'https://placekitten.com/40/40' },
-    // Add more complaints as needed
-  ];
+  const dispatch = useDispatch<AppDispatch>();
+
+  React.useEffect(() => {
+    console.log('inside useFocus');
+
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchComplaints();
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const fetchComplaints = async () => {
+    const body = {status: 'Pending'}; // Pass 'Pending' as status
+
+    try {
+      await dispatch(getMyFilter(body)).unwrap();
+    } catch (err) {
+      console.log('Error fetching complaints:', err);
+    }
+  };
+
+  const handleDeleteComplaint = async (complaintId: string) => {
+    try {
+      const res = await dispatch(getMyDelete({complaintId})).unwrap();
+      console.log('res inside 54', JSON.stringify(res));
+      if (res?.status === 200) {
+        Toast.show({
+          type: 'success',
+          text1: res?.message,
+        });
+        fetchComplaints();
+      }
+    } catch (err) {
+      console.log('Error deleting complaint:', err);
+    }
+  };
+
+  
+
+  const renderItem = ({item, index}: {item: any; index: number}) => {
+    console.log('Complaint Item:', JSON.stringify(item));
+    return (
+      <TouchableOpacity
+        key={index}
+        style={styles.card}
+        onPress={() =>
+          navigation.navigate('HomeNavigator', {
+            screen: 'ComplaintRequest',
+            params: {complaint: item},
+          })
+        }>
+        <View style={styles.nameContainer}>
+          <Text style={styles.name}>{item?.userDetails[0]?.name}</Text>
+
+          {/* Delete Button */}
+          <TouchableOpacity onPress={() => handleDeleteComplaint(item?._id)}>
+            <Image source={Img.delete} style={styles.image} />
+          </TouchableOpacity>
+        </View>
+
+      
+         <Text style={styles.complaintIdText}>
+                  {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
+                </Text>
+        <Text style={styles.complaintIdText}>
+          Complaint ID: {item?.complaint_id ?? 'N/A'}
+        </Text>
+        <Text style={styles.complaintIdText}>
+          Room No: {item?.propertyDetails?.[0]?.building ?? 'N/A'}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <ScrollView style={styles.container}>
-      {complaints.map((complaint, index) => (
-        <TouchableOpacity
-          key={index}
-          style={styles.card}
-          onPress={() => navigation.navigate('HomeNavigator', {
-            screen: 'ComplaintRequest',
-          })}
-        >
-          <View style={styles.nameContainer}>
-            <Text style={styles.name}>{complaint.name}</Text>
-
-            <Image
-              source={Img.delete} 
-              style={styles.image}
-            />
-          </View>
-          
-          <Text style={styles.complaintIdText}>{complaint.contact} | {complaint.email}</Text>
-          <Text style={styles.complaintIdText}>
-            Complaints ID: {complaint.id}
-          </Text>
-          <Text style={styles.complaintIdText}>
-            Room No: {complaint.room}
-          </Text>
-        </TouchableOpacity>
-      ))}
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={getUserComplaint}
+        renderItem={renderItem}
+        keyExtractor={item => item.id?.toString() ?? Math.random().toString()}
+        ItemSeparatorComponent={() => <View style={{paddingVertical: 10}} />}
+        ListFooterComponent={() => <View style={{height: 50}} />}
+      />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
+  container: {flex: 1, backgroundColor: '#f0f0f0', padding: 16},
   card: {
     backgroundColor: '#fff',
     padding: 16,
     marginBottom: 16,
     borderRadius: 8,
     elevation: 4,
-    overflow: 'hidden', // Ensures content stays inside the card
-    flexDirection: 'column', // Ensures content aligns correctly in the card
+    overflow: 'hidden',
+    flexDirection: 'column',
   },
   nameContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'nowrap', // Ensures the content stays within bounds
+    justifyContent: 'space-between', // Pushes delete icon to the right
+    flexWrap: 'nowrap',
   },
   complaintIdText: {
     fontSize: 14,
@@ -72,13 +143,12 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 20,
-    marginLeft: 'auto', 
-    maxWidth: '100%', 
+    maxWidth: '100%',
   },
   name: {
     fontSize: 14,
     fontFamily: FontText.bold,
-    flexShrink: 1, 
+    flexShrink: 1,
   },
 });
 

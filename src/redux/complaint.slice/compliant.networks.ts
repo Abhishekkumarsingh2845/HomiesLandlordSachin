@@ -1,0 +1,159 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { catchHandling, Endpoint } from "../../Config/Config";
+import { ComplaintId, Status, userLoginResponseType,updateStatus, addDisputelandLord } from "../../Interfaces/interface";
+import { ServiceResponse } from "../../utils/utli";
+import { Update } from "@reduxjs/toolkit";
+import axios from "axios";
+import { Asset } from "react-native-image-picker";
+
+
+export const getCompliants = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+      const response = await Endpoint.get(`/getMyComplaints`);
+    
+      
+      return {
+        status: response?.data?.success,
+        message: response?.data?.message,
+        response: response?.data?.data[0].data,
+      };
+    }
+    catch (error) {
+        console.log(error, 'error in getCompliants');
+        return catchHandling(error);
+    }
+}
+
+export const uploadComplaintImage = async (image: Asset): Promise<ServiceResponse<any>> => {
+  try {
+    console.log("Uploading image with URI:", image); 
+    const formData = new FormData();
+    formData.append("file", {
+      uri: image?.originalPath,
+      name: image.fileName,
+      type: image?.type,
+    });
+
+    const response = await axios.post('http://15.206.16.230:8084/api/v1/user/uploadImg', formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    console.log("Response upload image:", response.data); 
+
+    return {
+      status: response.data.success,
+      message: response.data.message,
+      response: response.data.data,
+    };
+  } catch (error) {
+    console.log("Error in uploadComplaintImage:", error); 
+    return catchHandling(error);
+  }
+};
+
+
+export const getDispute = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+  try {
+    const response = await Endpoint.get(`/getAllDisputeslandLord?sendBy=landLord`);
+    console.log('response in getDispute',JSON.stringify(response));
+    
+    return {
+      status: response.data.success,
+      message: response.data.message,
+      response: response?.data?.data[0].data,
+    };
+  }
+  catch (error) {
+      console.log(error, 'error in getCompliants');
+      return catchHandling(error);
+  }
+}
+
+
+
+export const userRequest = async (body: ComplaintId): Promise<ServiceResponse<userLoginResponseType>> => {
+  try {
+      const response = await Endpoint.get(`/getOneComplaint?complaintId=${body.complaintId}`);
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data
+      };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};
+export const userfilter = async (body: Status): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("BODY INSIDE userValidateStatus", body);
+  try {
+      // Assuming body contains a property 'complaintId'
+      const response = await Endpoint.get(`/filterComplaints?status=${body.status}`);
+      console.log("BODY INSIDE response", JSON.stringify(response));
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data
+      };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};
+
+export const updateComplaintStatus = async (body: updateStatus): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("BODY INSIDE updateComplaintStatus", body);
+  try {
+      // Make a PUT request to update the complaint status
+      const response = await Endpoint.put(`/updateStatusComplaint?status=${body.status}&complaintId=${body.complaintId}`);
+
+      console.log("BODY INSIDE response", response);
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data
+      };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in updating complaint status...');
+      return catchHandling(error);
+  }
+};
+export const userDispute = async (body: addDisputelandLord): Promise<ServiceResponse<addDisputelandLord>> => {
+ try {
+
+        const response = await Endpoint.post(`/addDisputelandLord`, body);
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error');
+        return catchHandling(error);
+    }
+}
+
+
+export const deleteComplaint = async (body: ComplaintId): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("body>>",JSON.stringify(body));
+  
+  try {
+      const response = await Endpoint.delete(`/deleteComplaint?complaintId=${body.complaintId}`);
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data
+      };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};
+

@@ -41,7 +41,7 @@ export const userValidateOTP = async (body: UserVerifyOtp): Promise<ServiceRespo
     }
 }
 export const userCreate = async (body: UserCreate): Promise<ServiceResponse<userLoginResponseType>> => {
-    // console.log("BODY INSIDE userValidateEmailOTP", body)
+    console.log("BODY INSIDE userValidateEmailOTP", body)
     try {
 
         const response = await Endpoint.put(`/updateLandLordProfile`, body);

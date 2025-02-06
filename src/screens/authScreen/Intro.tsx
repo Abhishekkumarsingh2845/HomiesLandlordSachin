@@ -50,7 +50,11 @@ import { RootState } from '../../redux/store';
       <View style={styles.container}>
         <SafeAreaView />
         <TouchableOpacity style={{marginTop: Platform.OS === 'android' ? StatusBar.currentHeight : StatusBar.currentHeight}}
-        onPress={() => navigation.navigate('HomeTabNavigator',{screen : 'Home'})}
+      //   onPress={() => navigation.navigate('AuthNavigator', {
+      //     screen: 'Login',
+      // })}
+      onPress={handleNavigation} // Using the handleNavigation function
+
         >
         <Text style={styles.skiptxt}>Skip</Text>
         </TouchableOpacity>
@@ -66,7 +70,7 @@ import { RootState } from '../../redux/store';
         />
         <View style={{marginTop: 20}} />
         <Text style={styles.letfind}>
-          Let’s Find Your <Text style={styles.sweettxt}> Sweet &</Text>
+          Let’s Find Your <Text style={styles.sweettxt}>Sweet &</Text>
         </Text>
         <Text style={styles.dream}>Dream Place</Text>
         <View style={{width:'98%',alignSelf:"center"}}>

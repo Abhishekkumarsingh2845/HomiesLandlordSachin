@@ -6,10 +6,13 @@ import ProfileNavigator from '../navigations/ProfileNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import ProfileSlice from "../redux/profile.slice/index"
 import staticContent from '../redux/static.slice'
+import complaintSlice from '../redux/complaint.slice';
+
 const RootReducers = combineReducers({
   user: UserSlice,
   profile:ProfileSlice, 
   staticContent: staticContent,
+  Complaint:complaintSlice
 
 });
 const persistConfig = {

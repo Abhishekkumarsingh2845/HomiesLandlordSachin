@@ -4,65 +4,55 @@ import {FontText} from '../utils/CustomFont';
 import {Img} from '../utils/ImagePath';
 import {Color} from '../utils/colors';
 
+import {useDispatch, useSelector} from 'react-redux';
+import {AppDispatch, RootState} from '../redux/store';
+import { getCompliants } from '../redux/complaint.slice/compliant.networks';
+import { getMyComplaints } from '../redux/complaint.slice';
+
 const RecentCard = () => {
-  const data = [
-    {
-      id: 1,
-      title: 'Daniela Chikitani',
-      room: 'Room No : 1234',
-      time: '1m ago',
+  
+  const getUserComplaint = useSelector((state: RootState) => state.Complaint.userComplaint);
+  console.log('getUserComplaint:', JSON.stringify(getUserComplaint));
+ 
 
-      img: Img.NoName,
-    },
-    {
-      id: 2,
-      title: 'Daniela Chikitani',
-      room: 'Room No : 1234',
-      time: '1m ago',
-      img: Img.NoName,
-    },
-    {
-      id: 3,
-      title: 'Daniela Chikitani',
-      room: 'Room No : 1234',
-      time: '1m ago',
-      img: Img.NoName,
-    },
-    {
-      id: 4,
-      title: 'Daniela Chikitani',
-      room: 'Room No : 1234',
-      time: '1m ago',
-      img: Img.NoName,
-    },
-  ];
+  const dispatch = useDispatch<AppDispatch>();
 
-  const renderItem = (item: any) => {
+  React.useEffect(() => {
+    complaints();
+  }, []);
+
+  const complaints = async () => {
+    try {
+       await dispatch(getMyComplaints()).unwrap();
+    } catch (err) {
+      console.log('Error fetching static content:', err);
+    }
+  };
+
+  const renderItem = ({ item }: { item: any }) => {
+    const userName = item?.userDetails?.length > 0 ? item.userDetails[0]?.name : 'No name available';
+    const building = item?.propertyDetails?.length > 0 ? item.propertyDetails[0]?.building : 'No building info';
+    const time = item?.time || 'No time info';
+  
     return (
       <View style={styles.itemContainer}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingHorizontal: 10,
-          }}>
-          <View>
-            <Image source={item?.img} style={styles.img} />
-          </View>
-          <View style={{justifyContent: 'center', paddingLeft: 15}}>
-            <Text style={styles.title}>{item?.title}</Text>
-            <Text style={styles.title}>{item?.room}</Text>
-            <Text style={styles.name}>{item?.time}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 }}>
+          <Image source={item?.img} style={styles.img} />
+          <View style={{ justifyContent: 'center', paddingLeft: 15 }}>
+            <Text style={styles.title}>{userName}</Text>
+            <Text style={styles.title}>{building}</Text>
+            <Text style={styles.name}>{time}</Text>
           </View>
         </View>
       </View>
     );
   };
+  
 
   return (
     <FlatList
       showsVerticalScrollIndicator={false}
-      data={data}
+      data={getUserComplaint}
       renderItem={({item}) => renderItem(item)}
       keyExtractor={item => item.id?.toString()}
       ItemSeparatorComponent={() => (

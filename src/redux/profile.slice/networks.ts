@@ -7,7 +7,7 @@ import { ServiceResponse } from "../../utils/utli";
 export const getProfileCall = async (): Promise<ServiceResponse<userLoginResponseType>> => {
     try {
       const response = await Endpoint.get(`/landLordProfile`);
-      console.log('response in getProfileCall',JSON.stringify(response));
+      // console.log('response in getProfileCall',JSON.stringify(response));
       
       return {
         status: response.data.success,

@@ -26,12 +26,16 @@ const Login = () => {
   const [phone, setPhone] = useState<string>('');
   const [loading, setloading] = useState<boolean>(false);
   const [otp, setotp] = useState();
+  const [isExist, setisExist] = useState();
   const navigation = useNavigation();
 
   const handleNavigation = () => {
-    navigation.navigate('LoginSignup', {otp: otp, phoneNum: phone});
+    navigation.navigate('LoginSignup', {otp: otp, phoneNum: phone,isExist:isExist});
+       console.log('Passing isExist:', isExist,otp,phone); 
+
   };
-  
+
+
 
   const hdLogin = async () => {
     if (!phone) {
@@ -55,8 +59,13 @@ const Login = () => {
         }),
       ).unwrap();
       console.log('response>>>>', JSON.stringify(response));
-      if (response?.status === 200 && response?.response?.data?.isExist) {
+      if (response?.status === 200) {
         setotp(response?.response?.data?.otp);
+        setisExist(response?.response?.data?.isExist); 
+        // Log the state value after setting it in handleNavigation
+        console.log('isExistApi :', response?.response?.data?.isExist);
+  
+
         Toast.show({
           type: 'success',
           text1: response?.message,
@@ -64,9 +73,6 @@ const Login = () => {
         });
 
         handleNavigation();
-      }
-      else {
-        showToast(TOAST_TYPE.Error, "User not found. Please check your phone number or sign up.");
       }
     } catch (error: any) {
       showToast(TOAST_TYPE.Error, error.message);
@@ -101,9 +107,10 @@ const Login = () => {
         bgcolor={Color.primary}
         brdcolor={Color.primary}
         brdwdth={1.5}
+        
         // destination={'LoginSignup'}
         mgntop={
-          Platform.OS === 'android' ? deviceHeight / 2 : deviceHeight / 2.2
+          Platform.OS === 'android' ? deviceHeight / 1.7 : deviceHeight / 2.2
         }
         onPress={() => hdLogin()}
         loading={loading}
@@ -118,12 +125,12 @@ const Login = () => {
                 destination={'LoginSignup'}
                 mgntop={20}
             /> */}
-      <Account
+      {/* <Account
         txt1={"Don't have an account ? "}
         txt2={'Sign Up'}
         dest={'SignUp'}
         mgntop={15}
-      />
+      /> */}
     </View>
   );
 };

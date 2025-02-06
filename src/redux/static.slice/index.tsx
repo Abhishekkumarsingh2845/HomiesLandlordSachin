@@ -37,14 +37,10 @@ const StaticContent = createSlice({
                 state.privacy = payload?.response
             }
         });
-        builder.addCase(getTerm.fulfilled, (state, { payload }: { payload: ServiceResponse<getStaticContentResponse> }) => {
+        builder.addCase(getdeletes.fulfilled, (state, { payload }: { payload: ServiceResponse<getStaticContentResponse> }) => {
             if (payload && payload?.status === true && payload?.response) {
                 state.terms = payload?.response
             }
-        });
-       
-        builder.addCase(getdeletes.fulfilled, (state, { payload }: { payload: ServiceResponse<ContactDetailProps> }) => {
-        
         });
         builder.addCase(getlogout.fulfilled, (state, { payload }: { payload: ServiceResponse<ContactDetailProps> }) => {
         

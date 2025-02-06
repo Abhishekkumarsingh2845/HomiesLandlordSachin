@@ -5,6 +5,8 @@ import { useNavigation } from '@react-navigation/native';
 import { Img } from '../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
 import { deviceHeight, deviceWidth } from '../utils/utli';
+import { useSelector } from 'react-redux';
+import { RootState } from '../redux/store';
 
 // Define the navigation prop type for the Splash screen
 type SplashScreenNavigationProp = NativeStackNavigationProp<
@@ -14,10 +16,28 @@ type SplashScreenNavigationProp = NativeStackNavigationProp<
 
 const Splash: React.FC = () => {
   const navigation = useNavigation<SplashScreenNavigationProp>();
+  const token = useSelector((state:RootState) => state.user.token);
+
+
+  const handleNavigation = () => {
+    if (token) {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'HomeTabNavigator', params: { screen: 'Home' } }],
+      });
+      
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Intro' }],
+      });
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
       navigation.replace('Intro');
+      handleNavigation();
     }, 3000);
 
     return () => clearTimeout(timer);
