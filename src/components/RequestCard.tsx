@@ -49,7 +49,6 @@ const RequestCard = () => {
   const handleDeleteComplaint = async (complaintId: string) => {
     try {
       const res = await dispatch(getMyDelete({ complaintId })).unwrap();
-      console.log('res inside 54', JSON.stringify(res));
       if (res?.status === 200) {
         Toast.show({
           type: 'success',
@@ -105,7 +104,7 @@ const RequestCard = () => {
         data={getUserComplaint}
         renderItem={renderItem}
         keyExtractor={item => item.id?.toString() ?? Math.random().toString()}
-        ItemSeparatorComponent={() => <View style={{ paddingVertical: 10 }} />}
+        ItemSeparatorComponent={() => <View style={{ paddingVertical: 0 }} />}
         ListFooterComponent={() => <View style={{ height: 50 }} />}
       />
     </ScrollView>

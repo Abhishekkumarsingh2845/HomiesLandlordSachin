@@ -57,7 +57,6 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
 export const getDispute = async (): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
     const response = await Endpoint.get(`/getAllDisputeslandLord?sendBy=landLord`);
-    console.log('response in getDispute',JSON.stringify(response));
     
     return {
       status: response.data.success,

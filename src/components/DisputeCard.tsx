@@ -33,7 +33,7 @@ const Disputecard = () => {
 
   const handleDeleteComplaint = async (disputeId: string) => {
     try {
-      const res = await dispatch(getDeleteDis(disputeId)).unwrap();
+      const res = await dispatch(getDeleteDis({disputeId: disputeId})).unwrap();
       console.log('Response from delete:', JSON.stringify(res));
       if (res?.status === 200) {
         Toast.show({
@@ -88,7 +88,7 @@ const Disputecard = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
   card: {
-    width: '90%', alignSelf: "center",
+    width: '95%', alignSelf: "center",
     backgroundColor: '#fff',
     padding: 16,
     marginBottom: 16,

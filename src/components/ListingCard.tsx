@@ -1,11 +1,12 @@
 import React from 'react';
 import { Img } from '../utils/ImagePath';
-import { View, Text, ScrollView, StyleSheet, Image } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../redux/store';
-import { getMyComplaints } from '../redux/complaint.slice';
+import { getMyComplaints, getMyDelete } from '../redux/complaint.slice';
 import { FlatList } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 
 const ListingCard = () => {
   const navigation = useNavigation();
@@ -26,6 +27,28 @@ const ListingCard = () => {
     }
   };
 
+    const handleDeleteComplaint = async (complaintId: string) => {
+      try {
+        const res = await dispatch(getMyDelete({ complaintId })).unwrap();
+        if (res?.status === 200) {
+          Toast.show({
+            type: 'success',
+            text1: res?.message,
+          });
+          fetchComplaints();
+        }
+        else  {
+          Toast.show({
+            type: 'error',
+            text1: 'something went wrong!',
+            text2 : 'Please try again'
+          });
+        }
+      } catch (err) {
+        console.log('Error deleting complaint:', err);
+      }
+    };
+
   // Render function for each item
   const renderItem = ({ item }: { item: any }) => {
     console.log('Complaint Item:', JSON.stringify(item)); // Check if data exists
@@ -37,16 +60,19 @@ const ListingCard = () => {
       >
         <View style={styles.nameContainer}>
           {/* Displaying name of the person who complained */}
-          <Text style={styles.name}>{item?.userDetails?.[0]?.name ?? 'N/A'}</Text>
-          <Image source={Img.delete} style={styles.image} /> {/* Assuming Img.delete is a delete icon */}
+          <Text style={styles.name}>{item?.userDetails?.[0]?.name ?? ''}</Text>
+          <TouchableOpacity style={{marginLeft:"auto",marginRight:5}} onPress={() => handleDeleteComplaint(item._id)}>
+          <Image source={Img.delete} style={styles.image} /> 
+          </TouchableOpacity>
+        {/* Assuming Img.delete is a delete icon */}
         </View>
 
         <Text style={styles.complaintIdText}>
           {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
         </Text>
 
- {/* Displaying complaint ID */}
- <Text style={styles.complaintIdText}>
+        {/* Displaying complaint ID */}
+        <Text style={styles.complaintIdText}>
           Complaint ID: {item?.complaint_id ?? 'N/A'}
         </Text>
         {/* Displaying Room details */}
@@ -54,7 +80,7 @@ const ListingCard = () => {
           Room No: {item?.propertyDetails?.[0]?.building ?? 'N/A'}
         </Text>
 
-       
+
 
         {/* Accept button */}
         <View style={styles.containers}>
@@ -71,10 +97,10 @@ const ListingCard = () => {
     <ScrollView style={styles.container}>
       <FlatList
         showsVerticalScrollIndicator={false}
-        data={getUserComplaint} // Your list of complaints data
+        data={getUserComplaint}
         renderItem={renderItem}
-        keyExtractor={(item) => item._id.toString() ?? Math.random().toString()} // Use _id as the key
-        ItemSeparatorComponent={() => <View style={{ paddingVertical: 10 }} />}
+        keyExtractor={(item) => item._id.toString() ?? Math.random().toString()}
+        ItemSeparatorComponent={() => <View style={{ paddingVertical: 0 }} />}
         ListFooterComponent={() => <View style={{ height: 50 }} />}
       />
     </ScrollView>

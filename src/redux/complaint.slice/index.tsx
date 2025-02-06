@@ -5,7 +5,7 @@ import {
   userLoginResponseType,
 } from '../../Interfaces/interface';
 import { ServiceResponse } from '../../utils/utli';
-import { getCompliants, getDispute, userRequest, userfilter, updateComplaintStatus, userDispute, uploadComplaintImage, deleteComplaint } from '../complaint.slice/compliant.networks';
+import { getCompliants, getDispute, userRequest, userfilter, updateComplaintStatus, userDispute, uploadComplaintImage, deleteComplaint, deleteDispute } from '../complaint.slice/compliant.networks';
 
 export const getMyComplaints = createAsyncThunk('/getMyComplaints', getCompliants);
 export const getMyDispute = createAsyncThunk('/getDispute', getDispute);
@@ -15,20 +15,21 @@ export const getMyUpate = createAsyncThunk('/getMyUpate', updateComplaintStatus)
 export const getDisputelandLord = createAsyncThunk('/DisputelandLord', userDispute)
 export const getUpload = createAsyncThunk('/Upload', uploadComplaintImage)
 export const getMyDelete = createAsyncThunk('/getMyDelete', deleteComplaint);
-export const getDeleteDis =  createAsyncThunk('/getDeleteDis',getDispute)
+export const getDeleteDis = createAsyncThunk('/getDeleteDis', deleteDispute)
 
 
 type intialStateProp = {
   userComplaint: IUserProfile | null;
   uploadedImageUrl: string | null;
   userDispute: IUserDispute | null;
+  oneComplaintDetail : IUserDispute | null;
 };
 
 const intialState: intialStateProp = {
   userComplaint: null,
   userDispute: null,
   uploadedImageUrl: null,
-
+  oneComplaintDetail: null
 
 
 };
@@ -63,8 +64,10 @@ const ComplaintSlice = createSlice({
     builder.addCase(
       getMyRequest.fulfilled,
       (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
-        if (payload && payload?.status === true) {
-          state.userComplaint = payload?.response ?? [];
+        console.log(JSON.stringify(payload), 'payload in getMyRequest');
+
+        if (payload && payload?.status === 200) {
+          state.oneComplaintDetail = payload?.response ?? [];
 
         }
         return state;
@@ -105,18 +108,18 @@ const ComplaintSlice = createSlice({
     );
     builder.addCase(
       getMyDelete.fulfilled,
-     (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
-      if (payload && payload?.status === true) {
-      }
-      return state;
-    },)
+      (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+        if (payload && payload?.status === true) {
+        }
+        return state;
+      },)
     builder.addCase(
       getDeleteDis.fulfilled,
-     (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
-      if (payload && payload?.status === true) {
-      }
-      return state;
-    },)
+      (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+        if (payload && payload?.status === true) {
+        }
+        return state;
+      },)
 
 
 
