@@ -5,11 +5,10 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {Color} from '../../utils/colors';
 import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
@@ -37,11 +36,20 @@ const ComplaintRequest = () => {
   console.log('User ID:', complaintId);
   const dispatch = useDispatch<AppDispatch>();
 
+  const [clickCount, setClickCount] = useState(0);
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
-  React.useEffect(() => {
-    complaints();
-  }, []);
+  // useEffect(() => {
+  //   complaints();
+  // }, []);
+
+  useEffect(() => {
+    if (complaintInProgress) {
+      // If complaintInProgress changes, hit the API again
+      complaints();
+    }
+  }, [complaintInProgress]); // Dependency array with complaintInProgress
+
 
   const complaints = async () => {
     if (!complaintId) {
@@ -56,13 +64,13 @@ const ComplaintRequest = () => {
     }
   };
 
-  const complaintsss = async () => {
-    // if (!complaintId) {
-    //   console.log('Complaint ID is missing');
-    //   return;
-    // }
-    const updateData: UpdateStatuss = {
-      status: 'inProgress', // Set the desired status
+  const complaintInProgress = complaint?.complaintStatus;
+  console.log('complaintInProgresscomplaintInProgress',complaintInProgress);
+
+
+  const complaintsss = async (status:string) => {
+    const updateData = {
+      status, // Update status based on current progress
       complaintId,
     };
     try {
@@ -71,11 +79,58 @@ const ComplaintRequest = () => {
       console.log('Error fetching updateData:', err);
     }
   };
-  const handleNavigation = () => {
-    complaintsss();
 
-    setIsProgressVisible(true); // Makes the progress bar visible
+
+
+  const handleNavigation = () => {
+    // Prevent status change once it's "completed"
+    
+  if(clickCount === 0){
+    complaintsss('Accept')
+    setClickCount(1)
+  }else if(clickCount === 1){
+    complaintsss('inProgress')
+    setClickCount(2)
+  }else if(clickCount === 2){
+    complaintsss('Completed')
+    setClickCount(3)
+  }else{
+    return 
+  }
+    // Cycle through states based on current progress
+    
+  
+    // Call complaint update API after updating progress status
+    
+  
+    // Make progress bar visible after a click
+    setIsProgressVisible(true);
   };
+  
+
+  // const handleNavigation = () => {
+  //   // Prevent status change once it's "completed"
+  //   if (progressStatus === 'Completed') return;
+
+  //   complaintsss(); // Update complaint status with the current progress
+
+  //   // Cycle through 'accept', 'inProgress', 'completed' states
+  //   setProgressStatus(prevStatus => {
+  //     console.log('prevststus', prevStatus);
+
+  //     if (prevStatus === 'Accept') {
+  //       console.log('inside accept');
+
+  //       return 'inProgress';
+  //     } else if (prevStatus === 'inProgress') {
+  //       console.log('inside inProgress');
+  //       return 'Completed';
+  //     }
+  //     return 'Accept'; // Reset to 'accept' after 'completed' (won't be used)
+  //   });
+
+  //   setIsProgressVisible(true);
+  // };
 
   return (
     <View style={styles.container}>
@@ -97,10 +152,9 @@ const ComplaintRequest = () => {
           ]}>
           <TouchableOpacity
             style={{marginHorizontal: 15}}
-
-onPress={() =>
-  navigation.navigate('HomeTabNavigator', {screen: 'Complaints'})
-}>  
+            onPress={() =>
+              navigation.navigate('HomeTabNavigator', {screen: 'Complaints'})
+            }>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -117,23 +171,25 @@ onPress={() =>
         </Text>
       </View>
       <View style={styles.subContent}>
-        <View>           <Text style={styles.email}>
-                    Room No: {complaint?.propertyDetails?.[0]?.building ?? 'N/A'}
-                  </Text>
+        <View>
+          <Text style={styles.email}>
+            Room No: {complaint?.propertyDetails?.[0]?.building ?? 'N/A'}
+          </Text>
           <Text style={styles.email}>{complaint?.userDetails?.[0]?.email}</Text>
           <Text style={styles.email}>
-            {complaint?.userDetails?.[0]?.phone} {complaint?.userDetails?.[0]?.phone}
+            {complaint?.userDetails?.[0]?.phone}{' '}
+            {complaint?.userDetails?.[0]?.phone}
           </Text>
         </View>
       </View>
       <View style={styles.borderView} />
       <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
-        <Text style={styles.doc}>Complaints ID </Text>
+        <Text style={styles.doc}>Complaints ID </Text>
         <Text style={styles.email}>{complaint?.complaint_id}</Text>
       </View>
       <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
-        <Text style={styles.doc}>Description </Text>
-        <Text style={styles.email}>{complaint?.complaintDescription} </Text>
+        <Text style={styles.doc}>Description </Text>
+        <Text style={styles.email}>{complaint?.complaintDescription} </Text>
       </View>
       <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
         <Text style={styles.doc}>Attachments</Text>
@@ -150,10 +206,13 @@ onPress={() =>
         keyExtractor={(item, index) => item.id.toString()}
       />
 
-      {isProgressVisible && (
+      {/* {isProgressVisible && (
         <View style={styles.progresscontainer}>
           <View style={{alignItems: 'center', marginTop: 10}}>
-            <Image source={Img.tickicon} style={styles.progressstyle} />
+            <Image
+              source={progressStatus === 'accept' ? Img.tickicon : Img.tickicon}
+              style={styles.progressstyle}
+            />
             <Text>Accept</Text>
           </View>
           <View
@@ -165,7 +224,12 @@ onPress={() =>
             }}
           />
           <View style={{alignItems: 'center', marginTop: 10}}>
-            <Image source={Img.uncheckicon} style={styles.progressstyle} />
+            <Image
+              source={
+                progressStatus === 'inProgress' ? Img.tickicon : Img.uncheckicon
+              }
+              style={styles.progressstyle}
+            />
             <Text>In Progress</Text>
           </View>
           <View
@@ -177,27 +241,98 @@ onPress={() =>
             }}
           />
           <View style={{alignItems: 'center', marginTop: 10}}>
-            <Image source={Img.uncheckicon} style={styles.progressstyle} />
+            <Image
+              source={
+                progressStatus === 'completed' ? Img.tickicon : Img.uncheckicon
+              }
+              style={styles.progressstyle}
+            />
+            <Text>Completed</Text>
+          </View>
+        </View>
+      )} */}
+
+      {isProgressVisible && (
+        <View style={styles.progresscontainer}>
+          {/* Accept Section */}
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image
+              source={
+                clickCount === 1 ||
+                clickCount === 2 ||
+                clickCount === 3
+                  ? Img.tickicon
+                  : Img.uncheckicon
+              } // Color Accept if in any progress state
+              style={styles.progressstyle}
+            />
+            <Text>Accept</Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              height: 1,
+              backgroundColor: '#000000',
+              marginHorizontal: 5,
+            }}
+          />
+
+          {/* In Progress Section */}
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image
+              source={
+                clickCount === 2||
+                clickCount === 3
+                  ? Img.tickicon
+                  : Img.uncheckicon
+              } // Color In Progress if in progress or completed
+              style={styles.progressstyle}
+            />
+            <Text>In Progress</Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              height: 1,
+              backgroundColor: '#000000',
+              marginHorizontal: 5,
+            }}
+          />
+
+          {/* Completed Section */}
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image
+              source={
+                clickCount === 3 ? Img.tickicon : Img.uncheckicon
+              } // Color Completed only when completed
+              style={styles.progressstyle}
+            />
             <Text>Completed</Text>
           </View>
         </View>
       )}
-
       <View
-        style={{
-          position: 'absolute',
-          bottom: 40,
-          width: '100%',
-          alignItems: 'center',
-        }}>
-        <PrimaryBtn
-          txt="Accept"
-          // destination="AddUserScreen"
-          clr={Color.white}
-          bgcolor={Color.primary}
-          onPress={() => handleNavigation()}
-        />
-      </View>
+  style={{
+    position: 'absolute',
+    bottom: 40,
+    width: '100%',
+    alignItems: 'center',
+  }}>
+  {clickCount !== 3 && (
+    <PrimaryBtn
+      txt={clickCount === 0
+        ? 'Accept' 
+        : clickCount === 1
+        ? 'In Progress' 
+        : 'Completed'
+      }
+      clr={Color.white}
+      bgcolor={Color.primary}
+      onPress={() => handleNavigation()} 
+    />
+  )}
+</View>
+
     </View>
   );
 };
@@ -259,11 +394,6 @@ const styles = StyleSheet.create({
     color: '#7D7D7D',
     lineHeight: 18,
   },
-  circleImg: {
-    width: 4,
-    height: 4,
-    resizeMode: 'contain',
-  },
   subContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -282,58 +412,19 @@ const styles = StyleSheet.create({
     color: Color.black,
     lineHeight: 20,
   },
-
-  iconButton: {
-    marginRight: 10, // Adjust the margin as needed
-  },
-  iconImage: {
-    width: 20, // Set the width for the image
-    height: 20, // Set the height for the image
-    resizeMode: 'contain', // Maintain the aspect ratio
-  },
   imageContainer: {
     marginStart: 20,
   },
-  images: {
-    // This should only appear once in the style definition
-    width: 100, // Adjust the image width as needed
-    height: 100, // Adjust the image height as needed
-    resizeMode: 'cover',
-    borderRadius: 8, // Optional: rounded corners for the images
-  },
-  dottedBorderContainer: {
-    borderWidth: 2,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    borderStyle: 'dashed', // Apply dotted border style
-    padding: 5, // Optional: gives space between the border and the TextInput
-  },
-
   progresscontainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginHorizontal: 20,
+    marginHorizontal: 50,
     marginBottom: 100,
   },
-
-  progressItem: {
-    alignItems: 'center',
-  },
-
-  progressLine: {
-    backgroundColor: '#000000',
-  },
-
   progressstyle: {
-    width: 24, // Adjust width of the icon
-    height: 24, // Adjust height of the icon
-    resizeMode: 'contain', // Maintain aspect ratio
-  },
-
-  progressText: {
-    marginTop: 5, // Add some space between the icon and the text
-    fontSize: 14, // Adjust font size if necessary
-    color: '#000', // Text color
+    width: 24, 
+    height: 24, 
+    resizeMode: 'contain', 
   },
 });
