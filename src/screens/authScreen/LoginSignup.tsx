@@ -36,12 +36,15 @@ import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 const LoginSignup = ({route}) => {
   const dispatch = useDispatch<AppDispatch>();
   const count = useSelector((state: RootState) => state.user.otp);
+  const isExist = useSelector((state: RootState) => state.user.isExist);
+
   const [loading, setloading] = useState<boolean>(false);
   const [resetTimer, setResetTimer] = useState<boolean>(false);
 
   const OtpValue = route?.params?.otp;
   const phn = route?.params?.phoneNum;
-  const navigation = useNavigation();
+
+      const navigation = useNavigation();
 
   const [value, setValue] = React.useState<number>(0);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -56,38 +59,96 @@ const LoginSignup = ({route}) => {
 
   const hdVerifyOtp = async () => {
     if (!value) {
-      console.log('inside if');
       Toast.show({
         type: 'error',
         text1: 'Please enter OTP.',
       });
       return;
-    } else if (value !== count) {
-      console.log('inside else if', value, count);
+    } 
+    else if (value !== count) {
       Toast.show({
         type: 'error',
         text1: 'InValid OTP.',
         text2: 'Please enter correct OTP!',
       });
       return;
-    } else {
+    } 
+    else if(isExist) {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
         }),
       ).unwrap();
-      setloading(false);
+      // setloading(false);
+      // if (response?.status === true) {
+      //   Toast.show({
+      //     type: 'success',
+      //     text1: response?.message,
+      //   });
+      // }
+      // 
+      navigation.navigate('Otpverify'); 
 
-      console.log('response in hdVerifyOtp', JSON.stringify(response));
-      if (response?.status === true) {
-        Toast.show({
-          type: 'success',
-          text1: response?.message,
-        });
-      }
+    }
+    else
+    {
       handleNavigation();
     }
   };
+
+
+// const hdVerifyOtp = async () => {
+//   if (!value) {
+//     console.log('inside if');
+//     Toast.show({
+//       type: 'error',
+//       text1: 'Please enter OTP.',
+//     });
+//     return;
+//   } else if (value !== count) {
+//     console.log('inside else if', value, count);
+//     Toast.show({
+//       type: 'error',
+//       text1: 'Invalid OTP.',
+//       text2: 'Please enter correct OTP!',
+//     });
+//     return;
+//   } else {
+//     setloading(true);
+
+//     try {
+//       const response = await dispatch(
+//         userAuthentication({
+//           phone: phn,
+//         })
+//       ).unwrap();
+      
+//       setloading(false);
+//       console.log('response in hdVerifyOtp', JSON.stringify(response));
+
+//       if (response?.status === true) {
+//         Toast.show({
+//           type: 'success',
+//           text1: response?.message,
+//         });
+
+//         if (Exist == true) {
+//          handleNavigation();
+//         } else {
+//           navigation.navigate('SignUp'); 
+//         }
+//       }
+//     } catch (error) {
+//       setloading(false);
+//       console.log('Error in hdVerifyOtp:', error);
+//       Toast.show({
+//         type: 'error',
+//         text1: 'Authentication failed.',
+//       });
+//     }
+//   }
+// };
+
 
   const hdLogin = async () => {
     if (!phn) {
@@ -119,6 +180,8 @@ const LoginSignup = ({route}) => {
 
       if (response?.status === 200 && response?.response?.data?.isExist) {
         const otp = response?.response?.data?.otp;
+       
+
 
         Toast.show({
           type: 'success',
@@ -148,8 +211,16 @@ const LoginSignup = ({route}) => {
     hdLogin();
   }, [phn]);
 
+  // const handleNavigation = () => {
+  //   navigation.navigate('Otpverify');
+    
+  // };
   const handleNavigation = () => {
-    navigation.navigate('Otpverify');
+    if (isExist) {
+      navigation.navigate('Otpverify'); 
+    } else {
+      navigation.navigate('SignUp', { phoneNum: phn }); 
+    }
   };
 
   return (

@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { Endpoint, catchHandling } from "../../Config/Config";
+import { Endpoint} from "../../Config/Config";
 import {  UserCreate, UserLoginParamsType, userLoginResponseType, UserVerifyOtp} from "../../Interfaces/interface";
 import { ServiceResponse } from "../../utils/utli";
+import { catchHandling } from "../../Config/Errorhandling";
 
 // User Login
 export const userLogin = async (body: UserLoginParamsType): Promise<ServiceResponse<userLoginResponseType>> => {
@@ -39,11 +40,11 @@ export const userValidateOTP = async (body: UserVerifyOtp): Promise<ServiceRespo
         return catchHandling(error);
     }
 }
-export const userCreate = async (body: UserCreate): Promise<ServiceResponse<UserCreate>> => {
-    // console.log("BODY INSIDE userValidateEmailOTP", body)
+export const userCreate = async (body: UserCreate): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("BODY INSIDE userValidateEmailOTP", body)
     try {
 
-        const response = await Endpoint.post(`/updateLandLordProfile`, body);
+        const response = await Endpoint.put(`/updateLandLordProfile`, body);
         // console.log("respomse>>>",JSON.stringify(response));
         
         return {

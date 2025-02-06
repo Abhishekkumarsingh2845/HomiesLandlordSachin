@@ -6,7 +6,7 @@ import {
 } from '../../Interfaces/interface';
 import {userCreate, userLogin, userValidateOTP} from './user.networks';
 import {State} from 'react-native-gesture-handler';
-import { ServiceResponse } from '../../utils/utli';
+import {ServiceResponse} from '../../utils/utli';
 
 export const userAuthentication = createAsyncThunk('/loginLandLord', userLogin);
 export const userValidation = createAsyncThunk(
@@ -21,54 +21,53 @@ export const userCreates = createAsyncThunk(
 const intialData = {
   token: '',
   otp: '',
-  LandLord_id: '',
-  phone: '',
-  profileImage: '',
-  adminApproval: '',
-  isBlocked: false,
-  fcmToken: {
-    deviceType: '',
-    deviceToken: '',
-  }
-  
+  profileData: null,
+  isExist :false
 };
 const UserSlice = createSlice({
   name: 'user',
   initialState: intialData,
   reducers: {
-    clearToken: (state) => {
-      console.log('shivam')
-      state.token = null; 
+    clearToken: state => {
+      console.log('shivam');
+      state.token = null;
     },
   },
-  
+
   extraReducers(builder) {
     builder.addCase(
       userAuthentication.fulfilled,
       (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
-        console.log('payload',JSON.stringify(payload));
+        // console.log('payload',JSON.stringify(payload));
         if (payload && payload?.status === true) {
           state.token = payload?.response?.jwtToken;
         }
-      
+
         return state;
       },
     );
     builder.addCase(
       userValidation.fulfilled,
       (state, {payload}: {payload: ServiceResponse<UserVerifyOtp>}) => {
-        console.log('inside userValidation>>>', JSON.stringify(payload));
-        if (payload && payload?.status ===  200) {
+        if (payload && payload?.status === 200) {
           state.otp = payload?.response?.data?.otp;
+          state.isExist = payload?.response?.data?.isExist;
+
         }
       },
     );
     builder.addCase(
       userCreates.fulfilled,
-      (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {},
+      (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {
+        if (payload && payload?.status === 200) {
+          console.log('payloaddddd',JSON.stringify(payload));
+          
+          state.profileData = payload?.response
+        }
+      },
     );
   },
 });
-export const { clearToken } = UserSlice.actions;
+export const {clearToken} = UserSlice.actions;
 
 export default UserSlice.reducer;

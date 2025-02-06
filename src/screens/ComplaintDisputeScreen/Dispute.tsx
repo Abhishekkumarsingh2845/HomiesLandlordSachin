@@ -24,6 +24,10 @@ const Disputes = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
+  const handleNavigation = () => {
+    navigation.navigate('AddScreen');
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -44,7 +48,10 @@ const Disputes = () => {
           ]}>
           <TouchableOpacity
             style={{marginHorizontal: 15}}
-            onPress={() => navigation.goBack()}>
+         
+              onPress={() =>
+              navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+            }>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -79,10 +86,15 @@ const Disputes = () => {
         }}>
         <PrimaryBtn
           txt="+Add"
-          destination="AddScreen"
+        //  destination="AddScreen"
           clr={Color.white}
           bgcolor={Color.primary}
+          onPress={() => handleNavigation()}
+
+
         />
+
+
       </View>
     </View>
   );

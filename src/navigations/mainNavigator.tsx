@@ -10,11 +10,13 @@ import DrawerContent from './DrawerContent';
 import ProfileNavigator from './ProfileNavigator';
 import StaticContentNavigator from './StaticContentNavigator';
 import PropertyNavigator from './PropertyNavigator';
+import Store from '../redux/store';
 const Stack = createStackNavigator();
 const Drawer = createDrawerNavigator();
 
 const MainNavigation = () => {
   
+    console.log("--GLOCAL STORE STATE---->",Store.getState());
     
     return (
 

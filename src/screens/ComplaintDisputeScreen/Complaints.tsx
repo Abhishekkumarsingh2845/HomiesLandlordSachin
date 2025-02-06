@@ -31,8 +31,10 @@ const Complaints = () => {
       />
       <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
         <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
-            <Image source={Img.goback} style={styles.menu} />
+          <TouchableOpacity style={{ marginHorizontal: 15 }} 
+onPress={() =>
+  navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+}>            <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
             <Text style={styles.leadTxt}>Complaints</Text>

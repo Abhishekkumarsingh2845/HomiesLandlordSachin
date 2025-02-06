@@ -25,7 +25,7 @@ const ProfileSlice = createSlice({
     builder.addCase(
       getProfile.fulfilled,
       (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
-        console.log('payload', JSON.stringify(payload));
+        // console.log('payload', JSON.stringify(payload));
         if (payload && payload?.status === true) {
           state.userProfile = payload?.response;
         }

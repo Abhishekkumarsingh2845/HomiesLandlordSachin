@@ -6,15 +6,50 @@ import { FontText } from '../../utils/CustomFont';
 import { Color } from '../../utils/colors';
 import HeaderWithArrow from '../../components/HeaderWithArrow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../redux/store';
+import { getTerm } from '../../redux/static.slice';
 
 const Terms = () => {
     const insets = useSafeAreaInsets();
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    React.useEffect(() => {
+      getprivacy();
+    }, [])
+
+      const staticContentData = useSelector((state : RootState) => state.staticContent.terms);
+    
+    console.log('staticContentData', staticContentData);  
+
+
+    const getprivacy = async () => {
+      try {
+        await dispatch(getTerm()).unwrap();
+      } catch (err) {
+        console.log('Error fetching static content:', err);
+      }  
+    }
   return (
     <SafeAreaView style={[styles.container,{paddingTop:insets.top }]}>
       <StatusBar backgroundColor={'white'} barStyle={'dark-content'} />
       <HeaderWithArrow title="Terms & Conditions" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.section}>
+        {staticContentData?.data?.length > 0 ? (
+    <>
+        <Text style={styles.heading}>
+            {staticContentData.data?.[0]?.title || 'Privacy Policy'}
+        </Text>
+        <Text style={styles.text}>
+            {staticContentData.data?.[0]?.description || 'No description available'}
+        </Text>
+    </>
+) : (
+    <Text style={styles.text}>Loading privacy policy...</Text>
+)}
+
           <Text style={styles.heading}>1. Acceptance of Terms</Text>
           <Text style={styles.text}>
             By booking a room at Asteria hostel, you agree to these Terms and

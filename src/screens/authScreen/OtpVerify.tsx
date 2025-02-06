@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View, BackHandler } from 'react-native';
 import { Img } from '../../utils/ImagePath'; // Make sure this is where your tick image is stored
 import { Color } from '../../utils/colors';
 import { FontText } from '../../utils/CustomFont';
@@ -10,14 +10,38 @@ interface OtpVerifyProps {
 
 const OtpVerify: React.FC<OtpVerifyProps> = ({ navigation }) => {
   useEffect(() => {
+    // Handle back button press to exit app
+    const backAction = () => {
+      BackHandler.exitApp();
+      return true; // Prevent default back action
+    };
+
+    // Add back button listener
+    BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    // Reset navigation stack on mount (for when the user returns to this screen)
+    navigation.reset({
+      index: 0,  // Sets the active route to the first one
+      routes: [
+        {
+          // @ts-ignore
+          name: 'Home',  // Navigate to the Home screen
+        },
+      ],
+    });
+
     const timer = setTimeout(() => {
-      // Uncomment if you need navigation to another screen after some delay
+      // Optionally navigate after a delay
       navigation.navigate('HomeTabNavigator', {
         screen: 'Home',
       });
-      // navigation.navigate("Home")
-    }, 1000); // Adjust the delay as necessary
-    return () => clearTimeout(timer);
+    }, 1000); // Adjust the delay as needed
+
+    // Cleanup listeners on unmount
+    return () => {
+      clearTimeout(timer);
+      BackHandler.removeEventListener('hardwareBackPress', backAction);
+    };
   }, [navigation]);
 
   return (
@@ -56,13 +80,13 @@ const styles = StyleSheet.create({
     color: Color.black,
     textAlign: 'center',
     marginBottom: 5,
-    fontFamily :FontText.bold
+    fontFamily: FontText.bold,
   },
   subText: {
     fontSize: 14,
     color: '#7D7D7D', // Light grey color for the description
     textAlign: 'center',
     fontWeight: '500',
-    fontFamily :FontText.medium
+    fontFamily: FontText.medium,
   },
 });

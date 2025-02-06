@@ -1,22 +1,82 @@
-import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import React from 'react';
-import { Color } from '../../utils/colors';
-import { Img } from '../../utils/ImagePath'; // Ensure your images are in this file
+import {
+  FlatList,
+  Image,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useState} from 'react';
+import {Color} from '../../utils/colors';
+import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FontText } from '../../utils/CustomFont';
-import { useNavigation } from '@react-navigation/native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {FontText} from '../../utils/CustomFont';
+import {useNavigation} from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
+import {useRoute} from '@react-navigation/native';
+import {useDispatch} from 'react-redux';
+import {AppDispatch} from '../../redux/store';
+import {getMyRequest, getMyUpate} from '../../redux/complaint.slice';
 
 const ComplaintRequest = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const propertyImages = [
-    { id: 1, image: Img.up },
-    { id: 2, image: Img.up },
-    { id: 3, image: Img.up },
-
+    {id: 1, image: Img.up},
+    {id: 2, image: Img.up},
+    {id: 3, image: Img.up},
   ];
+  const route = useRoute();
+  const {complaint} = route.params || {};
+  var complaintId = complaint?._id;
+  console.log('Complaint:', complaint);
+  console.log('User ID:', complaintId);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const [isProgressVisible, setIsProgressVisible] = useState(false);
+
+  React.useEffect(() => {
+    complaints();
+  }, []);
+
+  const complaints = async () => {
+    if (!complaintId) {
+      console.log('Complaint ID is missing');
+      return;
+    }
+
+    try {
+      await dispatch(getMyRequest({complaintId})).unwrap();
+    } catch (err) {
+      console.log('Error fetching complaint:', err);
+    }
+  };
+
+  const complaintsss = async () => {
+    // if (!complaintId) {
+    //   console.log('Complaint ID is missing');
+    //   return;
+    // }
+    const updateData: UpdateStatuss = {
+      status: 'inProgress', // Set the desired status
+      complaintId,
+    };
+    try {
+      await dispatch(getMyUpate(updateData)).unwrap();
+    } catch (err) {
+      console.log('Error fetching updateData:', err);
+    }
+  };
+  const handleNavigation = () => {
+    complaintsss();
+
+    setIsProgressVisible(true); // Makes the progress bar visible
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -24,9 +84,23 @@ const ComplaintRequest = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 30 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
+      <LinearGradient
+        colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 30,
+            },
+          ]}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+
+onPress={() =>
+  navigation.navigate('HomeTabNavigator', {screen: 'Complaints'})
+}>  
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -38,36 +112,37 @@ const ComplaintRequest = () => {
         <Image source={Img.userImage} style={styles.user} />
       </View>
       <View>
-        <Text style={styles.Daniela}>Daniela Chikitani</Text>
+        <Text style={styles.Daniela}>
+          {complaint?.userDetails?.[0]?.name ?? 'N/A'}
+        </Text>
       </View>
       <View style={styles.subContent}>
-        <View>
-          <Text style={styles.email}>  Room No: 001</Text>
-          <Text style={styles.email}>Jack@gmail.com</Text>
-          <Text style={styles.email}>   +1 675 443 22</Text>
-
+        <View>           <Text style={styles.email}>
+                    Room No: {complaint?.propertyDetails?.[0]?.building ?? 'N/A'}
+                  </Text>
+          <Text style={styles.email}>{complaint?.userDetails?.[0]?.email}</Text>
+          <Text style={styles.email}>
+            {complaint?.userDetails?.[0]?.phone} {complaint?.userDetails?.[0]?.phone}
+          </Text>
         </View>
-
       </View>
       <View style={styles.borderView} />
-      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
+      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
         <Text style={styles.doc}>Complaints ID </Text>
-        <Text style={styles.email}>9776543 </Text>
+        <Text style={styles.email}>{complaint?.complaint_id}</Text>
       </View>
-      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
+      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
         <Text style={styles.doc}>Description </Text>
-        <Text style={styles.email}>Cleanliness: The common areas and bathrooms
-          are not being cleaned regularly, leading to an
-          unhygienic environment. </Text>
+        <Text style={styles.email}>{complaint?.complaintDescription} </Text>
       </View>
-      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
+      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
         <Text style={styles.doc}>Attachments</Text>
       </View>
 
       <FlatList
         horizontal
         data={propertyImages}
-        renderItem={({ item }) => (
+        renderItem={({item}) => (
           <View style={styles.imageContainer}>
             <Image source={item.image} style={styles.image} />
           </View>
@@ -75,14 +150,52 @@ const ComplaintRequest = () => {
         keyExtractor={(item, index) => item.id.toString()}
       />
 
+      {isProgressVisible && (
+        <View style={styles.progresscontainer}>
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image source={Img.tickicon} style={styles.progressstyle} />
+            <Text>Accept</Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              height: 1,
+              backgroundColor: '#000000',
+              marginHorizontal: 5,
+            }}
+          />
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image source={Img.uncheckicon} style={styles.progressstyle} />
+            <Text>In Progress</Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              height: 1,
+              backgroundColor: '#000000',
+              marginHorizontal: 5,
+            }}
+          />
+          <View style={{alignItems: 'center', marginTop: 10}}>
+            <Image source={Img.uncheckicon} style={styles.progressstyle} />
+            <Text>Completed</Text>
+          </View>
+        </View>
+      )}
 
-      <View style={{ position: "absolute", bottom: 40, width: "100%", alignItems: "center" }}>
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 40,
+          width: '100%',
+          alignItems: 'center',
+        }}>
         <PrimaryBtn
           txt="Accept"
-          destination="AddUserScreen"
+          // destination="AddUserScreen"
           clr={Color.white}
           bgcolor={Color.primary}
-
+          onPress={() => handleNavigation()}
         />
       </View>
     </View>
@@ -181,11 +294,12 @@ const styles = StyleSheet.create({
   imageContainer: {
     marginStart: 20,
   },
-  images: { // This should only appear once in the style definition
-    width: 100,   // Adjust the image width as needed
-    height: 100,  // Adjust the image height as needed
+  images: {
+    // This should only appear once in the style definition
+    width: 100, // Adjust the image width as needed
+    height: 100, // Adjust the image height as needed
     resizeMode: 'cover',
-    borderRadius: 8,  // Optional: rounded corners for the images
+    borderRadius: 8, // Optional: rounded corners for the images
   },
   dottedBorderContainer: {
     borderWidth: 2,
@@ -193,5 +307,33 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderStyle: 'dashed', // Apply dotted border style
     padding: 5, // Optional: gives space between the border and the TextInput
+  },
+
+  progresscontainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginBottom: 100,
+  },
+
+  progressItem: {
+    alignItems: 'center',
+  },
+
+  progressLine: {
+    backgroundColor: '#000000',
+  },
+
+  progressstyle: {
+    width: 24, // Adjust width of the icon
+    height: 24, // Adjust height of the icon
+    resizeMode: 'contain', // Maintain aspect ratio
+  },
+
+  progressText: {
+    marginTop: 5, // Add some space between the icon and the text
+    fontSize: 14, // Adjust font size if necessary
+    color: '#000', // Text color
   },
 });

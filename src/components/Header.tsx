@@ -6,35 +6,39 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect } from 'react';
+import React, {useEffect} from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {useNavigation} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Img} from '../utils/ImagePath';
 import {useDispatch, useSelector} from 'react-redux';
 import {getProfile} from '../redux/profile.slice';
-import {AppDispatch, RootState, useAppSelector} from '../redux/store';
+import {AppDispatch, RootState} from '../redux/store';
 
 const Header = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
-  // const profiles = useAppSelector((state: RootState) => state.profile.userProfile);
-  // console.log('profiless', profiles);
+  const profiles = useSelector((state: RootState) => state.profile.userProfile);
+  console.log('profiless', profiles);
 
+  React.useEffect(() => {
 
-  // useEffect(() => {
-  //   profile();
-  // }, []);
+    const unsubscribe = navigation.addListener('focus', () => {
+      profile();
+    });
 
-  // const profile = async () => {
-  //   try {
-  //     const res = await dispatch(getProfile()).unwrap();
-  //     console.log('resresresres------->', res);
-  //   } catch (err) {
-  //     console.log('Error fetching static content:', err);
-  //   }
-  // };
+    return unsubscribe;
+  }, [navigation]);
+
+  const profile = async () => {
+    try {
+      const res = await dispatch(getProfile()).unwrap();
+      console.log('', JSON.stringify(res));
+    } catch (err) {
+      console.log('Error fetching static content:', err);
+    }
+  };
 
   const handleMenuPress = () => {
     if (navigation.openDrawer) {

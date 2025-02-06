@@ -86,6 +86,9 @@ const Img = {
   comps : require('../assets/images/comps.png'),
   deleteImg : require('../assets/images/deleteblack.png'),
   up : require('../assets/images/attach.png'),
+  tickicon: require('../assets/images/tickicon.png'),
+  uncheckicon: require('../assets/images/uncheckicon.png'),
+
 
 
 

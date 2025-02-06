@@ -22,10 +22,10 @@ import {FontText} from '../../utils/CustomFont';
 import MonthlySummary from '../../components/MonthlySummary';
 import PaymentSummary from '../../components/PaymentSummary';
 import BillBoard from '../../components/BillBoard';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import {DrawerActions, useNavigation, useRoute} from '@react-navigation/native';
 import Header from '../../components/Header';
 import {useDispatch, useSelector} from 'react-redux';
-import Store, {AppDispatch, RootState, useAppSelector} from '../../redux/store';
+import Store, {AppDispatch, RootState} from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getProfile} from '../../redux/profile.slice';
 import {getlogout} from '../../redux/static.slice';
@@ -36,21 +36,28 @@ const Home = ({route}) => {
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
   const dispatch = useDispatch<AppDispatch>();
-  const userTemp = useSelector((state : RootState) => state.profile.userProfile);
-  console.log('userTemp', userTemp);
+  const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  console.log('userTemp in home', userTemp);
+  const navigation = useNavigation();
 
-  useEffect(() => {
-    profile();
-  }, []);
+  // React.useEffect(() => {
+  //   console.log('insideeee');
 
-  const profile = async () => {
-    try {
-      const res = await dispatch(getProfile()).unwrap();
-      console.log('resresresres------->', res);
-    } catch (err) {
-      console.log('Error fetching static content:', err);
-    }
-  };
+  //   const unsubscribe = navigation.addListener('focus', () => {
+  //     profile();
+  //   });
+
+  //   return unsubscribe;
+  // }, [navigation]);
+
+  // const profile = async () => {
+  //   try {
+  //     const res = await dispatch(getProfile()).unwrap();
+  //     console.log('res fetching static content:', res);
+  //   } catch (err) {
+  //     console.log('Error fetching static content:', err);
+  //   }
+  // };
 
   useEffect(() => {
     if (isFromlogOut) {
@@ -83,7 +90,6 @@ const Home = ({route}) => {
       img: Img.msg,
     },
   ];
-  const navigation = useNavigation();
 
   const handleMenuPress = () => {
     if (navigation.openDrawer) {
@@ -106,7 +112,9 @@ const Home = ({route}) => {
       await dispatch(getlogout()).unwrap();
       dispatch(clearToken());
       console.log('Resetting navigation...');
-
+      
+      navigation.dispatch(DrawerActions.closeDrawer());
+      
       navigation.reset({
         index: 0,
         routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
@@ -115,6 +123,7 @@ const Home = ({route}) => {
       console.log('Error logging out:', err);
     }
   };
+  
 
   const rendetItem = (item: any) => {
     return (
