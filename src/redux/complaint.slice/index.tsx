@@ -15,6 +15,7 @@ export const getMyUpate = createAsyncThunk('/getMyUpate', updateComplaintStatus)
 export const getDisputelandLord = createAsyncThunk('/DisputelandLord', userDispute)
 export const getUpload = createAsyncThunk('/Upload', uploadComplaintImage)
 export const getMyDelete = createAsyncThunk('/getMyDelete', deleteComplaint);
+export const getDeleteDis =  createAsyncThunk('/getDeleteDis',getDispute)
 
 
 type intialStateProp = {
@@ -104,11 +105,18 @@ const ComplaintSlice = createSlice({
     );
     builder.addCase(
       getMyDelete.fulfilled,
-      (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
-        if (payload && payload?.status === true) {
-        }
-        return state;
-      },)
+     (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
+      if (payload && payload?.status === true) {
+      }
+      return state;
+    },)
+    builder.addCase(
+      getDeleteDis.fulfilled,
+     (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
+      if (payload && payload?.status === true) {
+      }
+      return state;
+    },)
 
 
 

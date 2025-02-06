@@ -28,6 +28,7 @@ const Add = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [loading, setloading] = useState<boolean>(false);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  console.log('bhswjnjwwjnwjnwj',userTemp)
 
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -42,7 +43,7 @@ const Add = () => {
       setloading(true);
       const response = await dispatch(
         getDisputelandLord({
-          propertyId: userTemp?.data.name || '', 
+          propertyId:  '6773a25f51be0fa4b0c3d953', 
           landLordName: userTemp?.data.name || '', 
           propertyName: userTemp?.data.name,
           dispute_description: disputeDescription, 

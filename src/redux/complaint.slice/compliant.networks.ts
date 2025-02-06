@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { catchHandling, Endpoint } from "../../Config/Config";
-import { ComplaintId, Status, userLoginResponseType,updateStatus, addDisputelandLord } from "../../Interfaces/interface";
+import { ComplaintId, Status, userLoginResponseType,updateStatus, addDisputelandLord, DisputeId } from "../../Interfaces/interface";
 import { ServiceResponse } from "../../utils/utli";
 import { Update } from "@reduxjs/toolkit";
 import axios from "axios";
@@ -76,12 +76,14 @@ export const getDispute = async (): Promise<ServiceResponse<userLoginResponseTyp
 export const userRequest = async (body: ComplaintId): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
       const response = await Endpoint.get(`/getOneComplaint?complaintId=${body.complaintId}`);
+      console.log("getone comp response", JSON.stringify(response));
 
       return {
           status: response.status,
           message: response.data.message,
           response: response?.data
       };
+      
   } catch (error) {
       console.log(JSON.stringify(error), 'error in Create verify...');
       return catchHandling(error);
@@ -92,7 +94,7 @@ export const userfilter = async (body: Status): Promise<ServiceResponse<userLogi
   try {
       // Assuming body contains a property 'complaintId'
       const response = await Endpoint.get(`/filterComplaints?status=${body.status}`);
-      console.log("BODY INSIDE response", JSON.stringify(response));
+      // console.log("BODY INSIDE response", JSON.stringify(response));
 
       return {
           status: response.status,
@@ -157,3 +159,20 @@ export const deleteComplaint = async (body: ComplaintId): Promise<ServiceRespons
   }
 };
 
+
+export const deleteDispute = async (body: DisputeId): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("body>>",JSON.stringify(body));
+  
+  try {
+      const response = await Endpoint.delete(`/deleteDisputelandLord?disputeId=${body.disputeId}`);
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data
+      };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};
