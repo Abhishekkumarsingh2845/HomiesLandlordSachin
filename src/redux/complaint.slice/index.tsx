@@ -99,8 +99,11 @@ const ComplaintSlice = createSlice({
     builder.addCase(
       getUpload.fulfilled,
       (state, { payload }: { payload: ServiceResponse<any> }) => {
+        console.log('uploadedImageUrluploadedImageUrl......',payload.response);
+
         if (payload && payload?.status === true) {
           state.uploadedImageUrl = payload.response;
+          
         }
         return state;
       }

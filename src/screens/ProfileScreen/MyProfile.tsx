@@ -13,43 +13,50 @@ import {
   Alert,
   Pressable,
 } from 'react-native';
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Asset, launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import React, {useEffect, useState} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
+import {
+  Asset,
+  launchCamera,
+  launchImageLibrary,
+} from 'react-native-image-picker';
 import LinearGradient from 'react-native-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { FontText } from '../../utils/CustomFont';
-import { Img } from '../../utils/ImagePath';
-import { Color } from '../../utils/colors';
-import { ScrollView } from 'react-native-gesture-handler';
-import { deviceHeight, deviceWidth } from '../../utils/utli';
-import { BOTTOM_PADDING_SPACE } from '../../utils/DimensionApi';
-import { getdeletes, getStaticContent } from '../../redux/static.slice';
-import { AppDispatch, RootState } from '../../redux/store';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useNavigation} from '@react-navigation/native';
+import {FontText} from '../../utils/CustomFont';
+import {Img} from '../../utils/ImagePath';
+import {Color} from '../../utils/colors';
+import {ScrollView} from 'react-native-gesture-handler';
+import {deviceHeight, deviceWidth} from '../../utils/utli';
+import {BOTTOM_PADDING_SPACE} from '../../utils/DimensionApi';
+import {getdeletes, getStaticContent} from '../../redux/static.slice';
+import {AppDispatch, RootState} from '../../redux/store';
 import Toast from 'react-native-toast-message';
 import PrimaryBtn from '../../components/PrimaryBtn';
-import { showToast, TOAST_TYPE } from '../../utils/Toast';
-import { userCreate } from '../../redux/user.slice/user.networks';
-import { userCreates } from '../../redux/user.slice';
-import { getUpload } from '../../redux/complaint.slice';
-import { Colors } from 'react-native/Libraries/NewAppScreen';
+import {showToast, TOAST_TYPE} from '../../utils/Toast';
+import {userCreate} from '../../redux/user.slice/user.networks';
+import {userCreates} from '../../redux/user.slice';
+import {getUpload} from '../../redux/complaint.slice';
+import {Colors} from 'react-native/Libraries/NewAppScreen';
 
 const MyProfile = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [image, setImage] = useState<Partial<Asset>>({})
+  const [image, setImage] = useState<Partial<Asset>>({});
   const navigation = useNavigation();
 
-  //  const profiles = useSelector((state: RootState) => state.profile.Profile);
+
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const dispatch = useDispatch<AppDispatch>();
+
+  const uploadedImageUrl = useSelector((state: RootState) => state.Complaint.uploadedImageUrl); // Accessing the uploaded image URL from Redux
+  console.log('uploadedImageUrluploadedImageUrl...',uploadedImageUrl);
 
   const [name, setName] = useState(userTemp?.data?.name || '');
   const closeModal = () => {
     setModalVisible(false);
-    setIsModalVisible(!isModalVisible)
+    setIsModalVisible(!isModalVisible);
   };
   const profileUpdate = async () => {
     try {
@@ -75,6 +82,7 @@ const MyProfile = () => {
     }
   };
 
+
   const deleteAccount = async () => {
     try {
       console.log('Logging out...');
@@ -83,28 +91,25 @@ const MyProfile = () => {
 
       navigation.reset({
         index: 0,
-        routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+        routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
       });
     } catch (err) {
       console.log('Error logging out:', err);
     }
   };
 
-
   const chooseImageFromCamera = async () => {
     const result = await launchCamera('photo');
     // console.log(' inside 106', result);
-    setImage(result.assets[0])
-    setIsModalVisible(!isModalVisible)
-
+    setImage(result.assets[0]);
+    setIsModalVisible(!isModalVisible);
   };
 
   const chooseImageFromGallery = async () => {
     const result = await launchImageLibrary('photo');
     console.log(' inside 106', result);
-    setImage(result.assets[0]?.uri)
-    setIsModalVisible(!isModalVisible)
-
+    setImage(result.assets[0]?.uri);
+    setIsModalVisible(!isModalVisible);
   };
 
   const handleImageUpload = async () => {
@@ -142,7 +147,7 @@ const MyProfile = () => {
             },
           ]}>
           <TouchableOpacity
-            style={{ marginHorizontal: 15 }}
+            style={{marginHorizontal: 15}}
             onPress={() =>
               navigation.navigate('HomeTabNavigator', {
                 screen: 'Home',
@@ -156,7 +161,14 @@ const MyProfile = () => {
         </View>
       </LinearGradient>
       <View style={styles.userDetail}>
-        <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} />
+        <Image
+          source={
+            Object.keys(image).length > 0
+              ? {uri: image.originalPath}
+              : Img.newProfile
+          }
+          style={styles.user}
+        />
         <TouchableOpacity
           style={styles.editContainer}
           onPress={() => setIsModalVisible(!isModalVisible)}>
@@ -172,36 +184,37 @@ const MyProfile = () => {
         }}
         automaticallyAdjustKeyboardInsets={true}>
         <View>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+          <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
             <Text style={styles.Name}>Name</Text>
           </View>
-
           <TextInput
             value={name}
             style={styles.inputt}
-            onChangeText={setName}
+            onChangeText={text => setName(text.trim())} // Trimming the text
             multiline={false}
           />
+
           <View style={styles.editContainerImg}>
             <Image source={Img.edit} style={styles.editImg} />
           </View>
         </View>
-        {userTemp?.data?.email && <View style={{ marginTop: 0 }}>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-            <Text style={styles.Name}>Email</Text>
-          </View>
+        {userTemp?.data?.email && (
+          <View style={{marginTop: 0}}>
+            <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
+              <Text style={styles.Name}>Email</Text>
+            </View>
 
-          <TextInput
-            placeholder={userTemp?.data?.email}
-            style={styles.inputt}
-            editable={false}
-            placeholderTextColor={Color.plctxtinpt}
-          />
-          <View style={styles.editContainerImg}>
+            <TextInput
+              placeholder={userTemp?.data?.email}
+              style={styles.inputt}
+              editable={false}
+              placeholderTextColor={Color.plctxtinpt}
+            />
+            <View style={styles.editContainerImg}></View>
           </View>
-        </View>}
+        )}
         <View>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+          <View style={{paddingHorizontal: 10, paddingVertical: 10}}>
             <Text style={styles.Name}>Phone Number</Text>
           </View>
 
@@ -209,11 +222,9 @@ const MyProfile = () => {
             placeholder={userTemp?.data?.phone}
             style={styles.inputt}
             editable={false}
-
           />
 
-          <View style={styles.editContainerImg}>
-          </View>
+          <View style={styles.editContainerImg}></View>
         </View>
       </ScrollView>
 
@@ -256,7 +267,7 @@ const MyProfile = () => {
               <TouchableOpacity
                 style={styles.noContainer}
                 onPress={() => setModalVisible(!modalVisible)}>
-                <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
+                <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -273,16 +284,17 @@ const MyProfile = () => {
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
-              <Image
-                source={Img.cancel}
-                style={styles.closeIcon}
-              />
+              <Image source={Img.cancel} style={styles.closeIcon} />
             </TouchableOpacity>
-            <Text style={styles.modalText}>Select Image  </Text>
-            <TouchableOpacity style={styles.btn} onPress={() => chooseImageFromCamera()}>
+            <Text style={styles.modalText}>Select Image </Text>
+            <TouchableOpacity
+              style={styles.btn}
+              onPress={() => chooseImageFromCamera()}>
               <Text style={styles.delete}>Camera</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.btn, { marginTop: 10 }]} onPress={() => chooseImageFromGallery()}>
+            <TouchableOpacity
+              style={[styles.btn, {marginTop: 10}]}
+              onPress={() => chooseImageFromGallery()}>
               <Text style={styles.delete}>Gallery</Text>
             </TouchableOpacity>
           </View>
@@ -614,18 +626,25 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   closeButton: {
-    alignItems: "flex-end",
+    alignItems: 'flex-end',
     marginRight: 0,
-    alignSelf: "flex-end",
+    alignSelf: 'flex-end',
     marginTop: 0,
     backgroundColor: Colors.yellow,
     borderRadius: 10,
-
   },
-  closeIcon: { width: 30, height: 30, resizeMode: 'contain', tintColor: Color.black },
+  closeIcon: {
+    width: 30,
+    height: 30,
+    resizeMode: 'contain',
+    tintColor: Color.black,
+  },
   btn: {
-    width: "90%", alignSelf: "center",
-    backgroundColor: Color.primary, padding: 15,
-    borderWidth: 0, borderRadius: 10
-  }
+    width: '90%',
+    alignSelf: 'center',
+    backgroundColor: Color.primary,
+    padding: 15,
+    borderWidth: 0,
+    borderRadius: 10,
+  },
 });

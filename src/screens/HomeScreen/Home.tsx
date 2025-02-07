@@ -30,6 +30,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getProfile} from '../../redux/profile.slice';
 import {getlogout} from '../../redux/static.slice';
 import {clearToken} from '../../redux/user.slice';
+import Toast from 'react-native-toast-message';
 
 const Home = ({route}) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -108,21 +109,48 @@ const Home = ({route}) => {
   const logout = async () => {
     try {
       console.log('Logging out...');
-      await dispatch(getlogout()).unwrap();
-      dispatch(clearToken());
-      console.log('Resetting navigation...');
-      
+      const response = await dispatch(getlogout()).unwrap();
+      console.log('response in 112', JSON.stringify(response));
       navigation.dispatch(DrawerActions.closeDrawer());
+      if (response?.status) {
+        Toast.show({
+          type: 'success',
+          text1: response?.message,
+        });
+        dispatch(clearToken());
       
-      navigation.reset({
-        index: 0,
-        routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
-      });
+
+        navigation.reset({
+          index: 0,
+          routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+        });
+      }
     } catch (err) {
       console.log('Error logging out:', err);
     }
   };
-  
+
+  // const logout = async () => {
+  //   try {
+  //     console.log('Logging out...');
+
+  //     await dispatch(getlogout()).unwrap();
+
+  //     dispatch(clearToken());
+  //     console.log('Token cleared');
+
+  //     console.log('Resetting navigation...');
+
+  //     navigation.dispatch(DrawerActions.closeDrawer());
+
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+  //     });
+  //   } catch (err) {
+  //     console.log('Error logging out:', err);
+  //   }
+  // };
 
   const rendetItem = (item: any) => {
     return (
