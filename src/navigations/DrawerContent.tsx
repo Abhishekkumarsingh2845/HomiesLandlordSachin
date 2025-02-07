@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {useDispatch, useSelector} from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import {
   View,
@@ -11,21 +11,20 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
-import {Img} from '../utils/ImagePath';
-import {DrawerActions, useNavigation} from '@react-navigation/native';
-import {Color} from '../utils/colors';
-import {FontText} from '../utils/CustomFont';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { Img } from '../utils/ImagePath';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { Color } from '../utils/colors';
+import { FontText } from '../utils/CustomFont';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {AppDispatch, RootState} from '../redux/store';
-import {getProfile} from '../redux/profile.slice';
+import { AppDispatch, RootState } from '../redux/store';
+import { getProfile } from '../redux/profile.slice';
 
 const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
 
-  
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       profile();
@@ -37,7 +36,6 @@ const DrawerContent = () => {
   const profile = async () => {
     try {
       const res = await dispatch(getProfile()).unwrap();
-      console.log('res fetching static content:', res);
     } catch (err) {
       console.log('Error fetching static content:', err);
     }
@@ -46,13 +44,13 @@ const DrawerContent = () => {
   const dispatch = useDispatch<AppDispatch>();
 
 
-  
+
   const handleLogout = () => {
     navigation.dispatch(DrawerActions.closeDrawer());
     setTimeout(() => {
       navigation.navigate('HomeTabNavigator', {
         screen: 'Home',
-        params: {isFromlogOut: true},
+        params: { isFromlogOut: true },
       });
     }, 300);
   };
@@ -68,25 +66,31 @@ const DrawerContent = () => {
               Platform.OS === 'ios' ? insets.top + 5 : insets.top + 10,
           },
         ]}>
-        <Image source={Img.profileImg} style={styles.headerImage} />
-        <View style={{marginHorizontal: 10, marginVertical: 10}}>
-          {userTemp && userTemp?.data?.email && (
+        <Image
+          source={userTemp?.data?.profileImage ? { uri: userTemp.data.profileImage } : require('../assets/Icons/homieLogo.png')}
+          style={styles.headerImage}
+        />
+
+        {/* <Image source={Img.profileImg} style={styles.headerImage} /> */}
+        <View style={{ marginHorizontal: 10, marginVertical: 10 }}>
+          {userTemp && (
             <View>
               <>
                 <Text style={styles.profileName}>{userTemp?.data?.name}</Text>
-                <Text style={[styles.profileEmail, {paddingTop: 5}]}>
+
+                {userTemp?.data?.email && <Text style={[styles.profileEmail, { paddingTop: 5 }]}>
                   {userTemp?.data?.email}
-                </Text>
+                </Text>}
               </>
             </View>
           )}
           <TouchableOpacity
-            style={{flexDirection: 'row', alignItems: 'center', marginTop: 8}}
+            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}
             onPress={() =>
-              navigation.navigate('ProfileNavigator', {screen: 'MyProfile'})
+              navigation.navigate('ProfileNavigator', { screen: 'MyProfile' })
             }>
             <Text style={styles.viewProfile}>View Profile</Text>
-            <View style={{marginHorizontal: 10}}>
+            <View style={{ marginHorizontal: 10 }}>
               <Image source={Img.rightArr} style={styles.rightArrow} />
             </View>
           </TouchableOpacity>
@@ -98,11 +102,11 @@ const DrawerContent = () => {
       <TouchableOpacity
         style={styles.drawerItem}
         onPress={() =>
-          navigation.navigate('StaticContentNavigator', {screen: 'AboutUs'})
+          navigation.navigate('StaticContentNavigator', { screen: 'AboutUs' })
         }>
         <View style={styles.itemIconConatiner}>
           <Text style={styles.drawerItemText}>About Us </Text>
-          <View style={{marginLeft: 'auto'}}>
+          <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>
         </View>
@@ -118,7 +122,7 @@ const DrawerContent = () => {
         }>
         <View style={styles.itemIconConatiner}>
           <Text style={styles.drawerItemText}>Privacy Policy</Text>
-          <View style={{marginLeft: 'auto'}}>
+          <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>
         </View>
@@ -128,11 +132,11 @@ const DrawerContent = () => {
       <TouchableOpacity
         style={styles.drawerItem}
         onPress={() =>
-          navigation.navigate('StaticContentNavigator', {screen: 'Terms'})
+          navigation.navigate('StaticContentNavigator', { screen: 'Terms' })
         }>
         <View style={styles.itemIconConatiner}>
           <Text style={styles.drawerItemText}>Terms & Conditions</Text>
-          <View style={{marginLeft: 'auto'}}>
+          <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>
         </View>
@@ -141,11 +145,11 @@ const DrawerContent = () => {
       <TouchableOpacity
         style={styles.drawerItem}
         onPress={() =>
-          navigation.navigate('StaticContentNavigator', {screen: 'Contact'})
+          navigation.navigate('StaticContentNavigator', { screen: 'Contact' })
         }>
         <View style={styles.itemIconConatiner}>
           <Text style={styles.drawerItemText}>Contact Us </Text>
-          <View style={{marginLeft: 'auto'}}>
+          <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>
         </View>
@@ -183,9 +187,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   headerImage: {
-    width: 80,
-    height: 80,
-    resizeMode: 'contain',
+    width: 60,
+    height: 60,
+    resizeMode: 'cover',
+    borderRadius: 50
   },
   headerText: {
     color: '#fff',

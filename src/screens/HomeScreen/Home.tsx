@@ -1,4 +1,6 @@
 import {
+  Alert,
+  BackHandler,
   FlatList,
   Image,
   ImageBackground,
@@ -12,27 +14,33 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Card from '../../components/Card';
-import {FontText} from '../../utils/CustomFont';
+import { FontText } from '../../utils/CustomFont';
 import MonthlySummary from '../../components/MonthlySummary';
 import PaymentSummary from '../../components/PaymentSummary';
 import BillBoard from '../../components/BillBoard';
-import {DrawerActions, useNavigation, useRoute} from '@react-navigation/native';
+import { DrawerActions, useFocusEffect, useNavigation, useNavigationState, useRoute } from '@react-navigation/native';
 import Header from '../../components/Header';
-import {useDispatch, useSelector} from 'react-redux';
-import Store, {AppDispatch, RootState} from '../../redux/store';
+import { useDispatch, useSelector } from 'react-redux';
+import Store, { AppDispatch, RootState } from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+<<<<<<< HEAD
 import {getProfile} from '../../redux/profile.slice';
 import {getlogout} from '../../redux/static.slice';
 import {clearToken} from '../../redux/user.slice';
+=======
+import { getProfile } from '../../redux/profile.slice';
+import { getlogout } from '../../redux/static.slice';
+import { clearToken } from '../../redux/user.slice';
+>>>>>>> 1f5aadeef6d09ebd2e82b4ab897dfc7b12fe3a7f
 import Toast from 'react-native-toast-message';
 
-const Home = ({route}) => {
+const Home = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
@@ -67,7 +75,7 @@ const Home = ({route}) => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-    navigation.setParams({isFromlogOut: false});
+    navigation.setParams({ isFromlogOut: false });
   };
 
   const data = [
@@ -91,6 +99,35 @@ const Home = ({route}) => {
     },
   ];
 
+  const activeTabName = useNavigationState((state) => state.routes[state.index].name);
+  useFocusEffect(
+    useCallback(() => {
+      const handleBackPress = () => {
+        if (activeTabName === 'Home') {
+          Alert.alert('Confirm Exit', 'Do you really want to exit?', [
+            {
+              text: 'Cancel',
+              onPress: () => null,
+              style: 'cancel',
+            },
+            {
+              text: 'Yes',
+              onPress: () => BackHandler.exitApp(),
+            },
+          ]);
+          return true;
+        } else {
+          navigation.navigate('Home');
+          return true;
+        }
+      };
+      BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
+      };
+    }, [navigation, activeTabName])
+  );
+
   const handleMenuPress = () => {
     if (navigation.openDrawer) {
       navigation.openDrawer();
@@ -102,9 +139,29 @@ const Home = ({route}) => {
   const handleLogout = () => {
     navigation.reset({
       index: 0,
-      routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+      routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
     });
   };
+
+  // const logout = async () => {
+  //   try {
+  //     console.log('Logging out...');
+  //    const response =  await dispatch(getlogout()).unwrap();
+  //    console.log("response>>>",JSON.stringify(response));
+
+  //     dispatch(clearToken());
+  //     console.log('Resetting navigation...');
+
+  //     navigation.dispatch(DrawerActions.closeDrawer());
+
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+  //     });
+  //   } catch (err) {
+  //     console.log('Error logging out:', err);
+  //   }
+  // };
 
   const logout = async () => {
     try {
@@ -118,11 +175,11 @@ const Home = ({route}) => {
           text1: response?.message,
         });
         dispatch(clearToken());
-      
+
 
         navigation.reset({
           index: 0,
-          routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+          routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
         });
       }
     } catch (err) {
@@ -130,32 +187,10 @@ const Home = ({route}) => {
     }
   };
 
-  // const logout = async () => {
-  //   try {
-  //     console.log('Logging out...');
-
-  //     await dispatch(getlogout()).unwrap();
-
-  //     dispatch(clearToken());
-  //     console.log('Token cleared');
-
-  //     console.log('Resetting navigation...');
-
-  //     navigation.dispatch(DrawerActions.closeDrawer());
-
-  //     navigation.reset({
-  //       index: 0,
-  //       routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
-  //     });
-  //   } catch (err) {
-  //     console.log('Error logging out:', err);
-  //   }
-  // };
-
   const rendetItem = (item: any) => {
     return (
       <View style={styles.subContent}>
-        <View style={{padding: 10}}>
+        <View style={{ padding: 10 }}>
           <Text style={styles.numbert}>{item?.number}</Text>
         </View>
         <View
@@ -168,7 +203,7 @@ const Home = ({route}) => {
           <Text
             style={[
               styles.desc,
-              {width: Platform.OS === 'android' ? '85%' : '80%'},
+              { width: Platform.OS === 'android' ? '85%' : '80%' },
             ]}>
             {item?.desc}
           </Text>
@@ -225,7 +260,7 @@ const Home = ({route}) => {
             </LinearGradient> */}
       <Header />
       <ScrollView>
-        <View style={{marginTop: 20}}>
+        <View style={{ marginTop: 20 }}>
           <Card />
         </View>
 
@@ -247,17 +282,17 @@ const Home = ({route}) => {
               alignItems: 'center',
               marginLeft: 'auto',
             }}>
-            <Text style={[styles.today, {paddingHorizontal: 4}]}>Today</Text>
+            <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text>
             <Image source={Img.collapse} style={styles.collapseImg} />
           </View>
         </View>
         <View>
           <FlatList
-            contentContainerStyle={{marginHorizontal: 15}}
+            contentContainerStyle={{ marginHorizontal: 15 }}
             horizontal
             showsHorizontalScrollIndicator={false}
             data={data}
-            renderItem={({item}) => rendetItem(item)}
+            renderItem={({ item }) => rendetItem(item)}
             keyExtractor={item => item.id?.toString()}
             ItemSeparatorComponent={() => (
               <View
@@ -266,16 +301,16 @@ const Home = ({route}) => {
                 }}
               />
             )}
-            ListFooterComponent={() => <View style={{marginHorizontal: 20}} />}
+            ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
           />
         </View>
 
         <MonthlySummary />
-        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Payment summary</Text>
         </View>
         <PaymentSummary />
-        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Bill Board</Text>
         </View>
         <BillBoard />
@@ -301,7 +336,7 @@ const Home = ({route}) => {
                 <TouchableOpacity
                   style={styles.noContainer}
                   onPress={handleCloseModal}>
-                  <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
+                  <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
                 </TouchableOpacity>
               </View>
             </View>

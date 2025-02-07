@@ -22,15 +22,16 @@ type intialStateProp = {
   userComplaint: IUserProfile | null;
   uploadedImageUrl: string | null;
   userDispute: IUserDispute | null;
-  oneComplaintDetail : IUserDispute | null;
+  oneComplaintDetail: IUserDispute | null;
+  filterComplaint: IUserDispute | null;
 };
 
 const intialState: intialStateProp = {
   userComplaint: null,
   userDispute: null,
   uploadedImageUrl: null,
-  oneComplaintDetail: null
-
+  oneComplaintDetail: null,
+  filterComplaint: null
 
 };
 
@@ -64,7 +65,7 @@ const ComplaintSlice = createSlice({
     builder.addCase(
       getMyRequest.fulfilled,
       (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
-        console.log(JSON.stringify(payload), 'payload in getMyRequest');
+
 
         if (payload && payload?.status === 200) {
           state.oneComplaintDetail = payload?.response ?? [];
@@ -75,7 +76,9 @@ const ComplaintSlice = createSlice({
     builder.addCase(
       getMyFilter.fulfilled,
       (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
-        if (payload && payload?.status === true) {
+        console.log(JSON.stringify(payload), 'payload in getMyRequest');
+        if (payload && payload?.status === 200) {
+          state.filterComplaint = payload?.response ?? [];
         }
         return state;
       },)
@@ -86,6 +89,8 @@ const ComplaintSlice = createSlice({
       getMyUpate.fulfilled,
       (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
         if (payload && payload?.status === true) {
+          console.log("response inside 80", JSON.stringify(payload));
+
         }
         return state;
       },)
@@ -99,12 +104,8 @@ const ComplaintSlice = createSlice({
     builder.addCase(
       getUpload.fulfilled,
       (state, { payload }: { payload: ServiceResponse<any> }) => {
-        console.log('uploadedImageUrluploadedImageUrl......',payload.response);
-
-        if (payload && payload?.status === true) {
+        console.log('inside getUpload', JSON.stringify(payload));
           state.uploadedImageUrl = payload.response;
-          
-        }
         return state;
       }
 

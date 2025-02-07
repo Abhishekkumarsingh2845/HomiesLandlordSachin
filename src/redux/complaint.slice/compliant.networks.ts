@@ -27,14 +27,14 @@ export const getCompliants = async (): Promise<ServiceResponse<userLoginResponse
 export const uploadComplaintImage = async (image: Asset): Promise<ServiceResponse<any>> => {
   try {
     console.log("Uploading image with URI:", image); 
-    const formData = new FormData();
-    formData.append("file", {
-      uri: image?.originalPath,
-      name: image.fileName,
-      type: image?.type,
-    });
+    // const formData = new FormData();
+    // formData.append("file", {
+    //   uri: image?.path,
+    //   name: image.fileName,
+    //   type: image?.mime,
+    // });
 
-    const response = await axios.post('http://15.206.16.230:8084/api/v1/user/uploadImg', formData, {
+    const response = await axios.post('http://15.206.16.230:8084/api/v1/user/uploadImg', image, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -43,7 +43,7 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
     console.log("Response upload image:", response.data); 
 
     return {
-      status: response.data.success,
+      status: response.data.code,
       message: response.data.message,
       response: response.data.data,
     };
@@ -92,7 +92,7 @@ export const userfilter = async (body: Status): Promise<ServiceResponse<userLogi
   console.log("BODY INSIDE userValidateStatus", body);
   try {
       // Assuming body contains a property 'complaintId'
-      const response = await Endpoint.get(`/filterComplaints?status=${body.status}`);
+      const response = await Endpoint.get(`/filterComplaints`);
       // console.log("BODY INSIDE response", JSON.stringify(response));
 
       return {
@@ -112,7 +112,7 @@ export const updateComplaintStatus = async (body: updateStatus): Promise<Service
       // Make a PUT request to update the complaint status
       const response = await Endpoint.put(`/updateStatusComplaint?status=${body.status}&complaintId=${body.complaintId}`);
 
-      console.log("BODY INSIDE response", response);
+      // console.log("BODY INSIDE response", response);
 
       return {
           status: response.status,

@@ -60,7 +60,7 @@ const UserSlice = createSlice({
       userCreates.fulfilled,
       (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {
         if (payload && payload?.status === 200) {
-          console.log('payloaddddd',JSON.stringify(payload));
+          // console.log('payloaddddd',JSON.stringify(payload));
           
           state.profileData = payload?.response
         }
