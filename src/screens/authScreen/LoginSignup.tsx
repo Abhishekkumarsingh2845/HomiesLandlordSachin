@@ -61,14 +61,14 @@ const LoginSignup = ({route}) => {
     if (!value) {
       Toast.show({
         type: 'error',
-        text1: 'Please enter OTP.',
+        text1: 'Please enter OTP',
       });
       return;
     } 
     else if (value !== count) {
       Toast.show({
         type: 'error',
-        text1: 'InValid OTP.',
+        text1: 'Invalid OTP',
         text2: 'Please enter correct OTP!',
       });
       return;

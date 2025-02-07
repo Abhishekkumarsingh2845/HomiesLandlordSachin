@@ -187,7 +187,6 @@ const MyProfile = () => {
             editable={false}
           />
           <View style={styles.editContainerImg}>
-            <Image source={Img.edit} style={styles.editImg} />
           </View>
         </View>
         <View>
@@ -202,7 +201,6 @@ const MyProfile = () => {
           />
 
           <View style={styles.editContainerImg}>
-            <Image source={Img.edit} style={styles.editImg} />
           </View>
         </View>
       </ScrollView>

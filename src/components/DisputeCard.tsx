@@ -32,30 +32,24 @@ const Disputecard = () => {
     }
   };
 
-  const handleDeleteComplaint = async (disputeId: string) => {
-    try {
-      const res = await dispatch(getDeleteDis(disputeId)).unwrap();
-      console.log('Response from delete:', JSON.stringify(res));
-      if (res?.status === 200) {
-        Toast.show({
-          type: 'success',
-          text1: res?.message || 'Complaint deleted successfully',
-        });
-        fetchDispute(); 
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Failed to delete the complaint',
-        });
+
+
+
+    const handleDeleteComplaint = async (disputeId: string) => {
+      try {
+        const res = await dispatch(getDeleteDis({disputeId})).unwrap();
+        console.log('res inside 54', JSON.stringify(res));
+        if (res?.status === 200) {
+          Toast.show({
+            type: 'success',
+            text1: res?.message,
+          });
+          fetchDispute();
+        }
+      } catch (err) {
+        console.log('Error deleting complaint:', err);
       }
-    } catch (err) {
-      console.log('Error deleting complaint:', err);
-      Toast.show({
-        type: 'error',
-        text1: 'An error occurred while deleting the complaint',
-      });
-    }
-  };
+    };
 
   // Render each dispute item
   const renderItem = ({ item }: { item: IUserDispute }) => (

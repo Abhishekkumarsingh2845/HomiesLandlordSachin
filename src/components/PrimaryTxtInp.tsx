@@ -1,9 +1,10 @@
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import React from 'react';
 import { FontText } from '../utils/CustomFont';
+import { MultiSelect } from 'react-native-element-dropdown';
 
 
-const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText,keyboardtype,maxlength}) => {
+const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText,keyboardtype,maxlength,multiline}:any) => {
     return (
         <View style={[styles.container, { marginTop: mrgtop }]}>
             <TextInput
@@ -14,6 +15,7 @@ const PrimaryTxtInp = ({ plchldtxt, mrgtop, plsTxtClr,value,onChangeText,keyboar
                 onChangeText={onChangeText}
                 keyboardType={keyboardtype}
                 maxLength={maxlength}
+                multiline={multiline}
             />
         </View>
     );

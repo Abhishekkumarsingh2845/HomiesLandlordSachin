@@ -39,16 +39,23 @@ const ComplaintRequest = () => {
   const [clickCount, setClickCount] = useState(0);
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
-  // useEffect(() => {
-  //   complaints();
-  // }, []);
+  const complaintInProgress = complaint?.complaintStatus;
+  console.log('complaintInProgresscomplaintInProgress', complaintInProgress);
 
   useEffect(() => {
-    if (complaintInProgress) {
-      // If complaintInProgress changes, hit the API again
-      complaints();
+    if (complaintInProgress === 'Completed') {
+      setClickCount(3); 
+      setIsProgressVisible(true); 
+      complaints(); 
     }
-  }, [complaintInProgress]); // Dependency array with complaintInProgress
+  }, [complaintInProgress]); 
+
+
+
+
+
+  
+
 
 
   const complaints = async () => {
@@ -64,11 +71,7 @@ const ComplaintRequest = () => {
     }
   };
 
-  const complaintInProgress = complaint?.complaintStatus;
-  console.log('complaintInProgresscomplaintInProgress',complaintInProgress);
-
-
-  const complaintsss = async (status:string) => {
+  const complaintsss = async (status: string) => {
     const updateData = {
       status, // Update status based on current progress
       complaintId,
@@ -80,34 +83,27 @@ const ComplaintRequest = () => {
     }
   };
 
-
-
   const handleNavigation = () => {
     // Prevent status change once it's "completed"
+
+    if (clickCount === 0) {
+      complaintsss('Accept');
+      setClickCount(1);
     
-  if(clickCount === 0){
-    complaintsss('Accept')
-    setClickCount(1)
-  }else if(clickCount === 1){
-    complaintsss('inProgress')
-    setClickCount(2)
-  }else if(clickCount === 2){
-    complaintsss('Completed')
-    setClickCount(3)
-  }else{
-    return 
-  }
-    // Cycle through states based on current progress
-    
-  
-    // Call complaint update API after updating progress status
-    
-  
-    // Make progress bar visible after a click
+    } else if (clickCount === 1) {
+      complaintsss('inProgress');
+      setClickCount(2);
+    } else if (clickCount === 2) {
+      complaintsss('Completed');
+      setClickCount(3);
+    } else {
+      return;
+    }
+   
     setIsProgressVisible(true);
   };
-  
 
+  
   // const handleNavigation = () => {
   //   // Prevent status change once it's "completed"
   //   if (progressStatus === 'Completed') return;
@@ -258,9 +254,7 @@ const ComplaintRequest = () => {
           <View style={{alignItems: 'center', marginTop: 10}}>
             <Image
               source={
-                clickCount === 1 ||
-                clickCount === 2 ||
-                clickCount === 3
+                clickCount === 1 || clickCount === 2 || clickCount === 3
                   ? Img.tickicon
                   : Img.uncheckicon
               } // Color Accept if in any progress state
@@ -281,8 +275,7 @@ const ComplaintRequest = () => {
           <View style={{alignItems: 'center', marginTop: 10}}>
             <Image
               source={
-                clickCount === 2||
-                clickCount === 3
+                clickCount === 2 || clickCount === 3
                   ? Img.tickicon
                   : Img.uncheckicon
               } // Color In Progress if in progress or completed
@@ -302,9 +295,7 @@ const ComplaintRequest = () => {
           {/* Completed Section */}
           <View style={{alignItems: 'center', marginTop: 10}}>
             <Image
-              source={
-                clickCount === 3 ? Img.tickicon : Img.uncheckicon
-              } // Color Completed only when completed
+              source={clickCount === 3 ? Img.tickicon : Img.uncheckicon} // Color Completed only when completed
               style={styles.progressstyle}
             />
             <Text>Completed</Text>
@@ -312,27 +303,27 @@ const ComplaintRequest = () => {
         </View>
       )}
       <View
-  style={{
-    position: 'absolute',
-    bottom: 40,
-    width: '100%',
-    alignItems: 'center',
-  }}>
-  {clickCount !== 3 && (
-    <PrimaryBtn
-      txt={clickCount === 0
-        ? 'Accept' 
-        : clickCount === 1
-        ? 'In Progress' 
-        : 'Completed'
-      }
-      clr={Color.white}
-      bgcolor={Color.primary}
-      onPress={() => handleNavigation()} 
-    />
-  )}
-</View>
-
+        style={{
+          position: 'absolute',
+          bottom: 40,
+          width: '100%',
+          alignItems: 'center',
+        }}>
+        {clickCount !== 3 && (
+          <PrimaryBtn
+            txt={
+              clickCount === 0
+                ? 'Accept'
+                : clickCount === 1
+                ? 'In Progress'
+                : 'Completed'
+            }
+            clr={Color.white}
+            bgcolor={Color.primary}
+            onPress={() => handleNavigation()}
+          />
+        )}
+      </View>
     </View>
   );
 };
@@ -423,8 +414,8 @@ const styles = StyleSheet.create({
     marginBottom: 100,
   },
   progressstyle: {
-    width: 24, 
-    height: 24, 
-    resizeMode: 'contain', 
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
   },
 });

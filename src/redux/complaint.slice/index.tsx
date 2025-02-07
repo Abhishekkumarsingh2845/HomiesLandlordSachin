@@ -113,6 +113,7 @@ const ComplaintSlice = createSlice({
       }
       return state;
     },)
+    
     builder.addCase(
       getDeleteDis.fulfilled,
      (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
