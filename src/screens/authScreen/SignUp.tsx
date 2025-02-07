@@ -48,7 +48,7 @@ const SignUp = ({route}) => {
 
 
   const hdSignUp = async () => {
-    if (!name ||  !email || !location) {
+    if (!name.trim() ||  !email.trim()|| !location.trim()) {
       Toast.show({
         type: 'error',
         text1: 'Please fill in all fields.',
