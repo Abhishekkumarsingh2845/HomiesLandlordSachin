@@ -34,16 +34,22 @@ import { userCreate } from '../../redux/user.slice/user.networks';
 import { userCreates } from '../../redux/user.slice';
 import { getUpload } from '../../redux/complaint.slice';
 import { Colors } from 'react-native/Libraries/NewAppScreen';
+import ImagePicker from 'react-native-image-crop-picker';
 
 const MyProfile = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [image, setImage] = useState<Partial<Asset>>({})
+  const [image, setImage] = useState<Partial<Asset>>()
   const navigation = useNavigation();
 
   //  const profiles = useSelector((state: RootState) => state.profile.Profile);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  const profileImg = useSelector((state: RootState) => state.Complaint.uploadedImageUrl);
+  console.log('profileImg', profileImg);
+
+
+
   const dispatch = useDispatch<AppDispatch>();
 
   const [name, setName] = useState(userTemp?.data?.name || '');
@@ -57,6 +63,7 @@ const MyProfile = () => {
       const response = await dispatch(
         userCreates({
           name,
+          profileImage: profileImg
         }),
       ).unwrap();
       // setloading(false);
@@ -90,30 +97,94 @@ const MyProfile = () => {
     }
   };
 
-
-  const chooseImageFromCamera = async () => {
-    const result = await launchCamera('photo');
-    // console.log(' inside 106', result);
-    setImage(result.assets[0])
-    setIsModalVisible(!isModalVisible)
-
-  };
+  const chooseCamera = () => {
+    ImagePicker.openCamera({
+      width: 300,
+      height: 400,
+      cropping: true
+    }).then(image => {
+      // console.log('image inside chooseCamera', image);
+      setIsModalVisible(!isModalVisible)
+      handleImageUpload(image)
+    })
+  }
 
   const chooseImageFromGallery = async () => {
-    const result = await launchImageLibrary('photo');
-    console.log(' inside 106', result);
-    setImage(result.assets[0]?.uri)
-    setIsModalVisible(!isModalVisible)
+    ImagePicker.openPicker({
+      width: 300,
+      height: 400,
+      cropping: true
+    }).then(image => {
+      console.log('image inside chooseImageFromGallery', image);
+      setIsModalVisible(!isModalVisible)
+      handleImageUpload(image)
+    });
 
   };
 
-  const handleImageUpload = async () => {
+  // const chooseImageFromGallery = async () => {
+  //   const result = await launchImageLibrary({ mediaType: 'photo' }); // 'photo' ensures we pick images, not videos
+
+  //   // Check if the user picked an image
+  //   if (result.didCancel) {
+  //     console.log('User cancelled image picker');
+  //     return;
+  //   }
+
+  //   // Check for any error
+  //   if (result.errorCode) {
+  //     console.log('Image Picker Error: ', result.errorMessage);
+  //     return;
+  //   }
+
+  //   // If an image is selected, handle it
+  //   if (result.assets && result.assets.length > 0) {
+  //     const selectedImage = result.assets[0];
+  //     setImage(selectedImage); // update the state with the image
+  //     console.log('Gallery Image: ', selectedImage.uri);
+
+  //     // Upload the selected image if necessary
+  //     handleImageUpload(selectedImage);
+  //   }
+  // };
+
+
+  const handleImageUpload = async (image: any) => {
+
+
     if (image) {
       try {
-        await dispatch(getUpload(image)).unwrap();
-        console.log('Image uploaded successfully');
+
+        const formData = new FormData();
+        formData.append('file', {
+          uri: image?.path,
+          type: image?.mime,
+          name: `profile${Math.random() * 1000}.jpg`
+        });
+
+        const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+        // console.log('uploadResponse', JSON.stringify(uploadResponse));
+
+        setImage(uploadResponse?.response);
+        if (uploadResponse?.status === 200) {
+          Toast.show({
+            type: 'success',
+            text1: 'Image uploaded successfully',
+          })
+        }
+        else {
+          Toast.show({
+            type: 'error',
+            text1: 'Something went wrong!',
+            text2: 'Please try again',
+          })
+        }
       } catch (error) {
         console.error('Error uploading image:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Please try again',
+        })
       }
     } else {
       console.log('No image selected');
@@ -156,7 +227,8 @@ const MyProfile = () => {
         </View>
       </LinearGradient>
       <View style={styles.userDetail}>
-        <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} />
+        <Image source={profileImg ? { uri: profileImg } : Img.newProfile} style={styles.user} />
+        {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
         <TouchableOpacity
           style={styles.editContainer}
           onPress={() => setIsModalVisible(!isModalVisible)}>
@@ -279,7 +351,7 @@ const MyProfile = () => {
               />
             </TouchableOpacity>
             <Text style={styles.modalText}>Select Image  </Text>
-            <TouchableOpacity style={styles.btn} onPress={() => chooseImageFromCamera()}>
+            <TouchableOpacity style={styles.btn} onPress={() => chooseCamera()}>
               <Text style={styles.delete}>Camera</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { marginTop: 10 }]} onPress={() => chooseImageFromGallery()}>

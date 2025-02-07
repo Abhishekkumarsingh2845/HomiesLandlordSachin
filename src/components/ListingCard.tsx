@@ -4,15 +4,18 @@ import { View, Text, ScrollView, StyleSheet, Image, TouchableOpacity } from 'rea
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../redux/store';
-import { getMyComplaints, getMyDelete } from '../redux/complaint.slice';
+import { getMyComplaints, getMyDelete, getMyFilter, getMyUpate } from '../redux/complaint.slice';
 import { FlatList } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
+import { deviceHeight } from '../utils/utli';
 
 const ListingCard = () => {
   const navigation = useNavigation();
   const getUserComplaint = useSelector(
-    (state: RootState) => state.Complaint.userComplaint, // This assumes 'userComplaint' is in state
+    (state: RootState) => state.Complaint.filterComplaint, // This assumes 'userComplaint' is in state
   );
+  console.log("getUserComplaint",JSON.stringify(getUserComplaint?.data[0]?.data));
+  
   const dispatch = useDispatch<AppDispatch>();
 
   React.useEffect(() => {
@@ -20,8 +23,9 @@ const ListingCard = () => {
   }, []);
 
   const fetchComplaints = async () => {
+    const status : string = 'Accept';
     try {
-      await dispatch(getMyComplaints()).unwrap();
+      await dispatch(getMyFilter()).unwrap();
     } catch (err) {
       console.log('Error fetching complaints:', err);
     }
@@ -51,7 +55,7 @@ const ListingCard = () => {
 
   // Render function for each item
   const renderItem = ({ item }: { item: any }) => {
-    console.log('Complaint Item:', JSON.stringify(item)); // Check if data exists
+    console.log('Complaint Item:', JSON.stringify(item)); 
 
     return (
       <View
@@ -86,22 +90,31 @@ const ListingCard = () => {
         <View style={styles.containers}>
           <View style={styles.row}>
             <View style={styles.greenCircle} />
-            <Text style={styles.text}>Accept</Text>
+            <Text style={styles.text}>{item?.complaintStatus}</Text>
           </View>
         </View>
       </View>
     );
   };
 
+  const renderNoData = () => {
+    return(
+      <View style={{justifyContent:'center',alignItems:'center',alignSelf:"center",marginTop:deviceHeight/3}}> 
+        <Text style={styles.complaintIdText}>No Data found</Text>
+      </View>
+    )
+  }
+
   return (
     <ScrollView style={styles.container}>
       <FlatList
         showsVerticalScrollIndicator={false}
-        data={getUserComplaint}
+        data={getUserComplaint && getUserComplaint?.data[0]?.data}
         renderItem={renderItem}
         keyExtractor={(item) => item._id.toString() ?? Math.random().toString()}
         ItemSeparatorComponent={() => <View style={{ paddingVertical: 0 }} />}
         ListFooterComponent={() => <View style={{ height: 50 }} />}
+        ListEmptyComponent={() => renderNoData() }
       />
     </ScrollView>
   );
