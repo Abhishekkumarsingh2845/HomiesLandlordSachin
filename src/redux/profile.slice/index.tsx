@@ -29,8 +29,6 @@ const ProfileSlice = createSlice({
         if (payload && payload?.status === true) {
           state.userProfile = payload?.response;
         }
-
-        return state;
       },
     );
     builder.addCase(

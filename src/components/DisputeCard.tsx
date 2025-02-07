@@ -26,43 +26,46 @@ const Disputecard = () => {
   const fetchDispute = async () => {
     try {
       const response = await dispatch(getMyDispute()).unwrap();
-      console.log('API Response:', response);
     } catch (err) {
       console.log('Error fetching disputes:', err);
     }
   };
 
-
-
-
-    const handleDeleteComplaint = async (disputeId: string) => {
-      try {
-        const res = await dispatch(getDeleteDis({disputeId})).unwrap();
-        console.log('res inside 54', JSON.stringify(res));
-        if (res?.status === 200) {
-          Toast.show({
-            type: 'success',
-            text1: res?.message,
-          });
-          fetchDispute();
-        }
-      } catch (err) {
-        console.log('Error deleting complaint:', err);
+  const handleDeleteComplaint = async (disputeId: string) => {
+    try {
+      const res = await dispatch(getDeleteDis({ disputeId: disputeId })).unwrap();
+      console.log('Response from delete:', JSON.stringify(res));
+      if (res?.status === 200) {
+        Toast.show({
+          type: 'success',
+          text1: res?.message || 'Complaint deleted successfully',
+        });
+        fetchDispute();
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to delete the complaint',
+        });
       }
-    };
+    }
+    catch{
+      console.log('Error in deleting the complaint');
+    }
+  }
+
 
   // Render each dispute item
   const renderItem = ({ item }: { item: IUserDispute }) => (
     <TouchableOpacity style={styles.card}>
       <View style={styles.nameContainer}>
         <Text style={styles.name}>{item.propertyName ?? ''}</Text>
-        
+
         {/* Delete Button */}
         <TouchableOpacity onPress={() => handleDeleteComplaint(item._id)}>
           <Image source={Img.delete} style={styles.image} />
         </TouchableOpacity>
       </View>
-      
+
       <Text style={styles.complaintIdText}>
         Dispute ID: {item.dispute_id ?? ''}
       </Text>
@@ -73,7 +76,7 @@ const Disputecard = () => {
     <FlatList
       data={getUserDispute}
       renderItem={renderItem}
-      keyExtractor={(item) => item._id.toString()} 
+      keyExtractor={(item) => item._id.toString()}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     />
@@ -83,6 +86,7 @@ const Disputecard = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
   card: {
+    width: '95%', alignSelf: "center",
     backgroundColor: '#fff',
     padding: 16,
     marginBottom: 16,

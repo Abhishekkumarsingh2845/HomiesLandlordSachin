@@ -8,54 +8,66 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState, useEffect} from 'react';
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
+import React, { useState, useEffect } from 'react';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FontText} from '../../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontText } from '../../utils/CustomFont';
+import { useNavigation } from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
-import {useRoute} from '@react-navigation/native';
-import {useDispatch} from 'react-redux';
-import {AppDispatch} from '../../redux/store';
-import {getMyRequest, getMyUpate} from '../../redux/complaint.slice';
+import { useRoute } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../redux/store';
+import { getMyRequest, getMyUpate } from '../../redux/complaint.slice';
 
 const ComplaintRequest = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const propertyImages = [
-    {id: 1, image: Img.up},
-    {id: 2, image: Img.up},
-    {id: 3, image: Img.up},
+    { id: 1, image: Img.up },
+    { id: 2, image: Img.up },
+    { id: 3, image: Img.up },
   ];
   const route = useRoute();
-  const {complaint} = route.params || {};
-  var complaintId = complaint?._id;
-  console.log('Complaint:', complaint);
-  console.log('User ID:', complaintId);
+  const { complaint } = route.params || {};
+  let complaintId = complaint?._id;
+  console.log('Complaint:', JSON.stringify(complaint));
+
+  const getDetailComplaint = useSelector(
+    (state: RootState) => state.Complaint.oneComplaintDetail
+
+  );
+
+  const compstatus = getDetailComplaint?.data[0]?.complaintStatus
+
   const dispatch = useDispatch<AppDispatch>();
 
   const [clickCount, setClickCount] = useState(0);
   const [isProgressVisible, setIsProgressVisible] = useState(false);
 
   const complaintInProgress = complaint?.complaintStatus;
-  console.log('complaintInProgresscomplaintInProgress', complaintInProgress);
 
   useEffect(() => {
-    if (complaintInProgress === 'Completed') {
-      setClickCount(3); 
-      setIsProgressVisible(true); 
-      complaints(); 
+    complaints();
+  }, []);
+
+  useEffect(() => {
+    if (compstatus === 'Completed') {
+      setClickCount(3);
+      setIsProgressVisible(true)
     }
-  }, [complaintInProgress]); 
-
-
-
-
-
-  
-
+    else if (compstatus === 'Pending') {
+    }
+    else if (compstatus === 'inProgress') {
+      setClickCount(2);
+      setIsProgressVisible(true)
+    }
+    else if (compstatus === 'Accept') {
+      setClickCount(1)
+      setIsProgressVisible(true)
+    }
+  }, [compstatus])
 
 
   const complaints = async () => {
@@ -65,7 +77,7 @@ const ComplaintRequest = () => {
     }
 
     try {
-      await dispatch(getMyRequest({complaintId})).unwrap();
+      await dispatch(getMyRequest({ complaintId })).unwrap();
     } catch (err) {
       console.log('Error fetching complaint:', err);
     }
@@ -87,46 +99,22 @@ const ComplaintRequest = () => {
     // Prevent status change once it's "completed"
 
     if (clickCount === 0) {
-      complaintsss('Accept');
-      setClickCount(1);
-    
+      complaintsss('Accept')
+      setClickCount(1)
     } else if (clickCount === 1) {
-      complaintsss('inProgress');
-      setClickCount(2);
+      complaintsss('inProgress')
+      setClickCount(2)
     } else if (clickCount === 2) {
-      complaintsss('Completed');
-      setClickCount(3);
+      complaintsss('Completed')
+      setClickCount(3)
     } else {
-      return;
+      return
     }
-   
+
     setIsProgressVisible(true);
   };
 
-  
-  // const handleNavigation = () => {
-  //   // Prevent status change once it's "completed"
-  //   if (progressStatus === 'Completed') return;
 
-  //   complaintsss(); // Update complaint status with the current progress
-
-  //   // Cycle through 'accept', 'inProgress', 'completed' states
-  //   setProgressStatus(prevStatus => {
-  //     console.log('prevststus', prevStatus);
-
-  //     if (prevStatus === 'Accept') {
-  //       console.log('inside accept');
-
-  //       return 'inProgress';
-  //     } else if (prevStatus === 'inProgress') {
-  //       console.log('inside inProgress');
-  //       return 'Completed';
-  //     }
-  //     return 'Accept'; // Reset to 'accept' after 'completed' (won't be used)
-  //   });
-
-  //   setIsProgressVisible(true);
-  // };
 
   return (
     <View style={styles.container}>
@@ -147,9 +135,9 @@ const ComplaintRequest = () => {
             },
           ]}>
           <TouchableOpacity
-            style={{marginHorizontal: 15}}
+            style={{ marginHorizontal: 15 }}
             onPress={() =>
-              navigation.navigate('HomeTabNavigator', {screen: 'Complaints'})
+              navigation.navigate('HomeTabNavigator', { screen: 'Complaints' })
             }>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
@@ -179,27 +167,33 @@ const ComplaintRequest = () => {
         </View>
       </View>
       <View style={styles.borderView} />
-      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
+      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
         <Text style={styles.doc}>Complaints ID </Text>
         <Text style={styles.email}>{complaint?.complaint_id}</Text>
       </View>
-      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
+      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
         <Text style={styles.doc}>Description </Text>
         <Text style={styles.email}>{complaint?.complaintDescription} </Text>
       </View>
-      <View style={{marginHorizontal: 25, marginTop: 20, marginBottom: 8}}>
-        <Text style={styles.doc}>Attachments</Text>
+      <View style={{ marginHorizontal: 25, marginTop: 20, marginBottom: 8 }}>
+        <Text style={styles.doc}>Attachements</Text>
       </View>
 
       <FlatList
         horizontal
-        data={propertyImages}
-        renderItem={({item}) => (
+        showsHorizontalScrollIndicator={false}
+        data={complaint?.propertyDetails?.length > 0 && complaint?.propertyDetails[0]?.property_images[0]}
+        renderItem={({ item }) => (
           <View style={styles.imageContainer}>
             <Image source={item.image} style={styles.image} />
           </View>
         )}
-        keyExtractor={(item, index) => item.id.toString()}
+        ListEmptyComponent={() => {
+          <View style={{ alignSelf: "center", justifyContent:"center"}}>
+            <Text>No Attachements yet!</Text>
+          </View>
+        }}
+
       />
 
       {/* {isProgressVisible && (
@@ -251,10 +245,12 @@ const ComplaintRequest = () => {
       {isProgressVisible && (
         <View style={styles.progresscontainer}>
           {/* Accept Section */}
-          <View style={{alignItems: 'center', marginTop: 10}}>
+          <View style={{ alignItems: 'center', marginTop: 10 }}>
             <Image
               source={
-                clickCount === 1 || clickCount === 2 || clickCount === 3
+                clickCount === 1 ||
+                  clickCount === 2 ||
+                  clickCount === 3
                   ? Img.tickicon
                   : Img.uncheckicon
               } // Color Accept if in any progress state
@@ -272,10 +268,11 @@ const ComplaintRequest = () => {
           />
 
           {/* In Progress Section */}
-          <View style={{alignItems: 'center', marginTop: 10}}>
+          <View style={{ alignItems: 'center', marginTop: 10 }}>
             <Image
               source={
-                clickCount === 2 || clickCount === 3
+                clickCount === 2 ||
+                  clickCount === 3
                   ? Img.tickicon
                   : Img.uncheckicon
               } // Color In Progress if in progress or completed
@@ -293,7 +290,7 @@ const ComplaintRequest = () => {
           />
 
           {/* Completed Section */}
-          <View style={{alignItems: 'center', marginTop: 10}}>
+          <View style={{ alignItems: 'center', marginTop: 10 }}>
             <Image
               source={clickCount === 3 ? Img.tickicon : Img.uncheckicon} // Color Completed only when completed
               style={styles.progressstyle}
@@ -309,12 +306,12 @@ const ComplaintRequest = () => {
           width: '100%',
           alignItems: 'center',
         }}>
+          
         {clickCount !== 3 && (
           <PrimaryBtn
-            txt={
-              clickCount === 0
-                ? 'Accept'
-                : clickCount === 1
+            txt={clickCount === 0
+              ? 'Accept'
+              : clickCount === 1
                 ? 'In Progress'
                 : 'Completed'
             }

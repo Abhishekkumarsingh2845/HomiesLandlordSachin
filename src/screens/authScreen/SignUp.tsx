@@ -129,7 +129,7 @@ const SignUp = ({route}) => {
           <PrimaryTxtInp
             plchldtxt={'Email id'}
             mrgtop={5}
-            plsTxtClr={'#0000'}
+            plsTxtClr={'#000'}
             onChangeText={setEmail}
             multiline={false}
           />

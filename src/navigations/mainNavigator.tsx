@@ -15,12 +15,17 @@ const Stack = createStackNavigator();
 const Drawer = createDrawerNavigator();
 
 const MainNavigation = () => {
-  
-    console.log("--GLOCAL STORE STATE---->",Store.getState());
-    
+
+    console.log("--GLOCAL STORE STATE---->", Store.getState());
+
     return (
 
-        <Drawer.Navigator screenOptions={{ headerShown: false }} initialRouteName='AuthNavigator'
+        <Drawer.Navigator
+            initialRouteName='AuthNavigator'
+            screenOptions={{
+                headerShown: false,
+                swipeEnabled: false, 
+            }}
             drawerContent={() => <DrawerContent />}
         >
             <Drawer.Screen name="AuthNavigator" component={AuthNavigator} />

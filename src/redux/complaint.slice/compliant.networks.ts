@@ -48,7 +48,7 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
       response: response.data.data,
     };
   } catch (error) {
-    console.log("Error in uploadComplaintImage:", error); 
+    console.log("Error in uploadComplaintImage:", JSON.stringify(error)); 
     return catchHandling(error);
   }
 };
@@ -57,7 +57,6 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
 export const getDispute = async (): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
     const response = await Endpoint.get(`/getAllDisputeslandLord?sendBy=landLord`);
-    console.log('response in getDispute',JSON.stringify(response));
     
     return {
       status: response.data.success,
@@ -146,7 +145,7 @@ export const deleteComplaint = async (body: ComplaintId): Promise<ServiceRespons
   console.log("body>>",JSON.stringify(body));
   
   try {
-      const response = await Endpoint.delete(`/deleteComplaint?complaintId=${body.complaintId}`);
+      const response = await Endpoint.delete(`/deleteComplaint?complaintId=${body?.complaintId}`);
 
       return {
           status: response.status,
@@ -154,7 +153,7 @@ export const deleteComplaint = async (body: ComplaintId): Promise<ServiceRespons
           response: response?.data
       };
   } catch (error) {
-      console.log(JSON.stringify(error), 'error in Create verify...');
+      console.log(JSON.stringify(error), 'error in deleteComplaint...');
       return catchHandling(error);
   }
 };

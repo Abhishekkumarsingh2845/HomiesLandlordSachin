@@ -37,7 +37,6 @@ const Home = ({route}) => {
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
   const dispatch = useDispatch<AppDispatch>();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('userTemp in home', userTemp);
   const navigation = useNavigation();
 
   // React.useEffect(() => {

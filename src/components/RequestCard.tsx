@@ -1,6 +1,6 @@
 import React from 'react';
-import {Img} from '../utils/ImagePath';
-import {FontText} from '../utils/CustomFont';
+import { Img } from '../utils/ImagePath';
+import { FontText } from '../utils/CustomFont';
 import {
   View,
   Text,
@@ -10,40 +10,37 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
-import {useDispatch, useSelector} from 'react-redux';
-import {AppDispatch, RootState} from '../redux/store';
+import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../redux/store';
 import {
   getMyComplaints,
   getMyFilter,
   getMyDelete,
-} from '../redux/complaint.slice'; // Import deleteComplaint
-import {getdeletes} from '../redux/static.slice';
+} from '../redux/complaint.slice';
+import { getdeletes } from '../redux/static.slice';
 import Toast from 'react-native-toast-message';
 
 const RequestCard = () => {
   const navigation = useNavigation();
-  const getUserComplaint = useSelector(
-    (state: RootState) => state.Complaint.userComplaint,
+  const getUserComplaint = useSelector((state: RootState) => state.Complaint.userComplaint,
   );
 
   const dispatch = useDispatch<AppDispatch>();
 
-  React.useEffect(() => {
-    console.log('inside useFocus');
+  // React.useEffect(() => {
+  //   console.log('inside useFocus');
 
-    const unsubscribe = navigation.addListener('focus', () => {
-      fetchComplaints();
-    });
+  //   const unsubscribe = navigation.addListener('focus', () => {
+  //     fetchComplaints();
+  //   });
 
-    return unsubscribe;
-  }, []);
+  //   return unsubscribe;
+  // }, []);
 
   const fetchComplaints = async () => {
-    const body = {status: 'Pending'}; // Pass 'Pending' as status
-
     try {
-      await dispatch(getMyFilter(body)).unwrap();
+      await dispatch(getMyComplaints()).unwrap();
     } catch (err) {
       console.log('Error fetching complaints:', err);
     }
@@ -51,8 +48,7 @@ const RequestCard = () => {
 
   const handleDeleteComplaint = async (complaintId: string) => {
     try {
-      const res = await dispatch(getMyDelete({complaintId})).unwrap();
-      console.log('res inside 54', JSON.stringify(res));
+      const res = await dispatch(getMyDelete({ complaintId })).unwrap();
       if (res?.status === 200) {
         Toast.show({
           type: 'success',
@@ -65,10 +61,9 @@ const RequestCard = () => {
     }
   };
 
-  
 
-  const renderItem = ({item, index}: {item: any; index: number}) => {
-    console.log('Complaint Item:', JSON.stringify(item));
+
+  const renderItem = ({ item, index }: { item: any; index: number }) => {
     return (
       <TouchableOpacity
         key={index}
@@ -76,7 +71,7 @@ const RequestCard = () => {
         onPress={() =>
           navigation.navigate('HomeNavigator', {
             screen: 'ComplaintRequest',
-            params: {complaint: item},
+            params: { complaint: item },
           })
         }>
         <View style={styles.nameContainer}>
@@ -88,10 +83,10 @@ const RequestCard = () => {
           </TouchableOpacity>
         </View>
 
-      
-         <Text style={styles.complaintIdText}>
-                  {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
-                </Text>
+
+        <Text style={styles.complaintIdText}>
+          {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
+        </Text>
         <Text style={styles.complaintIdText}>
           Complaint ID: {item?.complaint_id ?? 'N/A'}
         </Text>
@@ -109,15 +104,15 @@ const RequestCard = () => {
         data={getUserComplaint}
         renderItem={renderItem}
         keyExtractor={item => item.id?.toString() ?? Math.random().toString()}
-        ItemSeparatorComponent={() => <View style={{paddingVertical: 10}} />}
-        ListFooterComponent={() => <View style={{height: 50}} />}
+        ItemSeparatorComponent={() => <View style={{ paddingVertical: 0 }} />}
+        ListFooterComponent={() => <View style={{ height: 50 }} />}
       />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#f0f0f0', padding: 16},
+  container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
   card: {
     backgroundColor: '#fff',
     padding: 16,

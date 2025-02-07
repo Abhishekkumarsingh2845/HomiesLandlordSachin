@@ -80,7 +80,7 @@ const Disputes = () => {
       <View
         style={{
           position: 'absolute',
-          bottom: 20,
+          bottom:10,
           width: '100%',
           alignItems: 'center',
         }}>

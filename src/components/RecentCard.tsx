@@ -29,15 +29,15 @@ const RecentCard = () => {
     }
   };
 
-  const renderItem = ({ item }: { item: any }) => {
-    const userName = item?.userDetails?.length > 0 ? item.userDetails[0]?.name : 'No name available';
-    const building = item?.propertyDetails?.length > 0 ? item.propertyDetails[0]?.building : 'No building info';
-    const time = item?.time || 'No time info';
+  const renderItem = ( item : { item: any }) => {
+    const userName = item?.userDetails?.length > 0 ? item.userDetails[0]?.name : 'Anonymous user';
+    const building = item?.propertyDetails?.length > 0 ? item.propertyDetails[0]?.building : '';
+    const time = item?.time || '';
   
     return (
       <View style={styles.itemContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 }}>
-          <Image source={item?.img} style={styles.img} />
+          <Image source={item?.img || Img.r} style={styles.img} />
           <View style={{ justifyContent: 'center', paddingLeft: 15 }}>
             <Text style={styles.title}>{userName}</Text>
             <Text style={styles.title}>{building}</Text>
