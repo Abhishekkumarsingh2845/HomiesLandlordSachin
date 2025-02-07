@@ -33,41 +33,39 @@ const Disputecard = () => {
 
   const handleDeleteComplaint = async (disputeId: string) => {
     try {
-      const res = await dispatch(getDeleteDis({disputeId: disputeId})).unwrap();
+      const res = await dispatch(getDeleteDis({ disputeId: disputeId })).unwrap();
       console.log('Response from delete:', JSON.stringify(res));
       if (res?.status === 200) {
         Toast.show({
           type: 'success',
           text1: res?.message || 'Complaint deleted successfully',
         });
-        fetchDispute(); 
+        fetchDispute();
       } else {
         Toast.show({
           type: 'error',
           text1: 'Failed to delete the complaint',
         });
       }
-    } catch (err) {
-      console.log('Error deleting complaint:', err);
-      Toast.show({
-        type: 'error',
-        text1: 'An error occurred while deleting the complaint',
-      });
     }
-  };
+    catch{
+      console.log('Error in deleting the complaint');
+    }
+  }
+
 
   // Render each dispute item
   const renderItem = ({ item }: { item: IUserDispute }) => (
     <TouchableOpacity style={styles.card}>
       <View style={styles.nameContainer}>
         <Text style={styles.name}>{item.propertyName ?? ''}</Text>
-        
+
         {/* Delete Button */}
         <TouchableOpacity onPress={() => handleDeleteComplaint(item._id)}>
           <Image source={Img.delete} style={styles.image} />
         </TouchableOpacity>
       </View>
-      
+
       <Text style={styles.complaintIdText}>
         Dispute ID: {item.dispute_id ?? ''}
       </Text>
@@ -78,7 +76,7 @@ const Disputecard = () => {
     <FlatList
       data={getUserDispute}
       renderItem={renderItem}
-      keyExtractor={(item) => item._id.toString()} 
+      keyExtractor={(item) => item._id.toString()}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     />

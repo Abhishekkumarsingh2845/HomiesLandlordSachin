@@ -89,6 +89,7 @@ const Img = {
   tickicon: require('../assets/images/tickicon.png'),
   uncheckicon: require('../assets/images/uncheckicon.png'),
   r: require('../assets/images/r.png'),
+  cancel: require('../assets/images/Cancel.png'),
 
 
 

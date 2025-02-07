@@ -48,7 +48,7 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
       response: response.data.data,
     };
   } catch (error) {
-    console.log("Error in uploadComplaintImage:", error); 
+    console.log("Error in uploadComplaintImage:", JSON.stringify(error)); 
     return catchHandling(error);
   }
 };

@@ -101,7 +101,7 @@ const DrawerContent = () => {
           navigation.navigate('StaticContentNavigator', {screen: 'AboutUs'})
         }>
         <View style={styles.itemIconConatiner}>
-          <Text style={styles.drawerItemText}>About us </Text>
+          <Text style={styles.drawerItemText}>About Us </Text>
           <View style={{marginLeft: 'auto'}}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>

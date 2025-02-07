@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
 } from 'react-native';
 import React, {useState} from 'react';
 import PrimaryTxtInp from '../../components/PrimaryTxtInp';
@@ -19,6 +20,10 @@ import {useNavigation} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import {userAuthentication} from '../../redux/user.slice';
 import {useDispatch} from 'react-redux';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import WrapperComponent from '../../utils/WrapperComponent';
+import { BOTTOM_PADDING_SPACE } from '../../utils/DimensionApi';
+
 
 const SignUp = ({route}) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -91,15 +96,18 @@ const SignUp = ({route}) => {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={{paddingHorizontal: 20}}>
-        <SafeAreaView />
-
+    <WrapperComponent>
+      <KeyboardAwareScrollView
+        extraScrollHeight={300}
+        contentContainerStyle={{
+          paddingHorizontal: '5%',
+        }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image source={Img.goback} style={styles.arrow} />
         </TouchableOpacity>
+
         <View style={{marginTop: 20, marginBottom: 10}}>
-          <Text style={styles.create}>Create your account</Text>
+          <Text style={styles.create}>Create an account</Text>
           <Text style={styles.getthe}>
             Get the opportunity to stay that you dream of at an affordable price
           </Text>
@@ -112,19 +120,18 @@ const SignUp = ({route}) => {
             onChangeText={setName}
             mrgtop={5}
             plsTxtClr={'#000'}
+            multiline={false}
           />
         </View>
-        {/* <View style={styles.fullnm}>
-                    <Text style={styles.txt}>Phone number*</Text>
-                    <PrimaryTxtInp plchldtxt={'Enter your phone number'} mrgtop={5} plsTxtClr={'#737373'} onChangeText={setPhone} />
-                </View> */}
+
         <View style={styles.fullnm}>
           <Text style={styles.txt}>Email</Text>
           <PrimaryTxtInp
             plchldtxt={'Email id'}
             mrgtop={5}
-            plsTxtClr={'#0000'}
+            plsTxtClr={'#000'}
             onChangeText={setEmail}
+            multiline={false}
           />
         </View>
         <View style={styles.fullnm}>
@@ -134,29 +141,23 @@ const SignUp = ({route}) => {
             mrgtop={5}
             plsTxtClr={'#000'}
             onChangeText={setLocation}
+            multiline={false}
           />
           <View style={styles.pinContainer}>
             <Image source={Img.location} style={styles.location} />
           </View>
         </View>
-      </View>
-      <View style={styles.bottomContent}>
-        <PrimaryBtn
+      </KeyboardAwareScrollView>
+       <PrimaryBtn
           txt={'Sign Up'}
           bgcolor={Color.primary}
           clr={Color.white}
           onPress={() => hdSignUp()}
-
-          //destination={'LoginSignup'}
+          customStyle={{
+            marginBottom:BOTTOM_PADDING_SPACE
+          }}
         />
-        {/* <Account
-                    txt1={'Already Have an account ? '}
-                    txt2={'Log In'}
-                    dest={'Login'}
-                    mgntop={10}
-                /> */}
-      </View>
-    </View>
+    </WrapperComponent>
   );
 };
 
@@ -217,3 +218,4 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+

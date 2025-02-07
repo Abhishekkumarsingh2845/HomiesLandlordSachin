@@ -8,7 +8,7 @@ import { FontText } from '../utils/CustomFont';
 // Define the types for the props
 interface PrimaryBtnProps {
   txt: string;
-  destination: string | { screen: string; params?: object };
+  destination?:string | { screen: string; params?: object };
   clr?: string;
   bgcolor: string;
   brdcolor?: string;
@@ -16,7 +16,8 @@ interface PrimaryBtnProps {
   mgntop?: number | string;
   mgnBtm?: number,
   onPress : () => void
-  loading : boolean
+  loading : boolean,
+  customStyle?:object
 }
 
 const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
@@ -30,6 +31,8 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
   mgnBtm,
   onPress,
   loading,
+  customStyle
+  
 }) => {
   const navigation = useNavigation();
 
@@ -65,6 +68,7 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
           marginTop: mgntop,
           marginBottom: mgnBtm
         },
+        customStyle
       ]}
       onPress={handlePress} 
       // onPress={handleNavigation}

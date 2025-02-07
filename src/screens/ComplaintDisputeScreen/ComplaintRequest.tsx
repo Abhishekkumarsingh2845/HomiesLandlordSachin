@@ -83,7 +83,6 @@ const ComplaintRequest = () => {
     }
   };
 
-
   const complaintsss = async (status: string) => {
     const updateData = {
       status, // Update status based on current progress
@@ -95,7 +94,6 @@ const ComplaintRequest = () => {
       console.log('Error fetching updateData:', err);
     }
   };
-
 
   const handleNavigation = () => {
     // Prevent status change once it's "completed"
@@ -294,9 +292,7 @@ const ComplaintRequest = () => {
           {/* Completed Section */}
           <View style={{ alignItems: 'center', marginTop: 10 }}>
             <Image
-              source={
-                clickCount === 3 ? Img.tickicon : Img.uncheckicon
-              } // Color Completed only when completed
+              source={clickCount === 3 ? Img.tickicon : Img.uncheckicon} // Color Completed only when completed
               style={styles.progressstyle}
             />
             <Text>Completed</Text>
@@ -325,7 +321,6 @@ const ComplaintRequest = () => {
           />
         )}
       </View>
-
     </View>
   );
 };

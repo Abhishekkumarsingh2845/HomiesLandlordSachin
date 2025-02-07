@@ -39,7 +39,9 @@ export interface UserCreate {
 }
 export interface ComplaintId {
     complaintId: string,
-
+}
+export interface DisputeId {
+    disputeId: string,
 }
 export interface Status {
     status: String,
