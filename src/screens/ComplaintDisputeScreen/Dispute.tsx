@@ -43,7 +43,8 @@ const Disputes = () => {
             styles.header,
             {
               paddingTop:
-                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 10,
+
             },
           ]}>
           <TouchableOpacity

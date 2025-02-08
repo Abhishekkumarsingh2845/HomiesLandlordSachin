@@ -1,19 +1,20 @@
-import {FlatList, Image, StyleSheet, Text, View} from 'react-native';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
-import {FontText} from '../utils/CustomFont';
-import {Img} from '../utils/ImagePath';
-import {Color} from '../utils/colors';
+import { FontText } from '../utils/CustomFont';
+import { Img } from '../utils/ImagePath';
+import { Color } from '../utils/colors';
 
-import {useDispatch, useSelector} from 'react-redux';
-import {AppDispatch, RootState} from '../redux/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../redux/store';
 import { getCompliants } from '../redux/complaint.slice/compliant.networks';
 import { getMyComplaints } from '../redux/complaint.slice';
+import { deviceHeight } from '../utils/utli';
 
 const RecentCard = () => {
-  
+
   const getUserComplaint = useSelector((state: RootState) => state.Complaint.userComplaint);
   console.log('getUserComplaint:', JSON.stringify(getUserComplaint));
- 
+
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -23,17 +24,17 @@ const RecentCard = () => {
 
   const complaints = async () => {
     try {
-       await dispatch(getMyComplaints()).unwrap();
+      await dispatch(getMyComplaints()).unwrap();
     } catch (err) {
       console.log('Error fetching static content:', err);
     }
   };
 
-  const renderItem = ( item : { item: any }) => {
+  const renderItem = (item: { item: any }) => {
     const userName = item?.userDetails?.length > 0 ? item.userDetails[0]?.name : 'Anonymous user';
     const building = item?.propertyDetails?.length > 0 ? item.propertyDetails[0]?.building : '';
     const time = item?.time || '';
-  
+
     return (
       <View style={styles.itemContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 }}>
@@ -47,13 +48,19 @@ const RecentCard = () => {
       </View>
     );
   };
-  
+  const renderNoData = () => {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',marginTop:deviceHeight * 0.2 }}>
+        <Text style={{ fontFamily: FontText.bold }}>No complaints found</Text>
+      </View>
+    )
+  }
 
   return (
     <FlatList
       showsVerticalScrollIndicator={false}
       data={getUserComplaint}
-      renderItem={({item}) => renderItem(item)}
+      renderItem={({ item }) => renderItem(item)}
       keyExtractor={item => item.id?.toString()}
       ItemSeparatorComponent={() => (
         <View
@@ -62,7 +69,8 @@ const RecentCard = () => {
           }}
         />
       )}
-      ListFooterComponent={() => <View style={{height: 50}} />}
+      ListFooterComponent={() => <View style={{ height: 50 }} />}
+      ListEmptyComponent={renderNoData}
     />
   );
 };

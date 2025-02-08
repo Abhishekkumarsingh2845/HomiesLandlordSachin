@@ -169,8 +169,6 @@ const Home = ({ route }) => {
           text1: response?.message,
         });
         dispatch(clearToken());
-
-
         navigation.reset({
           index: 0,
           routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],

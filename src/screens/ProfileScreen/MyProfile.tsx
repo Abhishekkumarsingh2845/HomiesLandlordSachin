@@ -58,6 +58,14 @@ const MyProfile = () => {
     setIsModalVisible(!isModalVisible)
   };
   const profileUpdate = async () => {
+    const regex = /^[a-zA-Z\s'-]+$/;
+    if(name && !regex.test(name)){
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid name',
+      });
+      return;
+    }
     try {
       // setloading(true);
       const response = await dispatch(
@@ -66,11 +74,13 @@ const MyProfile = () => {
           profileImage: profileImg
         }),
       ).unwrap();
+      console.log("res inside 76",JSON.stringify(response));
+      
       // setloading(false);
-      if (response?.status === true) {
+      if (response?.status === 200) {
         Toast.show({
           type: 'success',
-          text1: 'name change',
+          text1: response?.message
         });
       }
       navigation.navigate('HomeTabNavigator', {
@@ -249,10 +259,11 @@ const MyProfile = () => {
           </View>
 
           <TextInput
-            value={name}
+            value={name?.trim()}
             style={styles.inputt}
             onChangeText={setName}
-            multiline={false}
+            multiline={true}
+            placeholderTextColor={Color.plctxtinpt}
           />
           <View style={styles.editContainerImg}>
             <Image source={Img.edit} style={styles.editImg} />
@@ -268,6 +279,7 @@ const MyProfile = () => {
             style={styles.inputt}
             editable={false}
             placeholderTextColor={Color.plctxtinpt}
+
           />
           <View style={styles.editContainerImg}>
           </View>
@@ -281,6 +293,7 @@ const MyProfile = () => {
             placeholder={userTemp?.data?.phone}
             style={styles.inputt}
             editable={false}
+            placeholderTextColor={Color.plctxtinpt}
 
           />
 

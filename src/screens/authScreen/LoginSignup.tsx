@@ -7,33 +7,34 @@ import {
   SafeAreaView,
   Platform,
 } from 'react-native';
-import React, {useState, useCallback, useEffect} from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 
 import PrimaryBtn from '../../components/PrimaryBtn';
 
-import {useNavigation} from '@react-navigation/native';
-import {Color} from '../../utils/colors';
+import { useNavigation } from '@react-navigation/native';
+import { Color } from '../../utils/colors';
 import {
   CodeField,
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import {Img} from '../../utils/ImagePath';
-import {Colors} from 'react-native/Libraries/NewAppScreen';
-import {TopSpace} from '../../utils/utli';
-import {FontText} from '../../utils/CustomFont';
+import { Img } from '../../utils/ImagePath';
+import { Colors } from 'react-native/Libraries/NewAppScreen';
+import { TopSpace } from '../../utils/utli';
+import { FontText } from '../../utils/CustomFont';
 import Toast from 'react-native-toast-message';
-import {useDispatch, useSelector} from 'react-redux';
-import {AppDispatch, RootState} from '../../redux/store';
-import {userAuthentication} from '../../redux/user.slice';
-import {userValidation} from '../../redux/user.slice';
-import {useCountdownTimer} from '../../utils/utli';
-import {formatPhoneNumber} from '../../utils/utli';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../redux/store';
+import { userAuthentication } from '../../redux/user.slice';
+import { userValidation } from '../../redux/user.slice';
+import { useCountdownTimer } from '../../utils/utli';
+import { formatPhoneNumber } from '../../utils/utli';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
+import { resetCache } from '../../../metro.config';
 
 
-const LoginSignup = ({route}) => {
+const LoginSignup = ({ route }) => {
   const dispatch = useDispatch<AppDispatch>();
   const count = useSelector((state: RootState) => state.user.otp);
   const isExist = useSelector((state: RootState) => state.user.isExist);
@@ -44,7 +45,7 @@ const LoginSignup = ({route}) => {
   const OtpValue = route?.params?.otp;
   const phn = route?.params?.phoneNum;
 
-      const navigation = useNavigation();
+  const navigation = useNavigation();
 
   const [value, setValue] = React.useState<number>(0);
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -55,7 +56,7 @@ const LoginSignup = ({route}) => {
   const timeLeft = useCountdownTimer(29, () => console.log('Timer finished'));
   const formattedPhoneNumber = formatPhoneNumber(phn);
 
-  const ref = useBlurOnFulfill({value, cellCount: CELL_COUNT});
+  const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
 
   const hdVerifyOtp = async () => {
     if (!value) {
@@ -64,7 +65,7 @@ const LoginSignup = ({route}) => {
         text1: 'Please enter OTP',
       });
       return;
-    } 
+    }
     else if (value !== count) {
       Toast.show({
         type: 'error',
@@ -72,8 +73,8 @@ const LoginSignup = ({route}) => {
         text2: 'Please enter correct OTP!',
       });
       return;
-    } 
-    else if(isExist) {
+    }
+    else if (isExist) {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
@@ -87,70 +88,70 @@ const LoginSignup = ({route}) => {
       //   });
       // }
       // 
-      navigation.navigate('Otpverify'); 
+      navigation.navigate('Otpverify');
 
     }
-    else
-    {
+    else {
       handleNavigation();
     }
   };
 
 
-// const hdVerifyOtp = async () => {
-//   if (!value) {
-//     console.log('inside if');
-//     Toast.show({
-//       type: 'error',
-//       text1: 'Please enter OTP.',
-//     });
-//     return;
-//   } else if (value !== count) {
-//     console.log('inside else if', value, count);
-//     Toast.show({
-//       type: 'error',
-//       text1: 'Invalid OTP.',
-//       text2: 'Please enter correct OTP!',
-//     });
-//     return;
-//   } else {
-//     setloading(true);
+  // const hdVerifyOtp = async () => {
+  //   if (!value) {
+  //     console.log('inside if');
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Please enter OTP.',
+  //     });
+  //     return;
+  //   } else if (value !== count) {
+  //     console.log('inside else if', value, count);
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Invalid OTP.',
+  //       text2: 'Please enter correct OTP!',
+  //     });
+  //     return;
+  //   } else {
+  //     setloading(true);
 
-//     try {
-//       const response = await dispatch(
-//         userAuthentication({
-//           phone: phn,
-//         })
-//       ).unwrap();
-      
-//       setloading(false);
-//       console.log('response in hdVerifyOtp', JSON.stringify(response));
+  //     try {
+  //       const response = await dispatch(
+  //         userAuthentication({
+  //           phone: phn,
+  //         })
+  //       ).unwrap();
 
-//       if (response?.status === true) {
-//         Toast.show({
-//           type: 'success',
-//           text1: response?.message,
-//         });
+  //       setloading(false);
+  //       console.log('response in hdVerifyOtp', JSON.stringify(response));
 
-//         if (Exist == true) {
-//          handleNavigation();
-//         } else {
-//           navigation.navigate('SignUp'); 
-//         }
-//       }
-//     } catch (error) {
-//       setloading(false);
-//       console.log('Error in hdVerifyOtp:', error);
-//       Toast.show({
-//         type: 'error',
-//         text1: 'Authentication failed.',
-//       });
-//     }
-//   }
-// };
+  //       if (response?.status === true) {
+  //         Toast.show({
+  //           type: 'success',
+  //           text1: response?.message,
+  //         });
+
+  //         if (Exist == true) {
+  //          handleNavigation();
+  //         } else {
+  //           navigation.navigate('SignUp'); 
+  //         }
+  //       }
+  //     } catch (error) {
+  //       setloading(false);
+  //       console.log('Error in hdVerifyOtp:', error);
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Authentication failed.',
+  //       });
+  //     }
+  //   }
+  // };
 
 
   const hdLogin = async () => {
+    setValue('')
     if (!phn) {
       Toast.show({
         type: 'error',
@@ -177,24 +178,29 @@ const LoginSignup = ({route}) => {
       ).unwrap();
 
       setloading(false);
+      console.log('response in hdLogin', JSON.stringify(response));
 
       if (response?.status === 200 && response?.response?.data?.isExist) {
         const otp = response?.response?.data?.otp;
-       
-
-
         Toast.show({
           type: 'success',
           text1: 'OTP Sent Successfully',
           text2: `Your OTP is: ${response?.response?.data?.otp}`,
         });
-      } else {
+      } else if (response?.status === 200 && response?.response?.data?.isExist === false) {
         Toast.show({
-          type: 'error',
-          text1: 'User not found.',
-          text2: 'Please check your phone number or sign up.',
+          type: 'success',
+          text1: response?.message,
+          text2: `Your OTP is: ${response?.response?.data?.otp}`,
         });
       }
+      else {
+        Toast.show({
+          type: 'error',
+          text1: 'Please try again!',
+        });
+      }
+
     } catch (error) {
       console.log('Error during login:', error);
       Toast.show({
@@ -213,30 +219,30 @@ const LoginSignup = ({route}) => {
 
   // const handleNavigation = () => {
   //   navigation.navigate('Otpverify');
-    
+
   // };
   const handleNavigation = () => {
     if (isExist) {
-      navigation.navigate('Otpverify'); 
+      navigation.navigate('Otpverify');
     } else {
-      navigation.navigate('SignUp', { phoneNum: phn }); 
+      navigation.navigate('SignUp', { phoneNum: phn });
     }
   };
 
   return (
     <View style={styles.container}>
-      <SafeAreaView /> 
+      <SafeAreaView />
       <FocusAwareStatusBar
         barStyle={'dark-content'}
-        // backgroundColor={'transparent'}
-        // translucent={true}
+      // backgroundColor={'transparent'}
+      // translucent={true}
       />
-      <View style={{paddingHorizontal: 20}}>
+      <View style={{ paddingHorizontal: 20 }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image source={Img.goback} style={styles.arrow} />
         </TouchableOpacity>
         <Text style={styles.verify}>Verify your mobile number</Text>
-        <View style={{width: '98%'}}>
+        <View style={{ width: '98%' }}>
           <Text style={styles.sendotp}>
             We have sent you an OTP on your mobile number {formattedPhoneNumber}
           </Text>
@@ -246,8 +252,8 @@ const LoginSignup = ({route}) => {
         <Text style={styles.enterotp}>Enter OTP here</Text>
         {/* <Otp /> */}
         <View
-          style={{width: '100%', alignSelf: 'center'}}
-          // style={{ width: Platform.OS === 'android' ? '85%' : '90%', paddingLeft: 15, paddingTop: 10 }}
+          style={{ width: '100%', alignSelf: 'center' }}
+        // style={{ width: Platform.OS === 'android' ? '85%' : '90%', paddingLeft: 15, paddingTop: 10 }}
         >
           <CodeField
             ref={ref}
@@ -264,8 +270,8 @@ const LoginSignup = ({route}) => {
               default: 'one-time-code',
             })}
             testID="my-code-input"
-            renderCell={({index, symbol, isFocused}) => (
-              <View style={{justifyContent: 'center', alignItems: 'center'}}>
+            renderCell={({ index, symbol, isFocused }) => (
+              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                 <Text
                   key={index}
                   style={[styles.cell, isFocused && styles.focusCell]}
@@ -287,7 +293,7 @@ const LoginSignup = ({route}) => {
         </View>
       </View>
 
-      <View style={{marginTop: 'auto', marginBottom: 30, width: '100%'}}>
+      <View style={{ marginTop: 'auto', marginBottom: 30, width: '100%' }}>
         <PrimaryBtn
           txt={'Verify OTP'}
           bgcolor={Color.primary}
@@ -366,9 +372,9 @@ const styles = StyleSheet.create({
     marginTop: 40,
     fontFamily: FontText.medium,
   },
-  root: {flex: 1},
-  title: {textAlign: 'center', fontSize: 30},
-  codeFieldRoot: {marginTop: 20},
+  root: { flex: 1 },
+  title: { textAlign: 'center', fontSize: 30 },
+  codeFieldRoot: { marginTop: 20 },
   cell: {
     width: 73,
     height: 48,

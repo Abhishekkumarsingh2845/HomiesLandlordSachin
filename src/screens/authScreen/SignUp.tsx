@@ -8,24 +8,24 @@ import {
   View,
   KeyboardAvoidingView,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import PrimaryTxtInp from '../../components/PrimaryTxtInp';
 import PrimaryBtn from '../../components/PrimaryBtn';
 import Account from '../../components/Account';
-import {Color} from '../../utils/colors';
-import {deviceHeight, TopSpace} from '../../utils/utli';
-import {Img} from '../../utils/ImagePath';
-import {FontText} from '../../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
+import { Color } from '../../utils/colors';
+import { deviceHeight, TopSpace } from '../../utils/utli';
+import { Img } from '../../utils/ImagePath';
+import { FontText } from '../../utils/CustomFont';
+import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
-import {userAuthentication} from '../../redux/user.slice';
-import {useDispatch} from 'react-redux';
+import { userAuthentication } from '../../redux/user.slice';
+import { useDispatch } from 'react-redux';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import WrapperComponent from '../../utils/WrapperComponent';
 import { BOTTOM_PADDING_SPACE } from '../../utils/DimensionApi';
 
 
-const SignUp = ({route}) => {
+const SignUp = ({ route }) => {
   const dispatch = useDispatch<AppDispatch>();
   const [loading, setloading] = useState<boolean>(false);
 
@@ -48,16 +48,39 @@ const SignUp = ({route}) => {
 
 
   const hdSignUp = async () => {
-    if (!name ||  !email || !location) {
+    const regex = /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/
+    const locRegex = /^[a-zA-Z\s'-]{2,50}$/;
+    const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+
+    if (!name || !email || !location) {
       Toast.show({
         type: 'error',
-        text1: 'Please fill in all fields.',
+        text1: 'Please fill in all fields',
       });
       return;
     }
-
+    else if (!nameRegex.test(name)){
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid name',
+      });
+      return;
+    }
+    else if (!regex.test(email)){
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid email address',
+      });
+      return;
+    }
+    else if (!locRegex.test(location)){
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid location',
+      });
+      return;
+    }
     
-
     try {
       setloading(true);
       const response = await dispatch(
@@ -106,7 +129,7 @@ const SignUp = ({route}) => {
           <Image source={Img.goback} style={styles.arrow} />
         </TouchableOpacity>
 
-        <View style={{marginTop: 20, marginBottom: 10}}>
+        <View style={{ marginTop: 20, marginBottom: 10 }}>
           <Text style={styles.create}>Create an account</Text>
           <Text style={styles.getthe}>
             Get the opportunity to stay that you dream of at an affordable price
@@ -121,17 +144,19 @@ const SignUp = ({route}) => {
             mrgtop={5}
             plsTxtClr={'#000'}
             multiline={false}
+            value={name}
           />
         </View>
 
         <View style={styles.fullnm}>
           <Text style={styles.txt}>Email</Text>
           <PrimaryTxtInp
-            plchldtxt={'Email id'}
+            plchldtxt={'Email address'}
             mrgtop={5}
             plsTxtClr={'#000'}
             onChangeText={setEmail}
             multiline={false}
+            value={email?.trim()}
           />
         </View>
         <View style={styles.fullnm}>
@@ -142,21 +167,22 @@ const SignUp = ({route}) => {
             plsTxtClr={'#000'}
             onChangeText={setLocation}
             multiline={false}
+            value={location}
           />
           <View style={styles.pinContainer}>
             <Image source={Img.location} style={styles.location} />
           </View>
         </View>
       </KeyboardAwareScrollView>
-       <PrimaryBtn
-          txt={'Sign Up'}
-          bgcolor={Color.primary}
-          clr={Color.white}
-          onPress={() => hdSignUp()}
-          customStyle={{
-            marginBottom:BOTTOM_PADDING_SPACE
-          }}
-        />
+      <PrimaryBtn
+        txt={'Sign Up'}
+        bgcolor={Color.primary}
+        clr={Color.white}
+        onPress={() => hdSignUp()}
+        customStyle={{
+          marginBottom: BOTTOM_PADDING_SPACE
+        }}
+      />
     </WrapperComponent>
   );
 };
