@@ -29,15 +29,9 @@ import Header from '../../components/Header';
 import { useDispatch, useSelector } from 'react-redux';
 import Store, { AppDispatch, RootState } from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-<<<<<<< HEAD
-import {getProfile} from '../../redux/profile.slice';
-import {getlogout} from '../../redux/static.slice';
-import {clearToken} from '../../redux/user.slice';
-=======
 import { getProfile } from '../../redux/profile.slice';
 import { getlogout } from '../../redux/static.slice';
 import { clearToken } from '../../redux/user.slice';
->>>>>>> 1f5aadeef6d09ebd2e82b4ab897dfc7b12fe3a7f
 import Toast from 'react-native-toast-message';
 
 const Home = ({ route }) => {
