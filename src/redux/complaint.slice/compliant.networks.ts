@@ -175,3 +175,20 @@ export const deleteDispute = async (body: DisputeId): Promise<ServiceResponse<us
       return catchHandling(error);
   }
 };
+
+export const myLeadRequests = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+
+  try {
+      const response = await Endpoint.get(`/myLeadRequests`);
+      // console.log("BODY INSIDE response", JSON.stringify(response));
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data?.data[0].data,
+        };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};
