@@ -21,9 +21,17 @@ const Disputecard = () => {
     (state: RootState) => state.Complaint.userDispute
   );
 
+  // React.useEffect(() => {
+  //   fetchDispute();
+  // }, []);
+
   React.useEffect(() => {
-    fetchDispute();
-  }, []);
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchDispute();
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   const fetchDispute = async () => {
     setloading(true);
@@ -81,15 +89,15 @@ const Disputecard = () => {
 
   const renderNoData = () => {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',marginTop:deviceHeight * 0.3 }}>
-        <Text style={{ fontFamily: FontText.bold }}>No disputes found</Text>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: deviceHeight * 0.4 }}>
+        <Text style={{ fontFamily: FontText.bold }}>No disputes yet</Text>
       </View>
     )
   }
 
   return (
     loading ? <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <ActivityIndicator color={Color.primary} size={'large'}/> </View>:
+      <ActivityIndicator color={Color.primary} size={'large'} /> </View> :
       <FlatList
         style={{ marginTop: 10 }}
         data={getUserDispute}
@@ -100,44 +108,44 @@ const Disputecard = () => {
         ListEmptyComponent={renderNoData}
         ListFooterComponent={<View style={{ height: 50 }} />}
       />
-      );
+  );
 };
 
-      const styles = StyleSheet.create({
-        container: {flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
-      card: {
-        width: '90%', alignSelf: "center",
-      backgroundColor: '#fff',
-      padding: 16,
-      marginBottom: 16,
-      borderRadius: 8,
-      elevation: 4,
-      overflow: 'hidden',
-      flexDirection: 'column',
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#f0f0f0', padding: 16 },
+  card: {
+    width: '90%', alignSelf: "center",
+    backgroundColor: '#fff',
+    padding: 16,
+    marginBottom: 16,
+    borderRadius: 8,
+    elevation: 4,
+    overflow: 'hidden',
+    flexDirection: 'column',
   },
-      nameContainer: {
-        flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between', // This pushes the delete icon to the right
-      flexWrap: 'nowrap',
+  nameContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between', // This pushes the delete icon to the right
+    flexWrap: 'nowrap',
   },
-      complaintIdText: {
-        fontSize: 12,
-      fontWeight: '500',
-      color: Color.clr73,
-      lineHeight: 12,
+  complaintIdText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: Color.clr73,
+    lineHeight: 12,
   },
-      image: {
-        width: 20,
-      height: 20,
-      borderRadius: 20,
-      maxWidth: '100%',
+  image: {
+    width: 20,
+    height: 20,
+    borderRadius: 20,
+    maxWidth: '100%',
   },
-      name: {
-        fontSize: 14,
-      fontFamily: FontText.medium,
-      flexShrink: 1,
+  name: {
+    fontSize: 14,
+    fontFamily: FontText.medium,
+    flexShrink: 1,
   },
 });
 
-      export default Disputecard;
+export default Disputecard;

@@ -44,8 +44,7 @@ const SignUp = ({ route }) => {
   const [location, setLocation] = useState('');
   const [type] = useState('LandLord');
   const phn = route?.params?.phoneNum;
-  console.log('phn.................:', (phn));
-
+ 
 
   const hdSignUp = async () => {
     const regex = /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/

@@ -1,21 +1,35 @@
 import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { FontText } from '../utils/CustomFont';
+import RenderHTML from 'react-native-render-html';
 
 
 const ContactDetail = ({ title, message, imageSource, contactInfo }) => {
+    console.log("titleee", title, message, contactInfo);
+
     return (
         <View style={styles.container}>
             {/* Dynamic Title */}
-            <Text style={styles.title}>{title}</Text>
+            {/* <Text style={styles.title}>{title}</Text> */}
 
             {/* Dynamic Message and Image */}
             <View style={[styles.msgcontainer, { width: '100%' }]}>
-                <View style={{ width: Platform.OS === 'android' ?  '88%' : '85%' }}>
-                    <Text style={styles.msgtxt}>{message}</Text>
+                <View style={{ width: Platform.OS === 'android' ? '88%' : '85%' }}>
+                    {/* <Text style={styles.msgtxt}>{message}</Text> */}
+                    <RenderHTML
+                        source={{ html: message }}
+                        systemFonts={['CormorantGaramond-Regular']}
+                        ignoredStyles={['fontFamily', 'color', 'fontSize']}
+                        tagsStyles={{
+                            p: {
+                                ...FontText.regular,
+                                ...styles.msgtxt,
+                            },
+                        }}
+                    />
                 </View>
 
-                <View style={{ marginLeft: "auto",marginRight:10 }}>
+                <View style={{ marginLeft: "auto", marginRight: 10 }}>
                     <Image source={imageSource} style={styles.img} />
                 </View>
 
@@ -53,7 +67,7 @@ const styles = StyleSheet.create({
         fontFamily: FontText.medium,
         lineHeight: 24,
         color: '#000000',
-        fontWeight:'500'
+        fontWeight: '500'
     },
     msgtxt: {
         letterSpacing: 0.5,
@@ -61,7 +75,7 @@ const styles = StyleSheet.create({
         fontFamily: FontText.regular,
         lineHeight: 16,
         color: '#5F5F5FCC',
-        fontWeight:'400'
+        fontWeight: '400'
     },
     detailinfo: {
         marginTop: 5,
@@ -69,6 +83,6 @@ const styles = StyleSheet.create({
         fontFamily: FontText.medium,
         lineHeight: 24,
         color: '#000000',
-        fontWeight:'400'
+        fontWeight: '400'
     },
 });

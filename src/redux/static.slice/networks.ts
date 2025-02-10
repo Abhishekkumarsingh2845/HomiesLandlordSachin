@@ -106,4 +106,21 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
         return catchHandling(error);
     }
   }
+
+  export const getlandLordFaq = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+  
+        const response = await Endpoint.get(`/getFaqsForLandLord?appType=LandLord`);
+        
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error getlandLordFaq');
+        return catchHandling(error);
+    }
+  }
   

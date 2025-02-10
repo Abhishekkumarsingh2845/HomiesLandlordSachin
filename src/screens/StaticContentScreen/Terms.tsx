@@ -1,5 +1,5 @@
-import {StyleSheet, Text, View, ScrollView, StatusBar, SafeAreaView} from 'react-native';
-import React from 'react';
+import { StyleSheet, Text, View, ScrollView, StatusBar, SafeAreaView, ActivityIndicator } from 'react-native';
+import React, { useState } from 'react';
 
 import Aligntext from '../../components/Aligntext';
 import { FontText } from '../../utils/CustomFont';
@@ -9,46 +9,71 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
 import { getTerm } from '../../redux/static.slice';
+import RenderHTML from 'react-native-render-html';
 
 const Terms = () => {
-    const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState<boolean>(false);
+  const dispatch = useDispatch<AppDispatch>();
+  const[staticContentData, setStaticContentData] = React.useState<any>(null);
 
-    const dispatch = useDispatch<AppDispatch>();
-
-    React.useEffect(() => {
-      getprivacy();
-    }, [])
-
-      const staticContentData = useSelector((state : RootState) => state.staticContent.terms);
-    
-    console.log('staticContentData', staticContentData);  
+  React.useEffect(() => {
+    getprivacy();
+  }, [])
 
 
-    const getprivacy = async () => {
-      try {
-        await dispatch(getTerm()).unwrap();
-      } catch (err) {
-        console.log('Error fetching static content:', err);
-      }  
+  const getprivacy = async () => {
+    setLoading(true)
+    try {
+   const res =  await dispatch(getTerm()).unwrap();
+  //  console.log('ressss',JSON.stringify(res?.response?.data[0]?.description));
+   setStaticContentData(res?.response?.data[0]?.description)
+   
+      setLoading(false);
+    } catch (err) {
+      console.log('Error fetching static content:', err);
+      setLoading(false);
     }
+  }
   return (
-    <SafeAreaView style={[styles.container,{paddingTop:insets.top }]}>
+    <SafeAreaView style={[styles.container]}>
       <StatusBar backgroundColor={'white'} barStyle={'dark-content'} />
       <HeaderWithArrow title="Terms & Conditions" />
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.section}>
-        {staticContentData?.data?.length > 0 ? (
-    <>
-        <Text style={styles.heading}>
-            {staticContentData.data?.[0]?.title || 'Privacy Policy'}
-        </Text>
-        <Text style={styles.text}>
-            {staticContentData.data?.[0]?.description || 'No description available'}
-        </Text>
-    </>
-) : (
-    <Text style={styles.text}>Loading privacy policy...</Text>
-)}
+        {loading ? (
+          <View style={{ justifyContent: 'center' }}>
+            <ActivityIndicator
+              size={'large'}
+              color={Color.primary}
+              style={{ alignSelf: 'center', justifyContent: 'center', flex: 1, alignItems: 'center' }}
+            />
+          </View>
+        ) : (
+          <RenderHTML
+            source={{ html: staticContentData }}
+            systemFonts={['CormorantGaramond-Regular']}
+            ignoredStyles={['fontFamily', 'color', 'fontSize']}
+            tagsStyles={{
+              p: {
+                ...FontText.regular,
+                ...styles.text,
+              },
+            }}
+          />
+        )}
+        {/* <View style={styles.section}>
+          {staticContentData?.data?.length > 0 ? (
+            <>
+              <Text style={styles.heading}>
+                {staticContentData.data?.[0]?.title || 'Privacy Policy'}
+              </Text>
+              <Text style={styles.text}>
+                {staticContentData.data?.[0]?.description || 'No description available'}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.text}>Loading privacy policy...</Text>
+          )}
 
           <Text style={styles.heading}>1. Acceptance of Terms</Text>
           <Text style={styles.text}>
@@ -63,10 +88,7 @@ const Terms = () => {
               'Cancellations must be made [insert cancellation notice period, e.g., 48 hours] prior to check-in for a full refund.'
             }
           />
-          {/* 
-          <Text style={styles.text}>
-            • Cancellations made after this period may incur a cancellation fee.
-          </Text> */}
+   
           <Aligntext
             detailtxt={
               'Cancellations made after this period may incur a cancellation fee'
@@ -81,7 +103,7 @@ const Terms = () => {
               "Management reserves the right to terminate a guest's stay if they violate any house rules or terms outlined herein"
             }
           />
-        </View>
+        </View> */}
       </ScrollView>
     </SafeAreaView>
   );
@@ -92,11 +114,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    
+
   },
   content: {
     paddingVertical: 10,
-    paddingHorizontal:15
+    paddingHorizontal: 15
   },
   section: {
     marginBottom: 20,

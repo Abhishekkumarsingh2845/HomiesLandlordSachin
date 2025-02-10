@@ -170,6 +170,19 @@ const DrawerContent = () => {
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.drawerItem}
+        onPress={() =>
+          navigation.navigate('StaticContentNavigator', { screen: 'Faq' })
+        }>
+        <View style={styles.itemIconConatiner}>
+          <Text style={styles.drawerItemText}>FAQ </Text>
+          <View style={{ marginLeft: 'auto' }}>
+            <Image source={Img.rightIcon} style={styles.rightIcon} />
+          </View>
+        </View>
+        <View style={styles.emptyBorderContainer} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.drawerItem}
         // onPress={() => {
         // navigation.reset({
         //     index: 0,
