@@ -6,7 +6,7 @@ import { ServiceResponse } from "../../utils/utli";
 import { catchHandling } from "../../Config/Errorhandling";
 
 // User Login
-export const userLogin = async (body: PropertyData): Promise<ServiceResponse<userLoginResponseType>> => {
+export const createProperty = async (body: PropertyData): Promise<ServiceResponse<userLoginResponseType>> => {
  try {
 
         const response = await Endpoint.post(`/createProperty`,body);
@@ -21,3 +21,19 @@ export const userLogin = async (body: PropertyData): Promise<ServiceResponse<use
         return catchHandling(error);
     }
 }
+export const getPropertyList = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+
+  try {
+      const response = await Endpoint.get(`/getPropertyList`);
+      console.log("BODY INSIDE getPropertyList", JSON.stringify(response));
+
+      return {
+          status: response.status,
+          message: response.data.message,
+          response: response?.data?.data[0].data,
+        };
+  } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+  }
+};

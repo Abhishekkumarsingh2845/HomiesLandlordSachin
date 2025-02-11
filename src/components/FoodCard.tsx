@@ -109,6 +109,8 @@ const FoodList = () => {
   );
 };
 
+
+
 const styles = StyleSheet.create({
   listContainer: {
     padding: 10,

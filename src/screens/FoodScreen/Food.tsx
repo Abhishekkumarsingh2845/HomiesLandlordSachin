@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { StatusBar } from 'react-native'; // Import StatusBar
 import { Color } from '../../utils/colors';
@@ -11,6 +11,8 @@ import FoodCard from "../../components/FoodCard";
 import TabLayouts from "../../components/TabLayouts";
 import { Dropdown } from 'react-native-element-dropdown';
 import { deviceWidth } from '../../utils/utli';
+import { foodData } from '../../Interfaces/interface';
+import { getPropertyFood } from '../../redux/food.slice/networks';
 
 
 const data = [
@@ -22,8 +24,30 @@ const Food = () => {
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
   const [selectedDay, setSelectedDay] = useState<string | null>(null);  
-const [value, setValue] = useState(null);
+  const [value, setValue] = useState(null);
     const [isFocus, setIsFocus] = useState(false);
+    const [foodData, setFoodData] = useState<any[]>([]);  // Store food data
+ 
+
+    const fetchFoodData = async (propertyId: string, week: string) => {
+      const body: foodData = { propertyId, week };
+      try {
+        const response = await getPropertyFood(body);
+        if (response.status) {
+          setFoodData(response.response);  // Assuming the response.data contains the food data
+        } else {
+          console.error('Failed to fetch food data');
+        }
+      } catch (error) {
+        console.error('Error fetching food data:', error);
+      }
+    };
+  
+    useEffect(() => {
+      if (selectedDay) {
+        fetchFoodData('6773a25f51be0fa4b0c3d953', selectedDay);
+      }
+    }, [selectedDay]);
 
     const renderLabel = () => {
       if (value || isFocus) {
@@ -36,7 +60,6 @@ const [value, setValue] = useState(null);
       return null;
     };
 
-  // Function to handle tab change
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
@@ -130,10 +153,10 @@ const [value, setValue] = useState(null);
             ))}
           </View>
       </View>
-
-
-
       <FoodCard />
+
+
+      
     </View>
   );
 };

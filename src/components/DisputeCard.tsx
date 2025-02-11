@@ -59,12 +59,12 @@ const Disputecard = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Failed to delete the complaint',
+          text1: 'Failed to delete the Dispute',
         });
       }
     }
     catch {
-      console.log('Error in deleting the complaint');
+      console.log('Error in deleting the Dispute');
     }
   }
 

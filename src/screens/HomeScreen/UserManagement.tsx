@@ -1,5 +1,5 @@
 import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Color } from '../../utils/colors'
 import { Img } from '../../utils/ImagePath'
 import LinearGradient from 'react-native-linear-gradient'
@@ -8,54 +8,39 @@ import { FontText } from '../../utils/CustomFont'
 import { useNavigation } from '@react-navigation/native'
 import PrimaryBtn from '../../components/PrimaryBtn'
 import HomeNavigator from '../../navigations/HomeNavigator'
+import { getPropertyList } from '../../redux/property.slice/networks'
 
 const UserManagement = () => {
     const insets = useSafeAreaInsets();
 
-    const data = [
-        {
-            id: 1,
-            name: 'Asteria Hostel',
-            phone: '9175400493',
-            email: 'landlord@gmail.com',
-            img: Img.ast,
-            type: 'Boys001',
-            location: "Ram Nagar noida",
-            pin: 'Ram Nagar noida'
-        },
-        {
-            id: 2,
-            name: 'Asteria Hostel',
-            phone: '9175400493',
-            email: 'landlord@gmail.com',
-            img: Img.ast,
-            type: 'Boys001',
-            location: "Ram Nagar noida",
-            pin: 'Ram Nagar noida'
-        },
-        {
-            id: 3,
-            name: 'Asteria Hostel',
-            phone: '9175400493',
-            email: 'landlord@gmail.com',
-            img: Img.ast,
-            type: 'Boys001',
-            location: "Ram Nagar noida",
-            pin: 'Ram Nagar noida'
-        },
-        {
-            id: 4,
-            name: 'Asteria Hostel',
-            phone: '9175400493',
-            email: 'landlord@gmail.com',
-            img: Img.ast,
-            type: 'Boys001',
-            location: "Ram Nagar noida",
-            pin: 'Ram Nagar noida'
-        },
-    ]
 
-    const rendetItem = (item: any) => {
+
+      const [leadRequests, setLeadRequests] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+    
+      useEffect(() => {
+        const fetchPropertyList = async () => {
+          try {
+            const response = await getPropertyList();
+            console.log('API Response:', response); // Log the full response
+            if (response?.response) {
+              setLeadRequests(response.response);
+            } else {
+              setError('Invalid response structure');
+            }
+            setLoading(false);
+          } catch (err) {
+            setError('Failed to fetch lead requests');
+            setLoading(false);
+          }
+        };
+      
+        fetchPropertyList();
+      }, []);
+      
+
+    const renderItem = ({item}) => {
         return (
             <TouchableOpacity style={styles.itemContainer}
                 onPress={() => navigation.navigate('HomeNavigator', {
@@ -71,7 +56,7 @@ const UserManagement = () => {
                     </View>
                     <View style={styles.textContainer}>
                         <View style={styles.nameRow}>
-                            <Text style={styles.name}>{item?.name}</Text>
+                  <Text style={styles.name}>{item?.owner_name}</Text>
                             <Image
                                 source={Img.dot}
                                 style={styles.image}
@@ -84,7 +69,7 @@ const UserManagement = () => {
                                     source={Img.type}
                                     style={[styles.callImg, { marginRight: 5 }]}
                                 />
-                                <Text style={styles.phone}>{item?.type}</Text>
+                                <Text style={styles.phone}>{item?.property_name}</Text>
                             </View>
                             <View style={[styles.rowItem, { width: '52%' }]}>
                                 <Image
@@ -92,7 +77,7 @@ const UserManagement = () => {
                                     style={[styles.emailImg, { tintColor: Color.black }]}
                                 />
 
-                                <Text style={styles.phone}>{item?.email}</Text>
+                             <Text style={styles.phone}>{item?.owner_name}</Text>
 
 
                             </View>
@@ -104,14 +89,14 @@ const UserManagement = () => {
                                     source={Img.call}
                                     style={[styles.callImg, { tintColor: Color.black, marginRight: 5 }]}
                                 />
-                                <Text style={styles.phone}>{item?.phone}</Text>
+                                <Text style={styles.phone}>{item?.owner_phone}</Text>
                             </View>
                             <View style={styles.rowItem}>
                                 <Image
                                     source={Img.location}
                                     style={[styles.location, { marginRight: 5 }]}
                                 />
-                                <Text style={styles.phone}>{item?.pin}</Text>
+                                <Text style={styles.phone}>{item?.address}</Text>
                             </View>
                         </View>
                     </View>
@@ -148,6 +133,8 @@ const UserManagement = () => {
                 </View>
             </LinearGradient>
 
+
+
             <View style={{ marginTop: 25 }}>
                 <TextInput
                     style={styles.input}
@@ -167,14 +154,15 @@ const UserManagement = () => {
                 </View>
             </View>
 
-            <FlatList
-                contentContainerStyle={{ marginHorizontal: 20, marginTop: 20 }}
-                showsVerticalScrollIndicator={false}
-                data={data}
-                renderItem={({ item }) => rendetItem(item)}
-                keyExtractor={(item) => item.id?.toString()}
-                ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}
-            />
+                    <FlatList
+                      contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
+                      showsVerticalScrollIndicator={false}
+                      data={leadRequests}
+                      renderItem={renderItem}
+                      keyExtractor={item => item._id?.toString()}
+                      ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
+                    />
+                  
             <View style={{ position: "absolute", bottom: 20, width: "100%", alignItems: "center" }}>
                 <PrimaryBtn
                     txt="Add Users"
