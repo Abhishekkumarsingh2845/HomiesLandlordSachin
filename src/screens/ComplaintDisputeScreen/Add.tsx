@@ -9,50 +9,71 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
+import React, { useState } from 'react';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FontText} from '../../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontText } from '../../utils/CustomFont';
+import { useNavigation } from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
 
 import TransactionCard from '../../components/TransactionCard';
-import {useDispatch, useSelector} from 'react-redux';
-import {AppDispatch, RootState} from '../../redux/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../redux/store';
 import Toast from 'react-native-toast-message';
-import {getDisputelandLord} from '../../redux/complaint.slice';
+import { getDisputelandLord } from '../../redux/complaint.slice';
 
 const Add = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [loading, setloading] = useState<boolean>(false);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('bhswjnjwwjnwjnwj',userTemp)
+  console.log('bhswjnjwwjnwjnwj', userTemp)
 
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
   const [disputeDescription, setDisputeDescription] = useState('');
 
- 
+  const handlePress = () => {
+    AddDispute();
+  }
+  const handleNavigation = () => {
+    navigation.navigate('Disputes');
+  }
 
   const AddDispute = async () => {
-    
+    const regex = /^[^\s].*[^\s]$|^$/;
+    if (!disputeDescription || disputeDescription?.length === 0 || !regex.test(disputeDescription)) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please add valid dispute'
+      });
+      return;
+    }
     try {
       setloading(true);
       const response = await dispatch(
         getDisputelandLord({
-          propertyId:  '6773a25f51be0fa4b0c3d953', 
-          landLordName: userTemp?.data.name || '', 
+          propertyId: '6773a25f51be0fa4b0c3d953',
+          landLordName: userTemp?.data.name || '',
           propertyName: userTemp?.data.name,
-          dispute_description: disputeDescription, 
+          dispute_description: disputeDescription,
           sendBy: 'landLord',
         }),
       ).unwrap();
-      setloading(false);
+      console.log('Response from add dispute:', JSON.stringify(response));
 
-      }  catch (error) {
+      setloading(false);
+      if (response?.status === true) {
+        Toast.show({
+          type: 'success',
+          text1: response?.message
+        });
+        handleNavigation();
+      }
+
+    } catch (error) {
       console.log('Error during sign up:', error);
       Toast.show({
         type: 'error',
@@ -80,7 +101,7 @@ const Add = () => {
             },
           ]}>
           <TouchableOpacity
-            style={{marginHorizontal: 15}}
+            style={{ marginHorizontal: 15 }}
             onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
@@ -111,7 +132,7 @@ const Add = () => {
           txt="Submit"
           destination=""
           clr={Color.white}
-          onPress={() => AddDispute()}
+          onPress={() => handlePress()}
           bgcolor={Color.primary}
         />
       </View>

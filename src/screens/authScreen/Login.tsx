@@ -8,7 +8,7 @@ import {
   View,
   KeyboardAvoidingView,
   TouchableWithoutFeedback,
-  Keyboard, 
+  Keyboard,
 } from 'react-native';
 import React, { useState } from 'react';
 import PrimaryBtn from '../../components/PrimaryBtn';
@@ -43,12 +43,19 @@ const Login = () => {
   };
 
   const hdLogin = async () => {
+    const regex = /^\d{10}$/;
     if (!phone) {
       showToast(TOAST_TYPE.Error, 'Please enter phone number');
       return;
     }
-
-    if (phone.length !== 10) {
+    else if (regex.test(phone) === false) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid phone number.',
+      });
+      return;
+    }
+    else if (phone.length !== 10) {
       Toast.show({
         type: 'error',
         text1: 'Phone number must be exactly 10 digits.',
@@ -88,7 +95,7 @@ const Login = () => {
   return (
     <WrapperComponent>
       <KeyboardAwareScrollView>
-        <View style={{marginHorizontal: 20}}>
+        <View style={{ marginHorizontal: 20 }}>
           <Text style={styles.logIn}>Log In</Text>
           <Text style={styles.getthe}>
             Get the opportunity to stay that you dream of at an affordable price
@@ -116,7 +123,7 @@ const Login = () => {
         onPress={() => hdLogin()}
         loading={loading}
         customStyle={{
-          marginBottom:BOTTOM_PADDING_SPACE
+          marginBottom: BOTTOM_PADDING_SPACE
         }}
       />
     </WrapperComponent>

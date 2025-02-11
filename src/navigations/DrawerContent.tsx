@@ -19,11 +19,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppDispatch, RootState } from '../redux/store';
 import { getProfile } from '../redux/profile.slice';
+import { deviceWidth } from '../utils/utli';
 
 const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  // console.log('inside usertEMPPP', JSON.stringify(userTemp));
+
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -66,17 +69,27 @@ const DrawerContent = () => {
               Platform.OS === 'ios' ? insets.top + 5 : insets.top + 10,
           },
         ]}>
+        {/* <Image
+          source={userTemp?.data?.profileImage !== "" ? { uri: userTemp.data.profileImage } : require('../assets/Icons/homieLogo.png')}
+          style={styles.headerImage}
+        /> */}
+
         <Image
-          source={userTemp?.data?.profileImage ? { uri: userTemp.data.profileImage } : require('../assets/Icons/homieLogo.png')}
+          source={
+            userTemp?.data?.profileImage && userTemp.data.profileImage !== ""
+              ? { uri: userTemp.data.profileImage }
+              : Img.newProfile 
+          }
           style={styles.headerImage}
         />
+
 
         {/* <Image source={Img.profileImg} style={styles.headerImage} /> */}
         <View style={{ marginHorizontal: 10, marginVertical: 10 }}>
           {userTemp && (
             <View>
               <>
-                <Text style={styles.profileName}>{userTemp?.data?.name}</Text>
+                <Text style={[styles.profileName,{width:deviceWidth * 0.6}]}>{userTemp?.data?.name}</Text>
 
                 {userTemp?.data?.email && <Text style={[styles.profileEmail, { paddingTop: 5 }]}>
                   {userTemp?.data?.email}
@@ -149,6 +162,19 @@ const DrawerContent = () => {
         }>
         <View style={styles.itemIconConatiner}>
           <Text style={styles.drawerItemText}>Contact Us </Text>
+          <View style={{ marginLeft: 'auto' }}>
+            <Image source={Img.rightIcon} style={styles.rightIcon} />
+          </View>
+        </View>
+        <View style={styles.emptyBorderContainer} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.drawerItem}
+        onPress={() =>
+          navigation.navigate('StaticContentNavigator', { screen: 'Faq' })
+        }>
+        <View style={styles.itemIconConatiner}>
+          <Text style={styles.drawerItemText}>FAQ </Text>
           <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.rightIcon} style={styles.rightIcon} />
           </View>

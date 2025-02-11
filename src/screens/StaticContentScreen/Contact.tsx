@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {Img} from '../../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
@@ -24,20 +24,22 @@ const Contact = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
+  const[staticContentData, setStaticContentData] = React.useState<any>(null);
+   const [loading, setLoading] = useState<boolean>(false);
 
   React.useEffect(() => {
     // Fetch contact data when the component mounts
     getContactDetails();
   }, []);
 
-  const staticContentData = useSelector(
-    (state: RootState) => state.staticContent.contactData,
-  );
   console.log('contactdata', staticContentData);
 
   const getContactDetails = async () => {
     try {
-      await dispatch(getcontact()).unwrap();
+     const response = await dispatch(getcontact()).unwrap();
+     console.log('responseeee',JSON.stringify(response?.response?.data[0]));
+     setStaticContentData(response?.response?.data[0])
+     
     } catch (err) {
       console.log('Error fetching contact content:', err);
     }
@@ -45,7 +47,7 @@ const Contact = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle={'light-content'} translucent={true} />
+      <StatusBar barStyle={'dark-content'} translucent={true} />
       <LinearGradient
         colors={['#010101', '#484848']}
         style={styles.linearGradient}>
@@ -70,12 +72,11 @@ const Contact = () => {
         </View>
       </LinearGradient>
       <View style={styles.subcontainer}>
-        {staticContentData?.data?.length > 0 ? (
+        {staticContentData  ? (
           <ContactDetail
-            title={staticContentData.data[0].title}
+            title={staticContentData?.title}
             message={
-              staticContentData.data[0].description ||
-              'No description available'
+              staticContentData?.description
             }
             imageSource={Img.help}
           />

@@ -59,7 +59,7 @@ const Header = () => {
               Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
           },
         ]}>
-        <TouchableOpacity
+        <TouchableOpacity hitSlop={{ top: 20, bottom: 20, left: 30, right: 30 }} 
           style={{marginHorizontal: 15}}
           onPress={() => handleMenuPress()}>
           <Image source={Img.menu} style={styles.menu} />

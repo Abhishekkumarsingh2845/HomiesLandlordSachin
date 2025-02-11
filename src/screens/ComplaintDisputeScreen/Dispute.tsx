@@ -43,7 +43,8 @@ const Disputes = () => {
             styles.header,
             {
               paddingTop:
-                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 10,
+
             },
           ]}>
           <TouchableOpacity
@@ -60,7 +61,7 @@ const Disputes = () => {
         </View>
       </LinearGradient>
 
-      <View style={{marginTop: 25}}>
+      {/* <View style={{marginTop: 25}}>
         <TextInput style={styles.input} placeholder="Find Hostel" />
         <View style={styles.absView}>
           <Image
@@ -74,7 +75,7 @@ const Disputes = () => {
             style={{width: 24, height: 24, resizeMode: 'contain'}}
           />
         </View>
-      </View>
+      </View> */}
       <Disputecard />
 
       <View

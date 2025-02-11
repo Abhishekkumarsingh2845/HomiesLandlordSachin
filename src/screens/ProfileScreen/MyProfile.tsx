@@ -348,7 +348,7 @@ const MyProfile = () => {
               <Image
                 source={Img.cancel}
                 style={styles.closeIcon}
-              />
+              />``
             </TouchableOpacity>
             <Text style={styles.modalText}>Select Image  </Text>
             <TouchableOpacity style={styles.btn} onPress={() => chooseCamera()}>

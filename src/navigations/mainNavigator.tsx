@@ -16,7 +16,7 @@ const Drawer = createDrawerNavigator();
 
 const MainNavigation = () => {
 
-    console.log("--GLOCAL STORE STATE---->", Store.getState());
+    // console.log("--GLOCAL STORE STATE---->", Store.getState());
 
     return (
 
