@@ -154,8 +154,6 @@ const Food = () => {
           </View>
       </View>
       <FoodCard />
-
-
       
     </View>
   );

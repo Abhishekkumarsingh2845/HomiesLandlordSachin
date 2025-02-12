@@ -12,12 +12,12 @@ import { getPropertyList } from '../../redux/property.slice/networks'
 
 const UserManagement = () => {
     const insets = useSafeAreaInsets();
-
-
-
       const [leadRequests, setLeadRequests] = useState([]);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState(null);
+      const [searchQuery, setSearchQuery] = useState(""); // Track search query
+      const [filteredData, setFilteredData] = useState([]); // Filtered data based on search
+  
     
       useEffect(() => {
         const fetchPropertyList = async () => {
@@ -39,6 +39,22 @@ const UserManagement = () => {
         fetchPropertyList();
       }, []);
       
+      useEffect(() => {
+        if (searchQuery) {
+            const filtered = leadRequests.filter(item => 
+                item?.owner_name.toLowerCase().includes(searchQuery.toLowerCase()) // Search by property name or owner name
+            );
+            setFilteredData(filtered);
+        } else {
+            setFilteredData(leadRequests); 
+        }
+    }, [searchQuery, leadRequests]);
+
+
+
+      const handleNavigation = () => {
+        navigation.navigate('AddUserScreen');
+      };
 
     const renderItem = ({item}) => {
         return (
@@ -120,8 +136,9 @@ const UserManagement = () => {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40
                 }]}>
                     <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        onPress={() => navigation.goBack()}
-                    >
+                          onPress={() =>
+                            navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+                          }>
                         <Image
                             source={Img.goback}
                             style={styles.menu}
@@ -139,6 +156,9 @@ const UserManagement = () => {
                 <TextInput
                     style={styles.input}
                     placeholder='Find Hostel'
+                    value={searchQuery}
+                    onChangeText={text => setSearchQuery(text)} 
+                
                 />
                 <View style={styles.absView}>
                     <Image
@@ -166,9 +186,10 @@ const UserManagement = () => {
             <View style={{ position: "absolute", bottom: 20, width: "100%", alignItems: "center" }}>
                 <PrimaryBtn
                     txt="Add Users"
-                    destination="AddUserScreen"
+                    // destination="AddUserScreen"
                     clr={Color.white}
                     bgcolor={Color.primary}
+                    onPress={() => handleNavigation()}
 
                 />
             </View>

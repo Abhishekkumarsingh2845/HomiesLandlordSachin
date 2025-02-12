@@ -141,6 +141,13 @@ export interface IUserProfile {
     warden_name: string;
     warden_phone: string;
   }
+
+
+  export interface foodData {
+    propertyId: string; // Property identifier
+    week: string;       // Week parameter (e.g., 'Mon', 'Tue', etc.)
+  }
+  
   
   export interface PropertyData {
     property_logo: string;
@@ -164,5 +171,10 @@ export interface IUserProfile {
     uploded_document: string[];
     description: string;
   }
-  
+  export interface addUserAndAssignProperty{
+    name:string,
+    assignProperty:string,
+    email:string,
+    createdBy:string
+  }
   

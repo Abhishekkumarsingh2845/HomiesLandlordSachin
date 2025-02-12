@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {Color} from '../../utils/colors';
 import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
@@ -17,12 +17,96 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
+import { viewOneLeaveRequest } from '../../redux/property.slice/networks';
 
-const PropertyLeaveRequest = () => {
+const PropertyLeaveRequest = ({ route }) => {
   const insets = useSafeAreaInsets();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [viewOneData, setViewOneData] = useState(null);
+
   const navigation = useNavigation();
+  const { leaveId } = route.params; 
+
+
+
+  useEffect(() => {
+    if (leaveId) {
+      console.log('Leave ID:', leaveId);
+      viewOneLeave();
+    }
+  }, [leaveId]); 
+
+  
+
+  const viewOneLeave = async () => {
+    if (!leaveId) {
+      console.log('Complaint ID is missing');
+      return;
+    }
+  
+    setLoading(true); 
+  
+    try {
+      const response = await viewOneLeaveRequest(leaveId); 
+      setViewOneData(response.response);
+      const data = response.response[0];  // First item in the array
+
+      if (data && data.userDetails && data.userDetails.name) {
+      console.log("User name from the response:", data.userDetails.name);  // Logging the name
+    } else {
+      console.log("No name field found in the response");
+    }
+  
+      setViewOneData(data);  // Setting the data to state
+      console.log("testetstetstetst", data.userDetails.name);  
+      
+      setLoading(false); 
+  
+    } catch (err) {
+      setError('Error fetching complaint');
+      setLoading(false);
+      console.log('Error fetching complaint:', err);
+    }
+  };
+  
+  const handleAccept = async () => {
+    try {
+      const response = await updateUserLeaveRequest("678f46bb878539c42c7afaa1", "accepted", "Leave granted");
+
+      if (response.status === 200) {
+        navigation.navigate('HomeNavigator', {
+          screen: 'RentedUser',
+        });
+      } else {
+        // Handle error or failure if needed
+        console.log("Error in accepting leave request");
+      }
+    } catch (error) {
+      console.error('Error while accepting leave request:', error);
+    }
+  };
+
+  const handleReject = async () => {
+    try {
+      const response = await updateUserLeaveRequest("678f4b11a4db57dbb1ee1b06", "rejected", "Your payment is pending");
+      if (response.status === 200) {
+        navigation.navigate('HomeNavigator', {
+          screen: 'Rejection',
+        });
+      } else {
+        // Handle error or failure if needed
+        console.log("Error in rejecting leave request");
+      }
+    } catch (error) {
+      console.error('Error while rejecting leave request:', error);
+    }
+  };
+  
 
   return (
+
+    
     <View style={styles.container}>
       <StatusBar
         backgroundColor={'transparent'}
@@ -47,6 +131,7 @@ const PropertyLeaveRequest = () => {
           </TouchableOpacity>
           <View>
             <Text style={styles.leadTxt}>Property Leave Request</Text>
+
           </View>
         </View>
       </LinearGradient>
@@ -54,17 +139,28 @@ const PropertyLeaveRequest = () => {
         <Image source={Img.userImage} style={styles.user} />
       </View>
       <View>
-        <Text style={styles.Daniela}>Daniela Chikitani</Text>
+        
+      {viewOneData && viewOneData.userDetails && (
+          <Text style={styles.Daniela}>{viewOneData.userDetails.name}</Text>
+        )}
+        
         <Text style={styles.Daniela}>Due Amount : 450/-</Text>
+  
+
       </View>
+      
       <View style={styles.subContent}>
+
         <View>
           <Text style={styles.emails}>Jack@gmail.com +1 675 443 22</Text>
+          
+          
         </View>
       </View>
       <View style={styles.borderView} />
       <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
         <Text style={styles.doc}>Property Details</Text>
+
         <Text style={styles.email}>ID : 9776543</Text>
         <Text style={styles.email}>Name : Stanza Living Hostel</Text>
         <Text style={styles.email}>Type : Hostel</Text>
@@ -118,20 +214,12 @@ const PropertyLeaveRequest = () => {
         }}>
         <TouchableOpacity
           style={styles.acceptButton}
-          onPress={() =>
-            navigation.navigate('HomeNavigator', {
-              screen: 'RentedUser',
-            })
-          }>
+          onPress={handleAccept}>
           <Text style={styles.buttonText1}>Accept</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.rejectButton}
-          onPress={() =>
-            navigation.navigate('HomeNavigator', {
-              screen: 'Rejection',
-            })
-          }>
+          onPress={handleReject}>
           <Text style={styles.buttonText}>Reject</Text>
         </TouchableOpacity>
       </View>

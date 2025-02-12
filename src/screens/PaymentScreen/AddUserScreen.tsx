@@ -11,6 +11,10 @@ import Amenity from '../../components/Amenity';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Wifi from 'react-native-vector-icons/FontAwesome5';
 import Pool from 'react-native-vector-icons/MaterialIcons';
+import Toast from 'react-native-toast-message';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../redux/store';
+import { assignPropertys } from '../../redux/property.slice/networks';
 
 const AddUserScreen = () => {
     const insets = useSafeAreaInsets();
@@ -34,6 +38,80 @@ const AddUserScreen = () => {
     ];
 
     const [deopvisible, setDropIsVisible] = useState(false);
+
+    const dispatch = useDispatch<AppDispatch>();
+    const [loading, setloading] = useState<boolean>(false);
+  
+  
+    
+    const [name, setName] = useState('');
+    const [assignProperty, setassignProperty] = useState('');
+    const [email, setemail] = useState('');
+    const [createdBy] = useState('LandLord');
+
+     const hdAssigin = async () => {
+        const regex = /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/
+        const locRegex = /^[a-zA-Z\s'-]{2,50}$/;
+        const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
+    
+        // if (!name || !email ) {
+        //   Toast.show({
+        //     type: 'error',
+        //     text1: 'Please fill in all fields',
+        //   });
+        //   return;
+        // }
+        // else if (!nameRegex.test(name)){
+        //   Toast.show({
+        //     type: 'error',
+        //     text1: 'Please enter valid name',
+        //   });
+        //   return;
+        // }
+        // else if (!regex.test(email)){
+        //   Toast.show({
+        //     type: 'error',
+        //     text1: 'Please enter valid email address',
+        //   });
+        //   return;
+        // }
+       
+        try {
+          setloading(true);
+          const response = await dispatch(
+            assignPropertys({
+                assignProperty,
+              name,
+              createdBy,
+              email,
+            }),
+          ).unwrap();
+          setloading(false);
+    
+          console.log('Response:', JSON.stringify(response));
+    
+          if (response?.status === true) {
+            Toast.show({
+              type: 'success',
+              text1: 'Account created successfully!',
+            });
+            // handleNavigation();
+          } else {
+            Toast.show({
+              type: 'error',
+              text1:
+                response?.message || 'An error occurred. Please try again later.',
+            });
+          }
+        } catch (error) {
+          console.log('Error during sign up:', error);
+          Toast.show({
+            type: 'error',
+            text1: 'An error occurred. Please try again later.',
+          });
+        }
+      };
+    
     return (
         <View style={styles.container}>
             <StatusBar
@@ -66,7 +144,8 @@ const AddUserScreen = () => {
                 keyboardShouldPersistTaps="handled">
                 <View>
                     <Text style={styles.name} >Full Name</Text>
-                    <TextInput style={styles.input} placeholder="Full Name" />
+                    <TextInput style={styles.input} onChangeText={setName}
+                    placeholder="Full Name" />
                 </View>
                 <View>
                     <Text style={styles.name}>Phone Number</Text>
@@ -273,6 +352,8 @@ const AddUserScreen = () => {
                         destination=""
                         clr={Color.white}
                         bgcolor={Color.primary}
+                        onPress={() => hdAssigin()}
+
                     />
                 </View>
 

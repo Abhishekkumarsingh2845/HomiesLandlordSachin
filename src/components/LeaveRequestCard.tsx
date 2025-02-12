@@ -1,11 +1,12 @@
 import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Color } from '../utils/colors'
 import { Img } from '../utils/ImagePath'
 import LinearGradient from 'react-native-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FontText } from '../utils/CustomFont'
 import { useNavigation } from '@react-navigation/native'
+import { propertyLeaveRequest } from '../redux/property.slice/networks'
 
 
 interface CustomCheckboxProps {
@@ -27,51 +28,32 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
 
 
 const LeaveRequestCard = () => {
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets()
 
-  const data = [
-    {
-      id: 1,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543'
-    },
-    {
-      id: 2,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543'
-    },
-    {
-      id: 3,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543'
-    },
-    {
-      id: 4,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543'
-    },
-  ]
 
-  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [leadRequests, setLeadRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    const fetchLeadRequests = async () => {
+      try {
+        const response = await propertyLeaveRequest(
+          "requested"
+        );
+                  setLeadRequests(response.response);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch lead requests');
+        setLoading(false);
+      }
+    };
+
+    fetchLeadRequests();
+  }, []);
+
 
   const handleMenuOption = (option: string) => {
     setSelectedOption(option);
@@ -91,18 +73,29 @@ const LeaveRequestCard = () => {
     // }
   };
 
-  const rendetItem = (item: any) => {
+  const renderItem = ({ item }: any) => {
+    const user = item.userDetails;  // Get user details
+    const leaveId = item._id; 
+    console.log("leaveIdleaveIdleaveId",leaveId)
     return (
-      <View style={styles.itemContainer}>
+      
+      <TouchableOpacity style={styles.itemContainer}
+      onPress={() =>
+        navigation.navigate('PropertyLeaveRequest', {
+          leaveId: leaveId, 
+        })
+
+        }>
+          
+        
         <View style={{ columnGap: 10 }}>
           <View style={{ flexDirection: 'row', paddingHorizontal: 10 }}>
             <Image source={item?.img} style={styles.img} />
             <View>
 
 
-
               <View style={{ marginLeft: 15, flexDirection: 'row', width: '88%' }}>
-                <Text style={styles.name}>{item?.name}</Text>
+                <Text style={styles.name}>{user?.name}</Text>
                 <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
                   <TouchableOpacity style={{ marginLeft: 'auto' }} onPress={() => {
                     setSelectedItemId(item.id);
@@ -110,7 +103,7 @@ const LeaveRequestCard = () => {
                   }}>
                     <Image source={Img.dot} style={styles.image} />
                   </TouchableOpacity>
-                  {(selectedItemId === item?.id && showOptions) &&
+                  {/* {(selectedItemId === item?.id && showOptions) &&
                     <View style={styles.optionsMenu}>
                       <View style={styles.checkboxContainer}>
                         <CustomCheckbox
@@ -124,7 +117,7 @@ const LeaveRequestCard = () => {
                           label="Edit"
                         />
                       </View>
-                    </View>}
+                    </View>} */}
                 </View>
               </View>
 
@@ -146,8 +139,8 @@ const LeaveRequestCard = () => {
                     source={Img.call}
                     style={[styles.callImg, { tintColor: Color.black }]}
                   />
-                  <Text style={styles.phone}>{item?.phone}</Text>
-                </View>
+                  <Text style={styles.phone}>{user?.phone}</Text>
+                  </View>
                 <View style={{}}>
                   <View
                     style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -155,7 +148,7 @@ const LeaveRequestCard = () => {
                       source={Img.email}
                       style={[styles.callImg, { tintColor: Color.black }]}
                     />
-                    <Text style={styles.phone}>{item?.email}</Text>
+                  <Text style={styles.phone}>{user?.email}</Text>
                   </View>
                 </View>
               </View>
@@ -175,12 +168,12 @@ const LeaveRequestCard = () => {
                     source={Img.hotel}
                     style={[styles.hotel, { tintColor: Color.black }]}
                   />
-                  <Text style={[styles.phone, { marginStart: 5 }, { justifyContent: "center" }]}>{item?.hotel}</Text>
+                  <Text style={[styles.phone, { marginStart: 5 }, { justifyContent: "center" }]}>{user?.email}</Text>
                 </View>
                 <View
                   style={{ flexDirection: 'row', alignItems: 'center', width: "50%" }}>
                   <Image source={Img.type} style={styles.person} />
-                  <Text style={[styles.phone, { marginStart: 5 }]}>{item?.person}</Text>
+                  <Text style={[styles.phone, { marginStart: 5 }]}>{user?.email}</Text>
                 </View>
               </View>
 
@@ -189,10 +182,17 @@ const LeaveRequestCard = () => {
             </View>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   }
   const navigation = useNavigation();
+  if (loading) {
+    return <Text>Loading...</Text>;  // Or a spinner
+  }
+
+  if (error) {
+    return <Text>{error}</Text>;
+  }
   return (
     <View style={styles.container}>
       <StatusBar
@@ -201,15 +201,12 @@ const LeaveRequestCard = () => {
         translucent={true}
       />
       <FlatList
-        contentContainerStyle={{ marginHorizontal: 20, marginTop: 20 }}
-        showsVerticalScrollIndicator={false}
-        data={data}
-        renderItem={({ item }) => rendetItem(item)}
-        keyExtractor={(item) => item.id?.toString()}
-        ItemSeparatorComponent={() => <View style={{
-          paddingVertical
-            : 13
-        }} />}
+            contentContainerStyle={{ marginHorizontal: 20, marginTop: 20 }}
+            showsVerticalScrollIndicator={false}
+            data={leadRequests}
+            renderItem={renderItem}  // Make sure to pass item as a prop
+            keyExtractor={(item) => item._id.toString()}  // Use _id as the key
+            ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}
       />
     </View>
   )

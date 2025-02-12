@@ -8,62 +8,88 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {Color} from '../utils/colors';
 import {Img} from '../utils/ImagePath';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
+import { propertyLeaveRequest } from '../redux/property.slice/networks';
+
+
+interface CustomCheckboxProps {
+  isChecked: boolean;
+  onToggle: () => void;
+  label: string;
+}
+
+const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
+  return (
+    <TouchableOpacity style={styles.checkboxContainerr} onPress={onToggle}>
+      <View style={[styles.checkbox, isChecked && styles.checked]}>
+        {isChecked && <Image source={Img.check} style={{ width: 12, height: 12 }} />}
+      </View>
+      <Text style={styles.checkboxText}>{label}</Text>
+    </TouchableOpacity>
+  );
+};
+
 
 const RentedCard = () => {
   const insets = useSafeAreaInsets();
+    const [leadRequests, setLeadRequests] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+      const [showOptions, setShowOptions] = useState(false);
+      const [selectedOption, setSelectedOption] = useState<string | null>(null);
+    useEffect(() => {
+      const fetchLeadRequests = async () => {
+        try {
+          const response = await propertyLeaveRequest(
+            "rented"
+          );
+                    setLeadRequests(response.response);
+          setLoading(false);
+        } catch (err) {
+          setError('Failed to fetch lead requests');
+          setLoading(false);
+        }
+      };
+  
+      fetchLeadRequests();
+    }, []);
+    interface CustomCheckboxProps {
+  isChecked: boolean;
+  onToggle: () => void;
+  label: string;
+}
 
-  const data = [
-    {
-      id: 1,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543',
-    },
-    {
-      id: 1,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543',
-    },
-    {
-      id: 1,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543',
-    },
-    {
-      id: 1,
-      name: 'Daniela Chikitani',
-      phone: '+463 634 6774',
-      email: 'daniela@gmail.com',
-      img: Img.leadUser,
-      hotel: 'Asteria Hostel',
-      person: 'Id:9776543',
-    },
-  ];
-
+  
+    const handleMenuOption = (option: string) => {
+      setSelectedOption(option);
+      setShowOptions(false);
+      // switch (option) {
+      //   case 'Delete':
+      //     setIsModalVisible(!isModalVisible);
+      //     break;
+      //   case 'Edit':
+      //     navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
+      //     break;
+      //   case 'Property Full':
+      //     navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
+      //     break;
+      //   default:
+      //     break;
+      // }
+    };
   const rendetItem = (item: any) => {
+    const user = item.userDetails;  
+
     return (
       <TouchableOpacity
         style={styles.itemContainer}
-        onPress={() =>
-          navigation.navigate('PropertyLeaveRequest', {user: item})
-        }>
+      >
         {' '}
         <View>
           <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
@@ -71,10 +97,30 @@ const RentedCard = () => {
             <View>
               <View
                 style={{marginLeft: 15, flexDirection: 'row', width: '88%'}}>
-                <Text style={styles.name}>{item?.name}</Text>
-                <View style={{marginLeft: 'auto'}}>
-                  <Image source={Img.dot} style={styles.image} />
-                </View>
+                <Text style={styles.name}>{user?.name}</Text>
+                <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
+                                  <TouchableOpacity style={{ marginLeft: 'auto' }} onPress={() => {
+                                    setSelectedItemId(item.id);
+                                    setShowOptions(!showOptions);
+                                  }}>
+                                    <Image source={Img.dot} style={styles.image} />
+                                  </TouchableOpacity>
+                                  {(selectedItemId === item?.id && showOptions) &&
+                                    <View style={styles.optionsMenu}>
+                                      <View style={styles.checkboxContainer}>
+                                        <CustomCheckbox
+                                          isChecked={selectedOption === 'Delete'}
+                                          onToggle={() => handleMenuOption('Delete')}
+                                          label="Delete"
+                                        />
+                                        <CustomCheckbox
+                                          isChecked={selectedOption === 'Edit'}
+                                          onToggle={() => handleMenuOption('Edit')}
+                                          label="Edit"
+                                        />
+                                      </View>
+                                    </View>}
+                                </View>
               </View>
 
               <View
@@ -91,7 +137,7 @@ const RentedCard = () => {
                     source={Img.call}
                     style={[styles.callImg, {tintColor: Color.black}]}
                   />
-                  <Text style={styles.phone}>{item?.phone}</Text>
+                  <Text style={styles.phone}>{user?.phone}</Text>
                 </View>
                 <View style={{}}>
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -99,7 +145,7 @@ const RentedCard = () => {
                       source={Img.email}
                       style={[styles.callImg, {tintColor: Color.black}]}
                     />
-                    <Text style={styles.phone}>{item?.email}</Text>
+                    <Text style={styles.phone}>{user?.email}</Text>
                   </View>
                 </View>
               </View>
@@ -129,7 +175,7 @@ const RentedCard = () => {
                       {marginStart: 5},
                       {justifyContent: 'center'},
                     ]}>
-                    {item?.hotel}
+                    {user?.name}
                   </Text>
                 </View>
                 <View
@@ -140,7 +186,7 @@ const RentedCard = () => {
                   }}>
                   <Image source={Img.type} style={styles.person} />
                   <Text style={[styles.phone, {marginStart: 5}]}>
-                    {item?.person}
+                    {user?.email}
                   </Text>
                 </View>
               </View>
@@ -167,7 +213,7 @@ const RentedCard = () => {
       <FlatList
         contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
         showsVerticalScrollIndicator={false}
-        data={data}
+        data={leadRequests}
         renderItem={({item}) => rendetItem(item)}
         keyExtractor={item => item.id?.toString()}
         ItemSeparatorComponent={() => (
@@ -310,5 +356,53 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     resizeMode: 'contain',
+  },
+
+  optionsMenu: {
+    zIndex: 1,
+    position: 'absolute',
+    left: -100,
+    top: 15,
+    backgroundColor: Color.white,
+    borderRadius: 10,
+    paddingHorizontal: 20,
+    // padding: 20,
+    width: 130,
+    elevation: 2
+  },
+  checkboxContainer: {
+    marginVertical: 10,
+  },
+  checkboxContainerr: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 5,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checked: {
+    backgroundColor: Color.btnclr,
+  },
+  innerCheckbox: {
+    width: 12,
+    height: 12,
+    borderRadius: 3,
+    backgroundColor: Color.white,
+  },
+  checkboxText: {
+    fontSize: 14,
+    marginLeft: 10,
+    fontFamily: FontText.light,
+    color: Color.clr73,
+    letterSpacing: 0.1,
+    fontWeight: '500',
+
   },
 });
