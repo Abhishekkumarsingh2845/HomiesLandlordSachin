@@ -37,3 +37,26 @@ export const getPropertyFood = async (body: foodData): Promise<ServiceResponse<g
     return catchHandling(error);
   }
 };
+
+
+export const updatePropertyFood = async (body: {
+  propertyId: string;
+  week: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  foodItems: string[];
+}): Promise<ServiceResponse<any>> => {
+  try {
+    const response = await Endpoint.post('/updatePropertyFood', body);
+
+    return {
+      status: response.data.success, // Assuming `success` is a boolean indicating success
+      message: response.data.message, // API response message
+      response: response.data.data, // The actual data from the response
+    };
+  } catch (error) {
+    console.log(error, 'error');
+    return catchHandling(error);
+  }
+};

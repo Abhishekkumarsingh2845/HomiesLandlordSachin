@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { StatusBar } from 'react-native'; // Import StatusBar
+import { ActivityIndicator, StatusBar } from 'react-native'; // Import StatusBar
 import { Color } from '../../utils/colors';
 import { Platform } from 'react-native';
 import { FontText } from '../../utils/CustomFont'
@@ -13,28 +13,69 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { deviceWidth } from '../../utils/utli';
 import { foodData } from '../../Interfaces/interface';
 import { getPropertyFood } from '../../redux/food.slice/networks';
+import { ScrollView, TextInput } from 'react-native-gesture-handler';
+import RBSheet from 'react-native-raw-bottom-sheet';
+import { getPropertyList } from '../../redux/property.slice/networks';
 
-
-const data = [
-  { label: 'Royal PG5, Gurgaon', value: '1' },
-  
+const mealOptions = [
+  { id: 1, label: 'Breakfast' },
+  { id: 2, label: 'Lunch' },
+  { id: 3, label: 'Dinner' },
+  { id: 4, label: 'Snacks' },
 ];
 
 const Food = () => {
+    const bottomSheetRef = useRef(null);
+  
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
   const [selectedDay, setSelectedDay] = useState<string | null>(null);  
   const [value, setValue] = useState(null);
     const [isFocus, setIsFocus] = useState(false);
     const [foodData, setFoodData] = useState<any[]>([]);  // Store food data
- 
+    const [selectedOption, setSelectedOption] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+       const [leadRequests, setLeadRequests] = useState([]);
+       const [selectedId, setSelectedId] = useState(null);
+
+
+
+
+    useEffect(() => {
+            const fetchPropertyList = async () => {
+              try {
+                const response = await getPropertyList();
+                console.log('API Response:', response); // Log the full response
+                if (response?.response) {
+                  setLeadRequests(response.response);
+                  console.log("asdf",response.response[0].property_name)
+
+                } else {
+                  setError('Invalid response structure');
+                }
+                setLoading(false);
+              } catch (err) {
+                setError('Failed to fetch lead requests');
+                setLoading(false);
+              }
+            };
+          
+            fetchPropertyList();
+          }, []);
+          useEffect(() => {
+            console.log('Selected ID:', selectedId);
+          }, [selectedId]);
+          
 
     const fetchFoodData = async (propertyId: string, week: string) => {
       const body: foodData = { propertyId, week };
       try {
         const response = await getPropertyFood(body);
+        console.log('respomnseee',JSON.stringify(response));
+        
         if (response.status) {
-          setFoodData(response.response);  // Assuming the response.data contains the food data
+          setFoodData(response.response);  
         } else {
           console.error('Failed to fetch food data');
         }
@@ -43,11 +84,13 @@ const Food = () => {
       }
     };
   
+
     useEffect(() => {
-      if (selectedDay) {
-        fetchFoodData('6773a25f51be0fa4b0c3d953', selectedDay);
+      if (selectedId && selectedDay) {
+        fetchFoodData(selectedId, selectedDay);
       }
-    }, [selectedDay]);
+    }, [selectedId, selectedDay]); // Runs when `selectedId` or `selectedDay` changes
+    
 
     const renderLabel = () => {
       if (value || isFocus) {
@@ -63,6 +106,10 @@ const Food = () => {
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
+
+  
+  
+
   const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat','Sun',];
 
   return (
@@ -88,8 +135,13 @@ const Food = () => {
           </View>
           <View>
             <View>
-              <Text style={styles.headtext}>Hi Mr. John Smith</Text>
-              <Dropdown
+            <Text style={styles.headtext}>Hi Mr. John Smith</Text>
+             <TouchableOpacity
+                    onPress={() => bottomSheetRef.current.open()}>
+<Text>{leadRequests[0]?.property_name ?? "No Name"} + " Add Meal"</Text>
+
+</TouchableOpacity>
+               {/* <Dropdown 
                 style={[
                   styles.dropdown,
                   isFocus && {borderColor: 'blue'},
@@ -120,8 +172,8 @@ const Food = () => {
                     style={styles.loc}
                     resizeMode="contain"
                   />
-                )}
-              />
+                )} */}
+              
             </View>
           </View>
           <View style={{marginLeft: 'auto'}}>
@@ -133,7 +185,7 @@ const Food = () => {
 
 
 
-      <TabLayouts />
+      {/* <TabLayouts /> */}
 
       <View style={styles.containers}>
           <View style={styles.tabsBackground}>
@@ -153,9 +205,63 @@ const Food = () => {
             ))}
           </View>
       </View>
-      <FoodCard />
-      
+      <FoodCard foodData={foodData} />
+      <RBSheet
+        ref={bottomSheetRef}
+        height={400}
+        closeOnDragDown={true}
+        customStyles={{ container: styles.bottomSheet }}
+      >
+        <ScrollView contentContainerStyle={styles.sheetContent}>
+     
+
+          {/* 🔄 Show Loading State */}
+          {loading ? (
+            <ActivityIndicator size="large" color="#007bff" />
+          ) : error ? (
+            <Text style={styles.errorText}>{error}</Text>
+          ) : (
+            // leadRequests.map((option) => (
+            //   <RadioButton
+            //     key={option.id}
+            //     label={option.label}
+            //     selected={selectedOption === option.id}
+            //     onPress={() => setSelectedOption(option.id)}
+            //   />
+            // ))
+            <View>
+            {leadRequests.map((property, index) => (
+              <TouchableOpacity
+                key={property._id}
+                style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 5 }}
+                onPress={() => setSelectedId(property._id)} // Ensure selection updates on press
+              >
+                <RadioButton
+                  value={property._id}
+                  status={selectedId === property._id ? 'checked' : 'unchecked'}
+                  onPress={() => setSelectedId(property._id)}
+                />
+                <Text>{property._id}</Text>
+                <Text>{leadRequests[0]?.property_name ?? "No Name"}</Text>
+
+
+              </TouchableOpacity>
+            ))}
+          </View>
+          )}
+
+        
+        </ScrollView>
+      </RBSheet>
     </View>
+  );
+};
+const RadioButton = ({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) => {
+  return (
+    <TouchableOpacity style={styles.radioContainer} onPress={onPress}>
+      <View style={[styles.radioCircle, selected && styles.radioSelected]} />
+      <Text style={styles.radioLabel}>{label}</Text>
+    </TouchableOpacity>
   );
 };
 
@@ -294,6 +400,8 @@ const styles = StyleSheet.create({
   newCardTextContainer: {
 
   },
+  bottomSheet: {borderTopLeftRadius: 15, borderTopRightRadius: 15, padding: 20},
+
   newCardTitle: {
     fontFamily: FontText.regular,
     fontSize: 16,
@@ -337,7 +445,8 @@ marginHorizontal:20,
 
 
   containers: {
-    marginHorizontal:deviceWidth*0.05
+    marginHorizontal:deviceWidth*0.05,
+    marginTop:15
 
   },
   tabContainers: {
@@ -381,7 +490,6 @@ marginHorizontal:20,
     fontSize: 18,
     fontWeight: 'bold',
   },
-
 
 
   dropdowns: {
@@ -439,7 +547,10 @@ marginHorizontal:20,
     fontFamily: FontText.regular,
     color: '#FEFEFE',
   },
-
+  radioContainer: { flexDirection: 'row', alignItems: 'center', marginVertical: 8 },
+  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#007bff', marginRight: 10 },
+  radioSelected: { backgroundColor: '#007bff' },
+  radioLabel: { fontSize: 16, color: '#000' },
 
 });
 
