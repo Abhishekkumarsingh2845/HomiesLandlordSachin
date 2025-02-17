@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import React, { useEffect, useRef, useState, } from 'react';
 
-import { useNavigation ,useRoute} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Wifi from 'react-native-vector-icons/FontAwesome5';
 import Pool from 'react-native-vector-icons/MaterialIcons';
@@ -34,8 +34,11 @@ interface PropertyDetailProps { }
 
 
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
-    const navigation = useNavigation();
     const route = useRoute(); // Access route to retrieve params
+    const { propertyDetail } = route.params;
+    // console.log(JSON.stringify(propertyDetail?.availableAmenities), 'insode routeparamsm');
+    const navigation = useNavigation();
+
     const [isSubCardVisible, setSubCardVisible] = useState<boolean>(false); // Default to false
     const bottomSheetRef = useRef<any>(null); // Reference for bottom sheet component
 
@@ -51,7 +54,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     const handleRequestSent = () => {
         console.log('Button Pressed!');
-        bottomSheetRef.current?.open(); 
+        bottomSheetRef.current?.open();
     };
     const insets = useSafeAreaInsets();
     return (
@@ -60,10 +63,13 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                 style={styles.linearGradient}>
                 <View style={[styles.header, {
                     paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-                        + 40
+                        + 15
                 }]}>
                     <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        onPress={() => navigation.goBack()}
+                        // onPress={() => navigation.goBack()}
+                        onPress={() => navigation.navigate('HomeNavigator', {
+                            screen: 'ManageProperty',
+                        })}
                     >
                         <Image
                             source={Img.goback}
@@ -87,64 +93,45 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
             </LinearGradient>
             <ScrollView>
                 <View style={styles.subcontainer}>
-                    <PropertyInfoCard />
+                    <PropertyInfoCard info={propertyDetail} />
                     <Text style={styles.amenttxt}>Amenities</Text>
                     <View style={styles.amenitycontainer}>
-                        <Amenity
+                        {propertyDetail?.availableAmenities?.length > 0 ? <Amenity
                             iconName="Wifi"
-                            txt={'Wifi'}
+                            txt={propertyDetail?.availableAmenities}
                             iconType={FontAwesome5}
                             icon={<Wifi name="wifi" size={16} color={'black'} />}
-                        />
-                        <Amenity
-                            txt={'Parking'}
-                            mrgnleft={5}
-                            icon={
-                                <Image
-                                    source={Img.parkingicon}
-                                    style={{ width: 25, height: 20, resizeMode: 'contain' }}
-                                />
-                            }
-                        />
-                        <Amenity
-                            txt={'Gym'}
-                            mrgnleft={5}
-                            icon={
-                                <Image
-                                    source={Img.gymicon}
-                                    style={{ width: 25, height: 20, resizeMode: 'contain' }}
-                                />
-                            }
-                        />
-                        <Amenity
-                            txt={'Pool'}
-                            mrgnleft={5}
-                            icon={<Pool name="pool" size={19} color={'black'} />}
-                        />
+                        /> :
+                            <>
+                                <View style={{ alignSelf: "center", justifyContent: "center" }}>
+                                    <Text style={{ fontFamily: FontText.light, fontSize: 16, textAlign: "center" }}>No Amenities yet!</Text>
+                                </View>
+
+                            </>}
                     </View>
                     <View style={{ paddingTop: 15 }}>
                         <Text style={styles.desc}>Description</Text>
                         <View style={styles.line}></View>
-                        <Text style={styles.dmgTxt}>If any item gets damaged, a charge of  extra ₹5000</Text>
+                        <Text style={styles.dmgTxt}>{propertyDetail?.description}</Text>
                     </View>
-                    <Sharing />
+                    <Sharing sharingData={propertyDetail} />
                     <Video />
                     <Text style={styles.neaerbytxt}>Near by Property </Text>
                     <NearLocationProperty />
 
-                    {isSubCardVisible &&<View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, }}>
-                                        <View>
-                                            <Text style={styles.overView}>Sub Landlord Details</Text>
-                                        </View>
-                                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                                        
-                                            <Image
-                                                source={Img.deleteImg}
-                                                style={styles.collapseImg}
-                                            />
-                                        </View>
-                                    </View>}
-                {isSubCardVisible && <SubCard />} 
+                    {isSubCardVisible && <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, }}>
+                        <View>
+                            <Text style={styles.overView}>Sub Landlord Details</Text>
+                        </View>
+                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+
+                            <Image
+                                source={Img.deleteImg}
+                                style={styles.collapseImg}
+                            />
+                        </View>
+                    </View>}
+                    {isSubCardVisible && <SubCard />}
 
 
                 </View>
@@ -157,11 +144,11 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         brdwdth={1.5}
                         mgntop={40}
                         mgnBtm={20}
-                        destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord'} }}
+                        destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
 
                     />
                 </View>
-            
+
             </ScrollView>
         </View>
     );
@@ -273,6 +260,6 @@ const styles = StyleSheet.create({
         width: 16,
         height: 16,
         resizeMode: "contain",
-        tintColor:'000000'
+        tintColor: '000000'
     },
 });

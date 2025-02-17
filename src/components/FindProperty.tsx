@@ -5,13 +5,10 @@ import { useNavigation } from '@react-navigation/native'
 import { FontText } from '../utils/CustomFont'
 import { Color } from '../utils/colors'
 import { MenuProvider } from 'react-native-popup-menu';
-import {
-    Menu,
-    MenuOptions,
-    MenuOption,
-    MenuTrigger,
-} from 'react-native-popup-menu';
-import { deviceWidth } from '../utils/utli'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '../redux/store'
+import { dellandlordProperty, landlordProperty } from '../redux/CreateProperty.slice'
+import Toast from 'react-native-toast-message'
 
 
 interface CustomCheckboxProps {
@@ -19,6 +16,16 @@ interface CustomCheckboxProps {
     onToggle: () => void;
     label: string;
 }
+
+interface Sharing {
+    sharingType: string;
+    rentPerPerson: RentPerPerson;
+    deposit: string;
+    _id: string;
+}
+
+// Define the type for the input array, which is an array of Sharing objects
+type SharingArray = Sharing[];
 
 const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
     return (
@@ -30,171 +37,180 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
         </TouchableOpacity>
     );
 };
-const FindProperty = () => {
+const FindProperty = ({ item }) => {
+    // console.log('itemmmmm,mcd', JSON.stringify(item));
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    const propData = useSelector(
+        (state: RootState) => state.CreateProperty.propertyData
+    );
+
     const navigation = useNavigation();
-    const data = [
-        {
-            id: 1,
-            name: 'Asteria Hostel',
-            sl: 'SL- Rohit Kumar',
-            rent: 'Rent - ₹5000/- ',
-            img: Img.hostel,
-            location: "Ram Nagar , NT 0872, Katraj",
-        },
-        {
-            id: 2,
-            name: 'Asteria Hostel',
-            sl: 'SL- Rohit Kumar',
-            rent: 'Rent - ₹5000/- ',
-            img: Img.hostel,
-            location: "Ram Nagar , NT 0872, Katraj",
-        },
-        {
-            id: 3,
-            name: 'Asteria Hostel',
-            sl: 'SL- Rohit Kumar',
-            rent: 'Rent - ₹5000/- ',
-            img: Img.hostel,
-            location: "Ram Nagar , NT 0872, Katraj",
-        },
-        {
-            id: 4,
-            name: 'Asteria Hostel',
-            sl: 'SL- Rohit Kumar',
-            rent: 'Rent - ₹5000/- ',
-            img: Img.hostel,
-            location: "Ram Nagar , NT 0872, Katraj",
-        },
-    ]
+
+    React.useEffect(() => {
+        const unsubscribe = navigation.addListener('focus', () => {
+            hdPropertyData();
+        });
+
+        return unsubscribe;
+    }, [navigation]);
+
+    const hdPropertyData = async () => {
+        const response = await dispatch(landlordProperty()).unwrap();
+
+    }
     const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
     const [showOptions, setShowOptions] = useState(false);
-    const [selectedOption, setSelectedOption] = useState<string | null>(null);
+    const [selectedOptions, setSelectedOptions] = useState<{ [key: string]: string | null }>({});
     const [modalVisible, setModalVisible] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+    const [itemToDelete, setItemToDelete] = useState<string | null>(null);
 
-    const handleMenuOption = (option: string) => {
-        setSelectedOption(option);
+    const handleMenuOption = (itemId: string, option: string) => {
+        setSelectedOptions(prev => ({ ...prev, [itemId]: option }));
         setShowOptions(false);
-        switch (option) {
-            case 'Delete':
-                setIsModalVisible(!isModalVisible);
-                break;
-            case 'Edit':
-                navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
-                break;
-            case 'Property Full':
-                navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
-                break;
-            default:
-                break;
+
+        if (option === 'Delete') {
+            setItemToDelete(itemId);
+            setIsModalVisible(!modalVisible);
+
+        } else if (option === 'Edit') {
+            navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
+        } else if (option === 'Property Full') {
+            navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
         }
     };
 
+    const handleDelete = async (id) => {
+        console.log('idididid', id);
+        const res = await dispatch(dellandlordProperty({
+            propertyId: id
+        })).unwrap();
+        console.log('response inside handleDelete', JSON.stringify(res));
+        if (res?.status === 200) {
+            Toast.show({
+                type: 'success',
+                text1: res?.message
+            })
+            setIsModalVisible(false);
+            hdPropertyData();
+        }
+        else if (res?.status === 404) {
+            Toast.show({
+                type: 'error',
+                text1: res?.message
+            })
+            return
+        }
+    };
 
+    const findMinRent = (sharingArr) => {
+        return sharingArr?.reduce((minRent, share) => {
+            const monthlyAC = parseFloat(share?.monthlyRent?.AC);
+            const monthlyNonAC = parseFloat(share?.monthlyRent?.nonAC);
+            const yearlyAC = parseFloat(share?.yearlyRent?.AC);
+            const yearlyNonAC = parseFloat(share?.yearlyRent?.nonAC);
 
-    const rendetItem = (item: any) => {
-        // console.log("item>>>", JSON.stringify(item));
+            const currentMin = Math.min(monthlyAC, monthlyNonAC, yearlyAC, yearlyNonAC);
 
-        return (
-            <>
-                <View style={styles.itemContainer}
-                // onPress={() => navigation.navigate('HomeNavigator', {
-                //     screen: 'UserDetails',
-                // })}
-                >
-                    <View style={{ flexDirection: 'row', alignItems: "center" }}>
-                        <View style={styles.imgContainer}>
-                            <Image
-                                source={item?.img}
-                                style={styles.img}
-                            />
+            return currentMin < minRent ? currentMin : minRent;
+        }, 0);
+    };
+
+    const minRent = findMinRent(item?.sharing);
+
+    return (
+
+        <>
+            <TouchableOpacity style={styles.itemContainer}
+                onPress={() =>
+                    navigation.navigate('PropertyNavigator', {
+                        screen: 'PropertyDetail',
+                        params: {
+                            propertyDetail: item, 
+                        },
+                    })
+                }
+
+            >
+                <View style={{ flexDirection: 'row', alignItems: "center" }}>
+                    <View style={styles.imgContainer}>
+                        <Image
+                            source={item?.img ? item?.img : require('../assets/images/hostel.png')}
+                            style={styles.img}
+                        />
+                    </View>
+                    <View>
+                        <View style={{ flexDirection: "row", alignItems: "center", width: '80%' }}>
+                            <Text style={styles.name}>{item?.property_name}</Text>
+                            <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        setSelectedItemId(item._id);
+                                        setShowOptions(!showOptions);
+                                    }}
+                                >
+                                    <Image source={Img.dot} style={styles.image} />
+                                </TouchableOpacity>
+                                {(selectedItemId === item?._id && showOptions) &&
+                                    <View style={styles.optionsMenu}>
+                                        <View style={styles.checkboxContainer}>
+                                            <CustomCheckbox
+                                                isChecked={selectedOptions[item._id] === 'Delete'}
+                                                onToggle={() => handleMenuOption(item._id, 'Delete')}
+                                                label="Delete"
+                                            />
+                                            <CustomCheckbox
+                                                isChecked={selectedOptions[item._id] === 'Edit'}
+                                                onToggle={() => handleMenuOption(item._id, 'Edit')}
+                                                label="Edit"
+                                            />
+                                            <CustomCheckbox
+                                                isChecked={selectedOptions[item._id] === 'Property Full'}
+                                                onToggle={() => handleMenuOption(item._id, 'Property Full')}
+                                                label="Property Full"
+                                            />
+                                        </View>
+                                    </View>}
+                            </View>
                         </View>
-                        <View>
-                            <View style={{ flexDirection: "row", alignItems: "center", width: '80%' }}>
-                                <Text style={styles.name}>{item?.name}</Text>
-                                <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
-                                    <TouchableOpacity
-                                        onPress={() => {
-                                            setSelectedItemId(item.id);
-                                            setShowOptions(!showOptions);
-                                        }}
-                                    >
-                                        <Image source={Img.dot} style={styles.image} />
-                                    </TouchableOpacity>
-                                    {(selectedItemId === item?.id && showOptions) &&
-                                        <View style={styles.optionsMenu}>
-                                            <View style={styles.checkboxContainer}>
-                                                <CustomCheckbox
-                                                    isChecked={selectedOption === 'Delete'}
-                                                    onToggle={() => handleMenuOption('Delete')}
-                                                    label="Delete"
-                                                />
-                                                <CustomCheckbox
-                                                    isChecked={selectedOption === 'Edit'}
-                                                    onToggle={() => handleMenuOption('Edit')}
-                                                    label="Edit"
-                                                />
-                                                <CustomCheckbox
-                                                    isChecked={selectedOption === 'Property Full'}
-                                                    onToggle={() => handleMenuOption('Property Full')}
-                                                    label="Property Full"
-                                                />
-                                            </View>
-                                        </View>}
-                                </View>
-                            </View>
 
-                            <View style={{ paddingVertical: 5 }}>
-                                <Text style={styles.phone}>{item?.location}</Text>
-                            </View>
-                            <View style={{ paddingBottom: 5 }}>
-                                <Text style={styles.phone}>{item?.rent}</Text>
-                            </View>
-                            <View style={{}}>
-                                <Text style={styles.sl}>{item?.sl}</Text>
-                            </View>
+                        <View style={{ paddingVertical: 5 }}>
+                            <Text style={styles.phone}>{item?.address}</Text>
+                        </View>
+                        <View style={{ paddingBottom: 5 }}>
+                            <Text style={styles.phone}>Rent - {minRent}/-</Text>
+                        </View>
+                        <View style={{}}>
+                            <Text style={styles.sl}>{item?.owner_name}</Text>
                         </View>
                     </View>
                 </View>
+            </TouchableOpacity>
 
-                <Modal
-                    animationType="slide"
-                    transparent={true}
-                    visible={isModalVisible}
-                    onRequestClose={() => {
-                        setIsModalVisible(!isModalVisible);
-                    }}>
-                    <View style={styles.centeredView}>
-                        <View style={styles.modalView}>
-                            <Text style={styles.modalText}>Are you sure you want to
-                                delete this property</Text>
-                            <View style={styles.btnContainer}>
-                                <TouchableOpacity style={styles.yesContainer} onPress={() => setIsModalVisible(!isModalVisible)}>
-                                    <Text style={styles.yes}>Yes</Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity style={styles.noContainer} onPress={() => setIsModalVisible(!isModalVisible)}>
-                                    <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
-                                </TouchableOpacity>
-                            </View>
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={isModalVisible}
+                onRequestClose={() => {
+                    setIsModalVisible(!isModalVisible);
+                }}>
+                <View style={styles.centeredView}>
+                    <View style={styles.modalView}>
+                        <Text style={styles.modalText}>Are you sure you want to
+                            delete this property</Text>
+                        <View style={styles.btnContainer}>
+                            <TouchableOpacity style={styles.yesContainer} onPress={() => handleDelete(itemToDelete)}>
+                                <Text style={styles.yes}>Yes</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.noContainer} onPress={() => setIsModalVisible(!isModalVisible)}>
+                                <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
+                            </TouchableOpacity>
                         </View>
                     </View>
-                </Modal>
-            </>
-        )
-    }
-
-
-    return (
-        <>
-            <FlatList
-                contentContainerStyle={{ marginHorizontal: 20, marginTop: 20 }}
-                showsVerticalScrollIndicator={false}
-                data={data}
-                renderItem={({ item }) => rendetItem(item)}
-                keyExtractor={(item) => item.id?.toString()}
-                ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}
-                ListFooterComponent={() => <View style={{ marginBottom: 50 }} />}
-            />
+                </View>
+            </Modal>
         </>
     )
 }

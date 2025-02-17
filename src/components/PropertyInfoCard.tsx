@@ -12,17 +12,19 @@ import React from 'react';
 import Accounticon from 'react-native-vector-icons/MaterialCommunityIcons';
 import PhoneIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Location from 'react-native-vector-icons/Entypo';
-import {useNavigation} from '@react-navigation/native';
-import {ScreenDimensions} from '../utils/DimensionApi';
-import {FontText} from '../utils/CustomFont';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { ScreenDimensions } from '../utils/DimensionApi';
+import { FontText } from '../utils/CustomFont';
 import Nearby from './Nearby';
-import {Img} from '../utils/ImagePath';
-import {Color} from '../utils/colors';
+import { Img } from '../utils/ImagePath';
+import { Color } from '../utils/colors';
 
-interface PropertyInfoCardProps {}
+interface PropertyInfoCardProps { }
 
-const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
+const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
   const navigation = useNavigation();
+  console.log('infooo', JSON.stringify(info));
+
 
   return (
     <TouchableOpacity
@@ -41,7 +43,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
           <ImageBackground
             source={Img.morehostelicon}
             style={styles.mmorehostelicon}>
-            <Text style={{alignSelf: 'center', fontSize: 20, color: 'white'}}>
+            <Text style={{ alignSelf: 'center', fontSize: 20, color: 'white' }}>
               +5
             </Text>
           </ImageBackground>
@@ -49,12 +51,12 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
       </View>
       <View style={styles.idcontainer}>
         <View style={styles.id}>
-          <Text style={styles.idtxt}>ID : Boy 001</Text>
-          <Text style={styles.hostelnametxt}>
-            Asteria Hostel | Noida Sector 52
-          </Text>
+          <Text style={styles.idtxt}>ID : {info?.property_id}</Text>
+        {info?.address && <Text style={styles.hostelnametxt}>
+            {info?.address}
+          </Text>}
         </View>
-        <Image source={Img.hostellogoicon} style={styles.hostellogoiconstyle} />
+        <Image source={{uri : info?.property_logo}} style={styles.hostellogoiconstyle} />
       </View>
       <View>
         <Text style={styles.wardendetailtxt}>Warden manager details</Text>
@@ -65,13 +67,13 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
               size={18}
               color={Color.clr87}
             />
-            <Text style={[styles.namedetailtxt, {paddingLeft: 5}]}>
-              Rohit Kumar
+            <Text style={[styles.namedetailtxt, { paddingLeft: 5 }]}>
+              {info?.warden_details?.name}
             </Text>
           </View>
           <View style={styles.phonedetailcontainer}>
             <PhoneIcon name="phone-outline" size={18} color={'#878787'} />
-            <Text style={styles.phoneno}>+917654238976</Text>
+            <Text style={styles.phoneno}>{info?.warden_details?.phone}</Text>
           </View>
         </View>
         <View style={styles.nearbyplacescontainer}>
@@ -97,21 +99,21 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = () => {
           <View style={styles.overviewdetailcontainer}>
             <View style={styles.propertytransporaty}>
               <Text style={styles.propertytypetxt}>Property Type</Text>
-              <Text style={styles.properttnametxt}>Boys Hostel</Text>
+              <Text style={styles.properttnametxt}>{info?.availableFor} Hostel</Text>
             </View>
             <View>
               <Text style={styles.hosteltxt}>Hostel Transportation</Text>
-              <Text style={styles.hostelcab}>Hostel Cab</Text>
+              <Text style={styles.hostelcab}>{info?.hostel_transportation || 'NA'}</Text>
             </View>
           </View>
-          <View style={[styles.overviewdetailcontainer,{width:'87%'}]}>
+          <View style={[styles.overviewdetailcontainer, { width: '87%' }]}>
             <View style={styles.propertytransporaty}>
               <Text style={styles.propertytypetxt}>Food facility</Text>
-              <Text style={styles.properttnametxt}>Available veg/Non veg</Text>
+              <Text style={styles.properttnametxt}>{info?.food_menu}</Text>
             </View>
             <View>
               <Text style={styles.hosteltxt}>Building type</Text>
-              <Text style={styles.hostelcab}>5 Floor</Text>
+              <Text style={styles.hostelcab}>{info?.building}</Text>
             </View>
           </View>
           {/* <View style={styles.overviewdetailcontainer}>
@@ -139,7 +141,7 @@ const styles = StyleSheet.create({
     backgroundColor: Color.white,
     elevation: 5,
     shadowColor: '#000', // Shadow color (iOS)
-    shadowOffset: {width: 0, height: 2}, // Shadow position (iOS)
+    shadowOffset: { width: 0, height: 2 }, // Shadow position (iOS)
     shadowOpacity: 0.2, // Shadow transparency (iOS)
     shadowRadius: 4,
     paddingHorizontal: 20,
@@ -182,7 +184,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hostellogoiconstyle: {
-    width: 70,
+    width: 50,
     height: 50,
     resizeMode: 'contain',
   },

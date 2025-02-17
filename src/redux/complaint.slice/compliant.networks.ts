@@ -26,7 +26,7 @@ export const getCompliants = async (): Promise<ServiceResponse<userLoginResponse
 
 export const uploadComplaintImage = async (image: Asset): Promise<ServiceResponse<any>> => {
   try {
-    console.log("Uploading image with URI:", image); 
+    console.log("Uploading image with URI:", JSON.stringify(image)); 
     // const formData = new FormData();
     // formData.append("file", {
     //   uri: image?.path,
@@ -161,7 +161,7 @@ export const deleteComplaint = async (body: ComplaintId): Promise<ServiceRespons
 
 
 export const deleteDispute = async (body: DisputeId): Promise<ServiceResponse<userLoginResponseType>> => {
-  console.log("body>>",JSON.stringify(body));
+  // console.log("body>>",JSON.stringify(body));
   
   try {
       const response = await Endpoint.delete(`/deleteDisputelandLord?disputeId=${body.disputeId}`);

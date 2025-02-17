@@ -32,7 +32,7 @@ import PrimaryBtn from '../../components/PrimaryBtn';
 import { showToast, TOAST_TYPE } from '../../utils/Toast';
 import { userCreate } from '../../redux/user.slice/user.networks';
 import { userCreates } from '../../redux/user.slice';
-import { getUpload } from '../../redux/complaint.slice';
+import { getUpload, resetUploadedImageUrl } from '../../redux/complaint.slice';
 import { Colors } from 'react-native/Libraries/NewAppScreen';
 import ImagePicker from 'react-native-image-crop-picker';
 
@@ -46,9 +46,6 @@ const MyProfile = () => {
   //  const profiles = useSelector((state: RootState) => state.profile.Profile);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const profileImg = useSelector((state: RootState) => state.Complaint.uploadedImageUrl);
-  console.log('profileImg', profileImg);
-
-
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -59,7 +56,7 @@ const MyProfile = () => {
   };
   const profileUpdate = async () => {
     const regex = /^[a-zA-Z\s'-]+$/;
-    if(name && !regex.test(name)){
+    if (name && !regex.test(name)) {
       Toast.show({
         type: 'error',
         text1: 'Please enter valid name',
@@ -74,8 +71,8 @@ const MyProfile = () => {
           profileImage: profileImg
         }),
       ).unwrap();
-      console.log("res inside 76",JSON.stringify(response));
-      
+      console.log("res inside 76", JSON.stringify(response));
+
       // setloading(false);
       if (response?.status === 200) {
         Toast.show({
@@ -96,8 +93,7 @@ const MyProfile = () => {
     try {
       console.log('Logging out...');
       await dispatch(getdeletes()).unwrap();
-      console.log('Resetting navigation...');
-
+      dispatch(resetUploadedImageUrl());
       navigation.reset({
         index: 0,
         routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],

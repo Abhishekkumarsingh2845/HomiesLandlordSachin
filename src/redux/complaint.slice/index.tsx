@@ -38,7 +38,11 @@ const intialState: intialStateProp = {
 const ComplaintSlice = createSlice({
   name: 'Compliant',
   initialState: intialState,
-  reducers: {},
+  reducers: {
+    resetUploadedImageUrl(state) {
+      state.uploadedImageUrl = null;
+    },
+  },
   extraReducers(builder) {
     builder.addCase(
       getMyComplaints.fulfilled,
@@ -132,5 +136,5 @@ const ComplaintSlice = createSlice({
 
   }
 });
-
+export const { resetUploadedImageUrl } = ComplaintSlice.actions;
 export default ComplaintSlice.reducer;

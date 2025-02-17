@@ -20,13 +20,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppDispatch, RootState } from '../redux/store';
 import { getProfile } from '../redux/profile.slice';
 import { deviceWidth } from '../utils/utli';
+import { resetUploadedImageUrl } from '../redux/complaint.slice';
 
 const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  // console.log('inside usertEMPPP', JSON.stringify(userTemp));
-
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -46,7 +45,7 @@ const DrawerContent = () => {
 
   const dispatch = useDispatch<AppDispatch>();
 
-
+  const profileImg = useSelector((state: RootState) => state.Complaint.uploadedImageUrl);
 
   const handleLogout = () => {
     navigation.dispatch(DrawerActions.closeDrawer());
@@ -75,11 +74,7 @@ const DrawerContent = () => {
         /> */}
 
         <Image
-          source={
-            userTemp?.data?.profileImage && userTemp.data.profileImage !== ""
-              ? { uri: userTemp.data.profileImage }
-              : Img.newProfile 
-          }
+          source={profileImg ? { uri: profileImg } : Img.newProfile}
           style={styles.headerImage}
         />
 
@@ -89,7 +84,7 @@ const DrawerContent = () => {
           {userTemp && (
             <View>
               <>
-                <Text style={[styles.profileName,{width:deviceWidth * 0.6}]}>{userTemp?.data?.name}</Text>
+                <Text style={[styles.profileName, { width: deviceWidth * 0.6 }]}>{userTemp?.data?.name}</Text>
 
                 {userTemp?.data?.email && <Text style={[styles.profileEmail, { paddingTop: 5 }]}>
                   {userTemp?.data?.email}

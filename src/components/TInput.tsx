@@ -5,9 +5,9 @@ import { FontText } from '../utils/CustomFont';
 
 interface TInputProps extends TextInputProps {
   placeholder: string;
-  placeholderTextColor: string,
-  marginTop: number,
-  marginBottom: number,
+  placeholderTextColor?: string,
+  marginTop?: number,
+  marginBottom?: number,
   showImage?: boolean;
   imageSource?: any;
   keyboardType?: string,
@@ -23,6 +23,7 @@ const TInput: React.FC<TInputProps> = ({
   keyboardType,
   imageSource,
   returnKeyType,
+  maxLength,
   onSubmitEditing, ...rest }) => {
   return (
     <>
@@ -35,6 +36,7 @@ const TInput: React.FC<TInputProps> = ({
         keyboardType={keyboardType}
         returnKeyType={returnKeyType || 'done'} 
         onSubmitEditing={onSubmitEditing}
+        maxLength={maxLength}
         {...rest}
       />
       {showImage && imageSource && (

@@ -13,7 +13,7 @@ import { deviceHeight } from '../utils/utli';
 const RecentCard = () => {
 
   const getUserComplaint = useSelector((state: RootState) => state.Complaint.userComplaint);
-  console.log('getUserComplaint:', JSON.stringify(getUserComplaint));
+
 
 
   const dispatch = useDispatch<AppDispatch>();

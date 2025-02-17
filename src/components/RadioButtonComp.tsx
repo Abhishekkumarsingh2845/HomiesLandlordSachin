@@ -4,12 +4,15 @@ import { Img } from '../utils/ImagePath';
 import { Color } from '../utils/colors';
 // Importing a sample icon from react-native-vector-icons
 
-const RadioButtonGroup: React.FC = () => {
-    const [selectedOption, setSelectedOption] = useState<string>('boys');
+interface RadioButtonGroupProps {
+    selectedOption: string;
+    onSelect: (option: string) => void;
+}
 
-    // Function to handle selection change
+const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({ selectedOption, onSelect }) => {
+
     const handleSelect = (option: string) => {
-        setSelectedOption(option);
+        onSelect(option);
     };
 
     return (
@@ -18,23 +21,23 @@ const RadioButtonGroup: React.FC = () => {
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedOption === 'boys' && { backgroundColor: Color.primary },
+                    selectedOption === 'Boys' && { backgroundColor: Color.primary },
                 ]}
-                onPress={() => handleSelect('boys')}>
+                onPress={() => handleSelect('Boys')}>
                 <Image
                     source={Img.boy}
-                    style={[styles.boy, { tintColor: selectedOption === 'boys' ? 'white' : 'gray' }]}
+                    style={[styles.boy, { tintColor: selectedOption === 'Boys' ? 'white' : 'gray' }]}
                 />
-                <Text style={[styles.text, selectedOption === 'boys' && { color: 'white' }]}>Boys</Text>
+                <Text style={[styles.text, selectedOption === 'Boys' && { color: 'white' }]}>Boys</Text>
 
-                {selectedOption === 'boys' ?
+                {selectedOption === 'Boys' ?
                     <Image
                         source={Img.selectedradio}
-                        style={[styles.boy, { tintColor: selectedOption === 'boys' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Boys' ? 'white' : 'gray' }]}
                     /> :
                     <Image
                         source={Img.radioBtn}
-                        style={[styles.boy, { tintColor: selectedOption === 'boys' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Boys' ? 'white' : 'gray' }]}
                     />
                 }
 
@@ -44,22 +47,22 @@ const RadioButtonGroup: React.FC = () => {
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedOption === 'girls' && { backgroundColor: Color.primary },
+                    selectedOption === 'Girls' && { backgroundColor: Color.primary },
                 ]}
-                onPress={() => handleSelect('girls')}>
+                onPress={() => handleSelect('Girls')}>
                 <Image
                     source={Img.girl}
-                    style={[styles.boy, { tintColor: selectedOption === 'girls' ? 'white' : 'gray' }]}
+                    style={[styles.boy, { tintColor: selectedOption === 'Girls' ? 'white' : 'gray' }]}
                 />
-                <Text style={[styles.text, selectedOption === 'girls' && { color: 'white' }]}>Girls</Text>
-                {selectedOption === 'girls' ?
+                <Text style={[styles.text, selectedOption === 'Girls' && { color: 'white' }]}>Girls</Text>
+                {selectedOption === 'Girls' ?
                     <Image
                         source={Img.selectedradio}
-                        style={[styles.boy, { tintColor: selectedOption === 'girls' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Girls' ? 'white' : 'gray' }]}
                     /> :
                     <Image
                         source={Img.radioBtn}
-                        style={[styles.boy, { tintColor: selectedOption === 'girls' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Girls' ? 'white' : 'gray' }]}
                     />
                 }
             </TouchableOpacity>
@@ -68,18 +71,18 @@ const RadioButtonGroup: React.FC = () => {
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedOption === 'coed' && { backgroundColor: Color.primary },
+                    selectedOption === 'Co-living' && { backgroundColor: Color.primary },
                 ]}
-                onPress={() => handleSelect('coed')}>
-                <Text style={[styles.text, selectedOption === 'coed' && { color: 'white' }]}>Co-Ed</Text>
-                {selectedOption === 'coed' ?
+                onPress={() => handleSelect('Co-living')}>
+                <Text style={[styles.text, selectedOption === 'coed' && { color: 'white' }]}>Co-Living</Text>
+                {selectedOption === 'Co-living' ?
                     <Image
                         source={Img.selectedradio}
-                        style={[styles.boy, { tintColor: selectedOption === 'coed' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Co-living' ? 'white' : 'gray' }]}
                     /> :
                     <Image
                         source={Img.radioBtn}
-                        style={[styles.boy, { tintColor: selectedOption === 'coed' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Co-living' ? 'white' : 'gray' }]}
                     />
                 }
             </TouchableOpacity>

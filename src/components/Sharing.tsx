@@ -7,7 +7,9 @@ import { Background } from '@react-navigation/elements';
 
 type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing'; 
 
-const Sharing: React.FC = () => {
+const Sharing: React.FC = ({sharingData} : any) => {
+  console.log("sharingData",JSON.stringify(sharingData));
+  
   const [selectedSharing, setSelectedSharing] = useState<SharingType>('Double Sharing'); 
 
   const handleSharingSelection = (sharingType: SharingType): void => {

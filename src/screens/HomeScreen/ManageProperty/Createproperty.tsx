@@ -1,5 +1,5 @@
-import { Image, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import { ActivityIndicator, Image, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View, Linking, FlatList } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { Img } from '../../../utils/ImagePath'
 import { useNavigation } from '@react-navigation/native'
@@ -12,10 +12,327 @@ import RadioButtonGroup from '../../../components/RadioButtonComp'
 import { Dropdown } from 'react-native-element-dropdown';
 import CustomCheckbox from '../../../components/CustomCheckbox'
 import PrimaryBtn from '../../../components/PrimaryBtn'
+import { propertyCreate } from '../../../redux/CreateProperty.slice'
+import { useDispatch } from 'react-redux'
+import { AppDispatch } from '../../../redux/store'
+import ImagePicker from 'react-native-image-crop-picker';
+import ImageSelectModal from '../../../components/ImageSelectModal'
+import Toast from 'react-native-toast-message'
+import { getUpload } from '../../../redux/complaint.slice'
+import { deviceHeight, deviceWidth } from '../../../utils/utli'
+import VegNonVegRadioButton from '../../../components/VegNonVegRadioButton'
+import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
+import "react-native-get-random-values";
+import DocumentPicker from 'react-native-document-picker';
+import Video, { VideoRef } from 'react-native-video';
+import FileViewer from "react-native-file-viewer";
 
 const Createproperty = () => {
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
+    const [image, setImage] = useState('');
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [ownerName, setOwnerName] = useState('');
+    const [propName, setPropName] = useState('');
+    const [phone, setPhone] = useState('');
+    const [address, setAddress] = useState('');
+    const [location, setLocation] = useState('');
+    const [building, setBuilding] = useState('');
+    const [sharing, setSharing] = useState('');
+    const [numberOfRooms, setNumberOfRooms] = useState('');
+    const [hostelTransport, setHostelTransport] = useState('');
+    const [lockInPeriod, setLockInPeriod] = useState('');
+    const [wardenName, setWardenName] = useState('');
+    const [wardenPhone, setWardenPhone] = useState('');
+    const [menu, setdMenu] = useState('');
+    const [deposit, setdDeposit] = useState('');
+    const [selectedOption, setSelectedOption] = useState<string>('Boys');
+    const [selectedFoodOption, setSelectedFoodOption] = useState<string[]>([]);
+    const [uploadType, setUploadType] = useState<string | null>(null);
+    const [propertyImage, setPropertyImage] = useState(null)
+    const [propertyVideo, setPropertyVideo] = useState(null)
+    const videoRef = useRef<VideoRef>(null);
+    const [videoLoading, setVideoLoading] = useState<boolean>(false);
+    const [threeSharingVisible, setThreeSharingVisible] = useState(false);
+    // const [sharingData, setSharingData] = useState([
+    //     { id: 1, type: 'Two Sharing', visible: false },
+    //     { id: 2, type: 'Three Sharing', visible: false }
+    // ]);
+    const [sharingData, setSharingData] = useState([]);
+    const [newSharingType, setNewSharingType] = useState('');
+    const [showInput, setShowInput] = useState(false); // State to show the input field
+
+
+    const toggleVisibility = (id) => {
+        setSharingData(prevData =>
+            prevData.map(item =>
+                item.id === id ? { ...item, visible: !item.visible } : item
+            )
+        );
+    };
+    const [loader, setLoader] = useState(false);
+
+    const sharingOptions = [
+        { label: 'One Sharing', value: 'One Sharing' },
+        { label: 'Double Sharing', value: 'Double Sharing' },
+        { label: 'Three Sharing', value: 'Three Sharing' },
+        { label: 'Four Sharing', value: 'Four Sharing' },
+        { label: 'Five Sharing', value: 'Five Sharing' },
+    ];
+
+    // Handle adding new sharing type (if needed for the logic)
+    const addSharingTab = () => {
+        if (newSharingType && !sharingData.some(item => item.type === newSharingType)) {
+            const newSharing = {
+                id: Date.now(),  // Unique ID based on timestamp
+                type: newSharingType,
+                visible: false,
+                monthly: { withAC: '', withoutAC: '' },
+                yearly: { withAC: '', withoutAC: '' },
+            };
+            setSharingData(prev => [...prev, newSharing]);
+            setNewSharingType('');
+            setShowInput(false);  // Hide the dropdown after adding
+        }
+    };
+
+    const addSharingType = () => {
+        if (newSharingType && !selectedSharingTypes.includes(newSharingType)) {
+            // Add the new sharing type to the list
+            setSelectedSharingTypes((prev) => [...prev, newSharingType]);
+            setNewSharingType(''); // Reset the selected sharing type
+            setShowInput(false); // Hide the dropdown
+        }
+    };
+    // const addSharingTab = () => {
+    //     if (newSharingType.trim() === '') {
+    //         console.log("Please enter a valid sharing type name.");
+    //         return;
+    //     }
+    //     else {
+    //         const newId = Math.random();
+    //         const newSharing = {
+    //             id: newId,
+    //             type: newSharingType,
+    //             visible: true,
+    //             monthly: {
+    //                 withAC: '',
+    //                 withoutAC: ''
+    //             },
+    //             yearly: {
+    //                 withAC: '',
+    //                 withoutAC: ''
+    //             },
+
+    //         };
+
+    //         setSharingData(prevData => [...prevData, newSharing]);
+    //         setNewSharingType('');
+    //         setShowInput(false);
+    //     }
+
+    // };
+
+    // const handleInputChange = (id, category, field, value) => {
+    //     const updatedData = sharingData.map(item =>
+    //         item.id === id ? {
+    //             ...item,
+    //             [category]: {
+    //                 ...item[category],
+    //                 [field]: value
+    //             }
+    //         } : item
+    //     );
+    //     setSharingData(updatedData);
+    // };
+
+    // Handle input changes for monthly and yearly AC/Non-AC fields
+    const handleInputChange = (id: number, period: string, type: string, value: string) => {
+        setSharingData(prev =>
+            prev.map(item =>
+                item.id === id
+                    ? { ...item, [period]: { ...item[period], [type]: value } }
+                    : item
+            )
+        );
+    }
+
+    const formatSharingData = () => {
+        return sharingData.map(item => ({
+            sharingType: item.type,
+            monthlyRent: {
+                AC: item.monthly.withAC,
+                nonAC: item.monthly.withoutAC,
+            },
+            yearlyRent: {
+                AC: item.yearly.withAC,
+                nonAC: item.yearly.withoutAC,
+            },
+        }));
+    };
+
+
+    const deleteSharingTab = (id) => {
+        setSharingData(prevData => prevData.filter(item => item.id !== id));
+    };
+
+    const handleOptionChange = (option: string) => {
+        setSelectedOption(option);
+    };
+
+    const handleFoodOptionChange = (option: string[]) => {
+        setSelectedFoodOption(option)
+    };
+
+
+    const openModal = (type: string) => {
+        setUploadType(type);
+        setIsModalVisible(true);
+    };
+
+    const closeModal = () => {
+        setIsModalVisible(false);
+    };
+
+    const chooseCamera = () => {
+        ImagePicker.openCamera({
+            mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
+            width: 300,
+            height: 400,
+            cropping: uploadType === 'propertyVideo' ? false : true
+        }).then(image => {
+            console.log('image inside Camera', image);
+            handleImageUpload(image);
+            closeModal();
+        })
+    }
+
+
+    const chooseImageFromGallery = () => {
+        ImagePicker.openPicker({
+            mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
+            width: 300,
+            height: 400,
+            cropping: uploadType === 'propertyVideo' ? false : true
+        }).then(image => {
+            console.log('image inside gallery', image);
+            handleImageUpload(image);
+            closeModal();
+        })
+    }
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [modalVisible, setModalVisible] = useState(false);
+
+    const handleFileSelection = async () => {
+        try {
+
+            const media = await DocumentPicker.pick({
+                type: [DocumentPicker.types.pdf, DocumentPicker.types.plainText, DocumentPicker.types.doc, DocumentPicker.types.docx, DocumentPicker.types.allFiles],
+            });
+            console.log("mediaaa", media)
+            const filePath = media[0].uri;
+            const fileName = media[0].name;
+            const fileType = media[0].type;
+
+
+            const formData = new FormData();
+            formData.append('file', {
+                uri: filePath,
+                type: fileType,
+                name: fileName
+            });
+
+            // Upload file
+            const response = await dispatch(getUpload(formData)).unwrap();
+            console.log("Response in handleFileSelection", response);
+
+            if (response && response?.status === 200) {
+                Toast.show({
+                    type: 'success',
+                    text1: 'File uploaded successfully!',
+                });
+                setModalVisible(false);
+                setSelectedFile(response?.response);
+            } else {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please try again!',
+                });
+                setModalVisible(false);
+            }
+        } catch (error) {
+            if (DocumentPicker.isCancel(error)) {
+                console.log("User canceled file picker");
+            } else {
+                console.error("File selection error:", error);
+                Toast.show({
+                    type: 'error',
+                    text1: 'File selection failed. Please try again.',
+                });
+            }
+        }
+    };
+
+    const handleImageUpload = async (image: any) => {
+        setVideoLoading(true)
+        console.log("insiude handleImageUpload", image);
+        if (image) {
+            try {
+
+                const formData = new FormData();
+                formData.append('file', {
+                    uri: image?.path,
+                    type: image?.mime,
+                    name: uploadType !== 'propertyVideo' ? `profile${Math.random() * 1000}.jpg` : `profile${Math.random() * 1000}.mp4`
+
+                });
+
+                const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+                console.log('uploadResponse', JSON.stringify(uploadResponse));
+
+                // setImage(uploadResponse?.response);
+                if (uploadResponse?.status === 200) {
+                    if (uploadType === 'propertyImage') {
+                        setPropertyImage(uploadResponse?.response);
+                    } else if (uploadType === 'propertyLogo') {
+                        setImage(uploadResponse?.response);
+                    }
+                    else if (uploadType === 'propertyVideo') {
+                        setPropertyVideo(uploadResponse?.response);
+                        setVideoLoading(false)
+                    }
+                    ToastAndroid.show(`${uploadType} uploaded successfully!`, ToastAndroid.SHORT);
+                    setVideoLoading(false)
+                } else {
+                    ToastAndroid.show('Something went wrong! Please try again.', ToastAndroid.SHORT);
+                    setVideoLoading(false)
+                }
+                if (uploadResponse?.status === 200) {
+                    Toast.show({
+                        type: 'success',
+                        text1: uploadType === "propertyVideo" ? 'Video uploaded successfully' : 'Image uploaded successfully',
+                    })
+                }
+                else {
+                    Toast.show({
+                        type: 'error',
+                        text1: 'Something went wrong!',
+                        text2: 'Please try again',
+                    })
+                }
+            } catch (error) {
+                console.error('Error uploading image:', error);
+                setVideoLoading(false)
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please try again',
+                })
+            }
+        } else {
+            console.log('No image selected');
+        }
+    };
+
 
     const dropDownData = [
         { label: 'Three Sharing', value: '1' },
@@ -34,17 +351,300 @@ const Createproperty = () => {
     const [value, setValue] = useState(null);
     const [isFocus, setIsFocus] = useState(false);
 
-    const checkboxOptions = [
-        { label: 'Wifi', value: 'Wifi' },
+
+    const [checkboxOptions, setCheckboxOptions] = useState([
+        { label: 'Wi-fi', value: 'Wi-fi' },
         { label: 'Parking', value: 'Parking' },
         { label: 'AC', value: 'AC' },
-        { label: 'Non AC', value: 'Non AC' },
-    ];
+        { label: 'Non-AC', value: 'Non-AC' },
+    ]);
 
-    const handleCheckboxChange = (selectedValues: string[]) => {
-        console.log('Selected values:', selectedValues);
+
+
+    const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+    const [newAmenity, setNewAmenity] = useState('');
+    const [amenitiesList, setAmenitiesList] = useState<{ amenity: string; id: number }[]>([]);
+    const [checkboxSelections, setCheckboxSelections] = useState<{ [key: number]: string[] }>({});
+    const [showAmenitiesInput, setShowAmenitiesInput] = useState(false);
+    const [selectedSharingTypes, setSelectedSharingTypes] = useState<string[]>([]);
+
+    const defaultAmenities = [
+        { amenity: 'Wi-fi', id: 1 },
+        { amenity: 'Parking', id: 2 },
+        { amenity: 'AC', id: 3 },
+        { amenity: 'Non-AC', id: 4 },
+    ]
+
+    useEffect(() => {
+        // Only set the default amenities if the list is empty
+        if (amenitiesList.length === 0) {
+            console.log("Setting default amenities");
+            setAmenitiesList(defaultAmenities);
+        }
+    }, []);
+
+
+    const handleAddOrToggleAmenity = () => {
+        if (showAmenitiesInput && newAmenity.trim()) {
+            // Check if the new amenity already exists (case insensitive comparison)
+            const isDuplicate = amenitiesList.some(
+                (item) => item.amenity.toLowerCase() === newAmenity.toLowerCase()
+            );
+            if (!isDuplicate) {
+                // Add the new amenity to the list with a unique ID
+                const newAmenityId = Date.now(); // Unique id based on timestamp
+                setAmenitiesList((prevList) => [
+                    ...prevList,
+                    { amenity: newAmenity, id: newAmenityId },
+                ]);
+            }
+            setNewAmenity(''); // Reset the input field after adding
+            setShowAmenitiesInput(false); // Hide the input field after adding
+        } else {
+            setShowAmenitiesInput(true); // Show input field if it's not visible
+        }
     };
-    const [deopvisible, setDropIsVisible] = useState(false);
+
+    const handleCheckboxChange = (selectedValues: string[], amenityId: number) => {
+        setCheckboxSelections((prevSelections) => ({
+            ...prevSelections,
+            selectedValues,
+        }));
+    };
+
+    // console.log('checkboxSelections',checkboxSelections?.selectedValues);
+    const [nearbyPlaces, setNearbyPlaces] = useState([]);
+    const [nearbyLocation, setNearbyLocation] = useState(null);
+
+    console.log("nearbyPlaces", JSON.stringify(nearbyPlaces));
+
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    const openFile = async () => {
+        const url = selectedFile;
+
+        console.log("URL to open:", url);
+
+        try {
+            await Linking.openURL(url);
+            console.log('URL opened successfully!');
+        } catch (error) {
+            console.error('Error opening URL:', error);
+        }
+    };
+
+    const [desc, setDesc] = useState<string>('')
+
+    const hdSubmit = async () => {
+        if (!image) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please upload property logo!'
+            })
+            return;
+        }
+        else if (!ownerName) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter ownerName!'
+            })
+            return;
+        }
+        else if (!phone) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter Phone!'
+            })
+            return;
+        }
+        else if (!propName) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter property Name!'
+            })
+            return;
+        }
+        else if (!location) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter location!'
+            })
+            return;
+        }
+        // else if (!address) {
+        //     console.log(';address', address);
+        //     Toast.show({
+        //         type: 'error',
+        //         text1: 'Please enter address!'
+        //     })
+        //     return;
+        // }
+        else if (!selectedOption) {
+
+
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter propert type!'
+            })
+            return;
+        }
+        else if (!building) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter building name!'
+            })
+            return;
+        }
+        else if (amenitiesList.length === 0) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please select amenities!'
+            })
+            return;
+        }
+        else if (!numberOfRooms) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter no of Rooms!'
+            })
+            return;
+        }
+        else if (!hostelTransport) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter hostel transportation!'
+            })
+            return;
+        }
+        else if (!lockInPeriod) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter lockInPeriod!'
+            })
+            return;
+        }
+        else if (!wardenName) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter warden Name!'
+            })
+            return;
+        }
+        else if (!wardenPhone) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter warden Phone!'
+            })
+            return;
+        }
+        else if (selectedFoodOption?.length === 0) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please select food menu!'
+            })
+            return;
+        }
+        else if (!propertyImage) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please upload property Image!'
+            })
+            return;
+        }
+        else if (!propertyVideo) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please upload property video!'
+            })
+            return;
+        }
+        else if (!selectedFile) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please upload property Documents!'
+            })
+            return;
+        }
+        else if (sharingData?.length === 0) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter sharing type!'
+            })
+            return;
+        }
+        else if (!desc) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please enter property description!'
+            })
+            return;
+        }
+        else {
+            const propertyDetail = {
+                property_logo: image,
+                owner_name: ownerName,
+                owner_phone: phone,
+                property_name: propName,
+                // address: address,
+                location: {
+                    type: "Point",
+                    coordinates: [location?.lat, location?.lng]
+                },
+                availableFor: selectedOption,
+                deposite: deposit,
+                building: building,
+                sharing: formatSharingData(),
+                availableAmenities: checkboxSelections?.selectedValues,
+                rooms_in_hostel: numberOfRooms,
+                hostel_transportation: hostelTransport,
+                lock_in_period: lockInPeriod,
+                warden_details: {
+                    name: wardenName,
+                    phone: wardenPhone
+                },
+                food_menu: selectedFoodOption,
+                property_images: [
+                    propertyImage
+                ],
+                property_videos: [
+                    propertyVideo
+                ],
+                uploaded_documents: [
+                    selectedFile
+                ],
+                description: desc,
+                near_by_places: nearbyPlaces
+            }
+            setLoader(true);
+            const response = await dispatch(propertyCreate(propertyDetail));
+            console.log('response in 341', JSON.stringify(response));
+            setLoader(false)
+            if (response?.payload?.status === 200) {
+                Toast.show({
+                    type: 'success',
+                    text1: response?.payload?.message,
+                    text2: 'Property created successfully!'
+                })
+                navigation.navigate('HomeNavigator', {
+                    screen: 'ManageProperty',
+                });
+
+            }
+            else {
+                Toast.show({
+                    type: 'error',
+                    text1: response?.payload?.message,
+                    text2: 'Please try again!'
+                })
+            }
+        }
+
+    }
+
+    const removePlace = (index: any) => {
+        setNearbyPlaces((prevPlaces) => prevPlaces.filter((_, i) => i !== index));
+    }
 
     return (
         <View style={styles.container}>
@@ -75,30 +675,44 @@ const Createproperty = () => {
             </LinearGradient>
             <ScrollView
                 bounces={false}
+                keyboardShouldPersistTaps='handled'
             >
                 <View style={styles.body}>
                     <View style={{ marginTop: 10 }}>
                         <Text style={styles.logo}>Logo</Text>
                     </View>
 
-                    <View style={styles.logoContainer}>
-                        <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                            <Image
-                                style={styles.uploadImg}
-                                source={Img.upload}
+                    <TouchableOpacity style={styles.logoContainer} onPress={() => openModal('propertyLogo')}>
+
+                        <View style={{ marginVertical: 0, alignSelf: "center" }}>
+                            {image ? <Image
+                                style={styles.uploadImgNew}
+                                source={{ uri: image }}
                             />
-                            <View style={{ marginVertical: 10 }}>
-                                <Text style={styles.uploadTxt}>Upload Logo</Text>
-                            </View>
+                                :
+                                <>
+                                    <Image
+                                        style={[styles.uploadImg, { marginTop: 15 }]}
+                                        source={Img.upload}
+                                    />
+                                    <View style={{ marginVertical: 10 }}>
+                                        <Text style={styles.uploadTxt}>Upload Logo</Text>
+                                    </View>
+                                </>
+                            }
+
 
                         </View>
-                    </View>
+                    </TouchableOpacity>
+
                     <View>
                         <Text style={styles.Owner}>Owner Name</Text>
                         <TInput
-                            placeholder='Daniela'
+                            placeholder='Enter Owner Name'
                             marginTop={5}
                             marginBottom={5}
+                            value={ownerName}
+                            onChangeText={(text) => setOwnerName(text)}
                         />
                     </View>
                     <View>
@@ -106,17 +720,13 @@ const Createproperty = () => {
                         <TInput
                             placeholder='Enter Property Name'
                             marginTop={5}
+                            value={propName}
+                            onChangeText={(text) => setPropName(text)}
                         />
                     </View>
                     <View>
                         <Text style={styles.Owner}>Property Type</Text>
-                        <TInput
-                            placeholder='Enter Property Type'
-                            marginTop={5}
-                        />
-                    </View>
-                    <View>
-                        <RadioButtonGroup />
+                        <RadioButtonGroup selectedOption={selectedOption} onSelect={handleOptionChange} />
                     </View>
                     <View>
                         <Text style={styles.Owner}>Phone no.</Text>
@@ -124,13 +734,57 @@ const Createproperty = () => {
                             placeholder='Enter Phone no.'
                             marginTop={5}
                             keyboardType={'phone-pad'}
+                            value={phone}
+                            onChangeText={(text) => setPhone(text)}
+                            maxLength={10}
                         />
                     </View>
+
                     <View>
                         <Text style={styles.Owner}>Address</Text>
-                        <TInput
-                            placeholder='Enter Address'
-                            marginTop={5}
+                        <GooglePlacesAutocomplete
+                            placeholder='Enter Location'
+                            onPress={(data, details = null) => {
+                                // 'details' is provided when fetchDetails = true
+                                // console.log(data);
+                                console.log('details', JSON.stringify(details?.geometry?.location));
+                                setLocation(details?.geometry?.location)
+                            }}
+                            query={{
+                                key: 'AIzaSyA8KBPjCEIBIU0ujqQ7bacaQ5-dK2bUi7E',
+                                language: 'en',
+                            }}
+                            fetchDetails={true}
+                            styles={{
+                                textInputContainer: {
+                                    backgroundColor: Color.white,
+                                    width: '95%',
+                                    // alignSelf: "center",
+                                    borderWidth: 1,
+                                    borderRadius: 10,
+                                    paddingVertical: 3,
+                                    borderColor: Color.white,
+                                    alignItems: "center"
+                                },
+                                textInput: {
+                                    height: 38,
+                                    color: '#5d5d5d',
+                                    fontSize: 14,
+                                    backgroundColor: Color.white
+                                },
+                                predefinedPlacesDescription: {
+                                    color: 'red',
+                                },
+                                listView: {
+                                    width: '95%',
+                                    // alignSelf: "center",
+                                    borderWidth: 0.6,
+                                    borderColor: Color.white
+                                },
+                                powered: {
+                                    tintColor: '#fff'
+                                },
+                            }}
                         />
                     </View>
                     <View>
@@ -138,145 +792,179 @@ const Createproperty = () => {
                         <TInput
                             placeholder='Enter Building'
                             marginTop={5}
+                            value={building}
+                            onChangeText={(text) => setBuilding(text)}
+                        />
+                    </View>
+                    <View>
+                        <Text style={styles.Owner}>Property Description</Text>
+                        <TInput
+                            placeholder='Enter Property Description'
+                            marginTop={5}
+                            value={desc}
+                            onChangeText={(text) => setDesc(text)}
+                            multiline={true}
+                        />
+                    </View>
+                    <View>
+                        <Text style={styles.Owner}>Deposit</Text>
+                        <TInput
+                            placeholder='Enter Amount'
+                            marginTop={5}
+                            value={deposit}
+                            onChangeText={(text) => setdDeposit(text)}
                         />
                     </View>
                     <View>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
                             <Text style={styles.Owner}>Select Sharing</Text>
-                            <View style={{ marginLeft: "auto", marginRight: 20 }}>
+
+                            <TouchableOpacity onPress={() => { setShowInput(!showInput); addSharingTab() }} style={{ marginLeft: "auto", marginRight: 20 }}>
+                                <Text style={[styles.add]}>+ADD</Text>
+                            </TouchableOpacity>
+                            {/* <TouchableOpacity style={{ marginLeft: "auto", marginRight: 20 }} onPress={() => { setShowInput(true); addSharingTab() }}>
                                 <Text style={styles.add}>+ADD</Text>
-                            </View>
+                            </TouchableOpacity> */}
                         </View>
+                        {showInput && (
+                            <View style={{ marginVertical: 10 }}>
+                                <Dropdown
+                                    style={styles.inputSharing}
+                                    data={sharingOptions}
+                                    labelField="label"
+                                    valueField="value"
+                                    value={newSharingType}
+                                    onChange={(item) => setNewSharingType(item.value)}
+                                    placeholder="Select Sharing Type"
+                                />
+
+                            </View>)
+                        }
                     </View>
-                    {/* <Dropdown
-                        style={[styles.dropdown, isFocus && { borderColor: Color.primary }]}
-                        placeholderStyle={styles.placeholderStyle}
-                        selectedTextStyle={styles.selectedTextStyle}
-                        inputSearchStyle={styles.inputSearchStyle}
-                        iconStyle={styles.iconStyle}
-                        data={dropDownData}
-                        search
-                        maxHeight={300}
-                        labelField="label"
-                        valueField="value"
-                        placeholder={!isFocus ? 'Two Sharing' : '...'}
-                        searchPlaceholder="Search..."
-                        value={value}
-                        onFocus={() => setIsFocus(true)}
-                        onBlur={() => setIsFocus(false)}
-                        onChange={item => {
-                            setValue(item.value);
-                            setIsFocus(false);
-                        }}
 
-                    /> */}
-                    <View>
-                        <TouchableOpacity style={styles.content} onPress={() => setDropIsVisible(!deopvisible)} >
-                            <Text style={styles.nonAc}>Two Sharing</Text>
-                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                                <Image
-                                    source={Img.rytArrow}
-                                    style={[styles.rytArrow, { transform: [{ rotate: deopvisible ?  '90deg'  : '270deg' }] }]}
-                                />
-                            </View>
-                        </TouchableOpacity>
-                    </View>
-                    {deopvisible  && (<>
-                        <View style={{ paddingHorizontal: 10 }}>
-                            <Text style={[styles.nonActxt,{paddingBottom:5}]}>Monthly</Text>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                <View>
-                                    <Text style={styles.nonAc}>AC</Text>
-                                </View>
-                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
-                                    <TextInput
-                                        style={styles.input}
-                                    />
-                                </View>
+                    <FlatList
+                        ItemSeparatorComponent={() => <View style={{ marginBottom: 10 }} />}
+                        data={sharingData}
+                        renderItem={({ item }) => (
+                            <View key={item.id}>
+                                <TouchableOpacity
+                                    style={styles.content}
+                                    onPress={() => toggleVisibility(item.id)}>
+                                    <Text style={styles.nonAc}>{item.type}</Text>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
+                                        <Image
+                                            source={Img.rytArrow}
+                                            style={[styles.rytArrow, { transform: [{ rotate: item.visible ? '90deg' : '270deg' }], marginRight: 20 }]}
+                                        />
+                                    </View>
+                                    {!item.visible && (
+                                        <View>
+                                            <TouchableOpacity onPress={() => deleteSharingTab(item.id)}>
+                                                <Image source={Img.dlt} style={styles.deleteImg} />
+                                            </TouchableOpacity>
+                                        </View>
+                                    )}
+                                </TouchableOpacity>
 
-                            </View>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                <View>
-                                    <Text style={styles.nonAc}>Non-AC</Text>
-                                </View>
-                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
-                                    <TextInput
-                                        style={styles.input}
-                                    />
-                                </View>
+                                {item.visible && (
+                                    <View>
+                                        <View style={{ paddingHorizontal: 10 }}>
+                                            <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Monthly</Text>
+                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                <View>
+                                                    <Text style={styles.nonAc}>AC</Text>
+                                                </View>
+                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
+                                                    <TextInput
+                                                        style={styles.input}
+                                                        keyboardType={'number-pad'}
+                                                        value={item.monthly.withAC}
+                                                        onChangeText={(text) => handleInputChange(item.id, 'monthly', 'withAC', text)}
+                                                    />
+                                                </View>
 
-                            </View>
-                        </View>
-                        <View style={{ paddingHorizontal: 10 }}>
-                            <Text style={[styles.nonActxt,{paddingBottom:5}]}>Yearly</Text>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                <View>
-                                    <Text style={styles.nonAc}>AC</Text>
-                                </View>
-                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
-                                    <TextInput
-                                        style={styles.input}
-                                    />
-                                </View>
+                                            </View>
+                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                <View>
+                                                    <Text style={styles.nonAc}>Non-AC</Text>
+                                                </View>
+                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
+                                                    <TextInput
+                                                        style={styles.input}
+                                                        keyboardType={'number-pad'}
+                                                        value={item.monthly.withoutAC}
+                                                        onChangeText={(text) => handleInputChange(item.id, 'monthly', 'withoutAC', text)}
+                                                    />
+                                                </View>
 
-                            </View>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                <View>
-                                    <Text style={styles.nonAc}>Non-AC</Text>
-                                </View>
-                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
-                                    <TextInput
-                                        style={styles.input}
-                                    />
-                                </View>
+                                            </View>
+                                        </View>
+                                        <View style={{ paddingHorizontal: 10 }}>
+                                            <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Yearly</Text>
+                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                <View>
+                                                    <Text style={styles.nonAc}>AC</Text>
+                                                </View>
+                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
+                                                    <TextInput
+                                                        style={styles.input}
+                                                        keyboardType={'number-pad'}
+                                                        value={item.yearly.withAC}
+                                                        onChangeText={(text) => handleInputChange(item.id, 'yearly', 'withAC', text)}
+                                                    />
+                                                </View>
 
+                                            </View>
+                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                <View>
+                                                    <Text style={styles.nonAc}>Non-AC</Text>
+                                                </View>
+                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
+                                                    <TextInput
+                                                        style={styles.input}
+                                                        keyboardType={'number-pad'}
+                                                        value={item.yearly.withoutAC}
+                                                        onChangeText={(text) => handleInputChange(item.id, 'yearly', 'withoutAC', text)}
+                                                    />
+                                                </View>
+
+                                            </View>
+                                        </View>
+                                    </View>
+                                )}
                             </View>
-                        </View>
-                    </>)}
-                    <View>
-                        <View style={styles.content}>
-                            <Text style={styles.nonAc}>Three Sharing</Text>
-                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                                <Image
-                                    source={Img.rytArrow}
-                                    style={styles.rytArrow}
-                                />
-                                <Image
-                                    source={Img.dlt}
-                                    style={styles.deleteImg}
-                                />
-                            </View>
-                        </View>
-                    </View>
-                    <View>
-                        <View style={styles.content}>
-                            <Text style={styles.nonAc}>Five Sharing</Text>
-                            <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
-                                <Image
-                                    source={Img.rytArrow}
-                                    style={styles.rytArrow}
-                                />
-                                <Image
-                                    source={Img.dlt}
-                                    style={styles.deleteImg}
-                                />
-                            </View>
-                        </View>
-                    </View>
+                        )}
+                        keyExtractor={(item) => item.id.toString()}
+                    />
+
                     <View>
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 5 }}>
                             <Text style={styles.Owner}>Add Amenities</Text>
-                            <View style={{ marginLeft: "auto", marginRight: 20 }}>
-                                <Text style={[styles.add, { color: '#0094FD' }]}>+ Add More</Text>
-                            </View>
+                            {/* <TouchableOpacity style={{ marginLeft: "auto", marginRight: 20 }}
+                                onPress={handleAddOrToggleAmenity}>
+                                <Text style={[styles.add, { color: '#0094FD' }]}>{showAmenitiesInput ? "Add Amenity" : "+ Add More"}</Text>
+                            </TouchableOpacity> */}
                         </View>
                     </View>
+
+                    {showAmenitiesInput && (
+                        <TextInput
+                            value={newAmenity}
+                            onChangeText={setNewAmenity}
+                            placeholder="Enter new amenity"
+                            style={styles.input}
+                        />
+                    )}
+
                     <CustomCheckbox options={checkboxOptions} onChange={handleCheckboxChange} />
-                    <View>
+                    <View style={{ marginTop: 5 }}>
                         <Text style={styles.Owner}>Number of rooms in hostel</Text>
                         <TInput
                             placeholder='No. of rooms'
                             marginTop={5}
+                            value={numberOfRooms}
+                            onChangeText={(text) => setNumberOfRooms(text)}
+                            keyboardType={'phone-pad'}
                         />
                     </View>
                     <View>
@@ -284,6 +972,8 @@ const Createproperty = () => {
                         <TInput
                             placeholder='Transportation'
                             marginTop={5}
+                            value={hostelTransport}
+                            onChangeText={(text) => setHostelTransport(text)}
                         />
                     </View>
                     <View>
@@ -291,31 +981,147 @@ const Createproperty = () => {
                         <TInput
                             placeholder='Lock in Period'
                             marginTop={5}
+                            value={lockInPeriod}
+                            onChangeText={(text) => setLockInPeriod(text)}
                         />
                     </View>
+
                     <View>
-                        <Text style={styles.Owner}>Add Nearby Places</Text>
-                        <TInput
-                            placeholder=''
-                            marginTop={5}
-                            showImage={true}
-                            imageSource={Img.search}
+                        <Text style={[styles.Owner, { paddingBottom: 4 }]}>Add Nearby Places</Text>
+                        <GooglePlacesAutocomplete
+                            placeholder='Enter near by places'
+                            onPress={(data, details = null) => {
+
+                                const latitude = details?.geometry?.location?.lat;
+                                const longitude = details?.geometry?.location?.lng;
+
+                                // Add the new place to the list of nearby places
+                                if (latitude && longitude) {
+                                    // Add the place with its name and coordinates to the nearbyPlaces list
+                                    setNearbyPlaces((prevPlaces) => [
+                                        ...prevPlaces,
+                                        {
+                                            place_name: data?.description, // Place name from the search
+                                            location: {
+                                                type: 'Point',
+                                                coordinates: [longitude, latitude], // Coordinates: [longitude, latitude]
+                                            },
+                                        },
+                                    ]);
+                                }
+
+                                // Optionally, set the location (for one specific place)
+                                setNearbyLocation(data?.description)
+                            }}
+
+                            query={{
+                                key: 'AIzaSyA8KBPjCEIBIU0ujqQ7bacaQ5-dK2bUi7E',
+                                language: 'en',
+                            }}
+                            fetchDetails={true}
+                            styles={{
+                                textInputContainer: {
+                                    backgroundColor: Color.white,
+                                    width: '95%',
+                                    // alignSelf: "center",
+                                    borderWidth: 1,
+                                    borderRadius: 10,
+                                    paddingVertical: 3,
+                                    borderColor: Color.white,
+                                    alignItems: "center"
+                                },
+                                textInput: {
+                                    height: 38,
+                                    color: '#5d5d5d',
+                                    fontSize: 14,
+                                    backgroundColor: Color.white
+                                },
+                                predefinedPlacesDescription: {
+                                    color: 'red',
+                                },
+                                listView: {
+                                    width: '95%',
+                                    // alignSelf: "center",
+                                    borderWidth: 0.6,
+                                    borderColor: Color.white
+                                },
+                                powered: {
+                                    tintColor: '#fff'
+                                },
+                            }}
                         />
+
+
+                        {nearbyPlaces.length > 0 && (
+                            <View style={{ marginTop: 20 }}>
+                                <FlatList
+                                    data={nearbyPlaces}
+                                    keyExtractor={(item, index) => index.toString()}
+                                    renderItem={({ item, index }) => (
+                                        <View style={{ width: "100%", flexDirection: "row", alignItems: "center", justifyContent: 'space-between' }}>
+                                            <View
+                                                style={{
+                                                    paddingHorizontal: 10, paddingVertical: 8,
+                                                    backgroundColor: Color.primary,
+                                                    marginBottom: 10,
+                                                    borderRadius: 10,
+                                                    flexDirection: 'row',
+                                                    alignItems: 'center',
+                                                    // width: "45%",
+                                                    justifyContent: "center",
+                                                    flexWrap: "wrap",
+                                                    position: "relative"
+                                                }}
+                                            >
+                                                <Text style={{ color: '#fff', fontWeight: '500', fontFamily: FontText.light, }}>
+                                                    {item.place_name}
+                                                </Text>
+
+
+                                                <TouchableOpacity onPress={() => removePlace(index)}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: -5,
+                                                        right: -10,
+                                                        backgroundColor: Color.white,
+                                                        borderRadius: 20,
+                                                        padding: 0,
+                                                    }}>
+
+                                                    <Image
+                                                        source={Img.cancel}
+                                                        style={{ width: 20, height: 20, resizeMode: "contain", tintColor: Color.black, }}
+                                                    />
+                                                </TouchableOpacity>
+                                            </View>
+                                        </View>
+
+                                    )}
+                                />
+                            </View>
+                        )}
                     </View>
+
                     <View>
                         <Text style={styles.Owner}>Warden manager details</Text>
                         <TInput
                             placeholder='Name'
                             marginTop={5}
+                            value={wardenName}
+                            onChangeText={(text) => setWardenName(text)}
                         />
                         <TInput
                             placeholder='Phone no.'
                             marginTop={10}
+                            value={wardenPhone}
+                            onChangeText={(text) => setWardenPhone(text)}
                         />
                     </View>
                     <View>
                         <Text style={[styles.Owner, { paddingBottom: 8 }]}>Food menu</Text>
-                        <Dropdown
+                        <VegNonVegRadioButton selectedFoodOption={selectedFoodOption} onSelect={handleFoodOptionChange} />
+                    </View>
+                    {/* <Dropdown
                             style={[styles.dropdown, isFocus && { borderColor: Color.primary }, { paddingHorizontal: 3 }]}
                             placeholderStyle={styles.placeholderStyle}
                             selectedTextStyle={styles.selectedTextStyle}
@@ -337,72 +1143,141 @@ const Createproperty = () => {
                             }}
 
                         />
-                    </View>
+               
                     <View style={styles.nonVeg}>
                         <Text style={styles.selectedTextStyle}>Non Veg</Text>
-                    </View>
-                    <View>
+                    </View> */}
+                    <TouchableOpacity onPress={() => openModal('propertyImage')}>
                         <View style={{ marginTop: 10 }}>
                             <Text style={styles.logo}>Upload Property image </Text>
                         </View>
 
                         <View style={[styles.logoContainer, { marginTop: 10 }]}>
-                            <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                                <Image
-                                    style={styles.uploadImg}
-                                    source={Img.upload}
-                                />
-                                <View style={{ marginVertical: 10 }}>
-                                    <Text style={styles.uploadTxt}>Upload Image</Text>
-                                </View>
+                            <View style={{ marginVertical: propertyImage ? 0 : 15, alignSelf: "center" }}>
+                                {propertyImage ? <Image
+                                    style={styles.uploadImgNew}
+                                    source={{ uri: propertyImage }}
+                                /> : <>
+                                    <Image
+                                        style={styles.uploadImg}
+                                        source={Img.upload}
+                                    />
+                                    <View style={{ marginVertical: 10 }}>
+                                        <Text style={styles.uploadTxt}>Upload Image</Text>
+                                    </View>
+                                </>}
+
 
                             </View>
                         </View>
-                    </View>
+                    </TouchableOpacity>
                     <View>
                         <View style={{ marginTop: 0 }}>
                             <Text style={styles.logo}>Upload Virtual video </Text>
                         </View>
 
-                        <View style={[styles.logoContainer, { marginVertical: 10 }]}>
-                            <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                                <Image
-                                    style={styles.uploadImg}
-                                    source={Img.upload}
-                                />
-                                <View style={{ marginVertical: 10 }}>
-                                    <Text style={styles.uploadTxt}>Upload Video</Text>
-                                </View>
+                        <TouchableOpacity style={[styles.logoContainer, { marginVertical: 10 }]}
+                            onPress={() => openModal('propertyVideo')}
+                        >
 
+                            <View style={{ marginVertical: propertyVideo ? 0 : 15, alignSelf: "center" }}>
+                                {/* If video is still uploading */}
+                                {videoLoading ? (
+                                    <View>
+                                        <ActivityIndicator size={'large'} color={Color.primary} />
+                                    </View>
+                                ) : propertyVideo ? (
+                                    // Once video is uploaded, show the video
+                                    <View style={{ borderRadius: 10, overflow: "hidden" }}>
+                                        <Video
+                                            source={{ uri: propertyVideo }}
+                                            ref={videoRef}
+                                            onBuffer={() => {
+                                                console.log("Video is buffering");
+                                            }}
+                                            onError={(error) => {
+                                                console.log("Video error:", error);
+                                            }}
+                                            style={styles.backgroundVideo}
+                                            controls={true}
+                                            repeat={false}
+                                        />
+                                    </View>
+
+                                ) : (
+                                    <>
+                                        <Image
+                                            style={styles.uploadImg}
+                                            source={Img.upload}
+                                        />
+                                        <View style={{ marginVertical: 10 }}>
+                                            <Text style={styles.uploadTxt}>Upload Video</Text>
+                                        </View>
+                                    </>
+                                )}
                             </View>
-                        </View>
+
+                        </TouchableOpacity>
                     </View>
-                    <View>
+                    <View
+                    // onPress={async () => {
+                    //     handleFileSelection()
+                    // }}
+                    >
                         <View style={{ marginTop: 0 }}>
                             <Text style={styles.logo}>Upload Documents </Text>
                         </View>
 
                         <View style={[styles.logoContainer, { marginVertical: 10 }]}>
                             <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                                <Image
-                                    style={styles.uploadImg}
-                                    source={Img.upload}
-                                />
-                                <View style={{ marginVertical: 10 }}>
-                                    <Text style={styles.uploadTxt}>Upload Documents</Text>
-                                </View>
+                                {selectedFile ? (
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 10, marginHorizontal: 20 }}>
+                                        {selectedFile ? (
+
+                                            <Image
+                                                source={Img.doc}
+                                                style={{ width: 90, height: 90, marginRight: 8, borderRadius: 10 }}
+                                            />
+                                        ) : (
+                                            <Image
+                                                source={Img.cancel}
+                                                style={{ width: 50, height: 50, marginRight: 8 }}
+                                            />
+                                        )}
+                                        <TouchableOpacity onPress={() => setSelectedFile(null)} style={{ position: "absolute", bottom: 30, top: -10, left: -5, backgroundColor: Color.white, padding: 5, borderRadius: 50, width: 25, height: 25 }}>
+                                            <Image source={Img.cancel} style={{ width: 15, height: 15, tintColor: Color.black }} />
+                                        </TouchableOpacity>
+                                    </View>
+                                ) : (
+                                    <TouchableOpacity
+                                        onPress={handleFileSelection}
+                                    // onPress={() => setModalVisible(!modalVisible)}
+                                    > <Image
+                                            style={styles.uploadImg}
+                                            source={Img.upload}
+                                        />
+                                        <View style={{ marginVertical: 10 }}>
+                                            <Text style={styles.uploadTxt}>Upload Documents</Text>
+                                        </View>
+                                    </TouchableOpacity>
+                                )}
 
                             </View>
                         </View>
                     </View>
-                    <TouchableOpacity style={styles.btn}>
+                    {selectedFile && <View style={styles.btn}>
                         <View style={styles.sunContent}>
                             <Text style={styles.doc}>Document.jpg</Text>
                             <View style={styles.delContainer}>
-                                <Image
-                                    source={Img.eye}
-                                    style={styles.eyeImg}
-                                />
+                                <TouchableOpacity
+                                    onPress={openFile}
+                                >
+                                    <Image
+                                        source={Img.eye}
+                                        style={styles.eyeImg}
+                                    />
+                                </TouchableOpacity>
+
                                 <Image
                                     source={Img.dlt}
                                     style={styles.eyeImg}
@@ -410,19 +1285,26 @@ const Createproperty = () => {
                             </View>
                         </View>
 
-                    </TouchableOpacity>
+                    </View>}
                 </View>
                 <PrimaryBtn
                     txt={'Submit'}
-                    destination={{ screen: 'PropertyNavigator', params: { screen: 'PropertyDetail' } }}
                     clr={Color.white}
                     bgcolor={Color.primary}
                     mgnBtm={10}
                     mgntop={40}
+                    onPress={hdSubmit}
+                    loading={loader}
                 />
-            </ScrollView>
+            </ScrollView >
 
-        </View>
+            <ImageSelectModal
+                isVisible={isModalVisible}
+                closeModal={closeModal}
+                chooseCamera={chooseCamera}
+                chooseImageFromGallery={chooseImageFromGallery}
+            />
+        </View >
     )
 }
 
@@ -569,10 +1451,11 @@ const styles = StyleSheet.create({
         color: Color.clr73
     },
     input: {
-        height: 30,
+        paddingVertical: 0,
         borderColor: Color.clr87,
         borderWidth: 1,
-        borderRadius: 5
+        borderRadius: 5,
+        justifyContent: "center"
     },
     rytArrow: {
         width: 10,
@@ -640,5 +1523,30 @@ const styles = StyleSheet.create({
         lineHeight: 24,
         color: '#101010',
         letterSpacing: 0.1
+    },
+    uploadImgNew: {
+        width: deviceWidth - 48,
+        height: 150,
+        resizeMode: 'cover',
+        borderRadius: 10
+    },
+    backgroundVideo: {
+        width: 320,
+        height: 180,
+        resizeMode: 'stretch',
+    },
+    uploadBtn: {
+        width: '95%', alignSelf: 'center', justifyContent: "center", flexDirection: 'row', alignItems: 'center',
+        borderStyle: 'dashed', borderWidth: 1, borderRadius: 40, padding: 18, borderColor: '#888888', marginVertical: 10
+    },
+    inputSharing: {
+        width: "95%",
+        paddingVertical: 15,
+        backgroundColor: Color.white,
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        fontWeight: "400",
+        color: Color.clr73,
+        fontFamily: FontText.light
     }
 })

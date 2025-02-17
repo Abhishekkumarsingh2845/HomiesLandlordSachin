@@ -1,5 +1,7 @@
 import { ActivityIndicator, Dimensions, Platform, StatusBar, Text, View } from "react-native";
 import { useState,useEffect } from "react";
+import { FontText } from "./CustomFont";
+import { Color } from "./colors";
 
 
 
@@ -31,6 +33,21 @@ export const formatPhoneNumber =  (phone: string): string=> {
     return `${firstPart}XXXX${lastPart}`;
   };
   
+  export const renderNoData = () => {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',marginTop:deviceHeight * 0.2 }}>
+        <Text style={{ fontFamily: FontText.bold }}>No complaints found</Text>
+      </View>
+    )
+  }
+
+  export const renderLoader = () => {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center',marginTop:deviceHeight * 0.2 }}>
+        <ActivityIndicator color={Color.primary} size={'large'} />
+      </View>
+    )
+  }
 
 
 
