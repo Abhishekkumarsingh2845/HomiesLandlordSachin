@@ -178,3 +178,10 @@ export interface IUserProfile {
     createdBy:string
   }
   
+
+  export interface IFoodItem {
+    label: 'Breakfast' | 'Lunch' | 'Dinner';
+    startTime:string;
+    endTime:string;
+    foodItem: Array<string> | [];
+  }

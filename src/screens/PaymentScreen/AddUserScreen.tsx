@@ -14,7 +14,8 @@ import Pool from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../redux/store';
-import { assignPropertys } from '../../redux/property.slice/networks';
+import { assignPropertys, searchUser } from '../../redux/property.slice/networks';
+import { showToast, TOAST_TYPE } from '../../utils/Toast';
 
 const AddUserScreen = () => {
     const insets = useSafeAreaInsets();
@@ -48,6 +49,60 @@ const AddUserScreen = () => {
     const [assignProperty, setassignProperty] = useState('');
     const [email, setemail] = useState('');
     const [createdBy] = useState('LandLord');
+
+  const [phone, setPhone] = useState<string>('');
+
+
+
+  const hdCheck = async () => {
+    const regex = /^\d{10}$/;
+    
+    if (!phone) {
+      showToast(TOAST_TYPE.Error, 'Please enter phone number');
+      return;
+    } else if (regex.test(phone) === false) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter valid phone number.',
+      });
+      return;
+    } else if (phone.length !== 10) {
+      Toast.show({
+        type: 'error',
+        text1: 'Phone number must be exactly 10 digits.',
+      });
+      return;
+    }
+  
+    try {
+      setloading(true);
+      
+      // Corrected here: no extra parentheses
+      const response = await searchUser({ phone }).unwrap(); 
+      
+      console.log('response>>>>', JSON.stringify(response));
+      
+      if (response?.status === 200) {
+        const message = response?.message || 'Default success message';
+        Toast.show({
+          type: 'success',
+          text1: message,
+        });
+      } else {
+        const errorMessage = response?.message || 'Unexpected error occurred';
+        Toast.show({
+          type: 'error',
+          text1: errorMessage,
+        });
+      }
+      
+    } catch (error: any) {
+      showToast(TOAST_TYPE.Error, error.message);
+    } finally {
+      setloading(false);
+    }
+  };
+  
 
      const hdAssigin = async () => {
         const regex = /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/
@@ -149,7 +204,18 @@ const AddUserScreen = () => {
                 </View>
                 <View>
                     <Text style={styles.name}>Phone Number</Text>
-                    <TextInput style={styles.input} placeholder="1234567899" />
+                    <TextInput style={styles.input} placeholder="1234567899" onChangeText={setPhone}
+                    />
+                </View>
+                <View >
+                    <PrimaryBtn
+                        txt="check"
+                        // destination=""
+                        clr={Color.white}
+                        bgcolor={Color.primary}
+                        onPress={() => hdCheck()}
+
+                    />
                 </View>
                 <View>
                     <Text style={styles.name}>Email</Text>

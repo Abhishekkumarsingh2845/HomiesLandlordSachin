@@ -26,6 +26,7 @@ const UserManagement = () => {
             console.log('API Response:', response); // Log the full response
             if (response?.response) {
               setLeadRequests(response.response);
+              console.log("getProperty",response.response)
             } else {
               setError('Invalid response structure');
             }
@@ -57,10 +58,15 @@ const UserManagement = () => {
       };
 
     const renderItem = ({item}) => {
+        const propertyId = item?._id; // Extract propertyId
+        const setProfileImg = item;
+        console.log('image check1', setProfileImg);
         return (
             <TouchableOpacity style={styles.itemContainer}
                 onPress={() => navigation.navigate('HomeNavigator', {
-                    screen: 'UserDetails',
+                    screen: 'PropertyUser',
+                    params: { propertyId: item?._id }
+
                 })}
             >
                 <View style={{ flexDirection: 'row', paddingHorizontal: 15 }}>
@@ -69,6 +75,9 @@ const UserManagement = () => {
                             source={item?.img}
                             style={styles.img}
                         />
+                        
+
+                        
                     </View>
                     <View style={styles.textContainer}>
                         <View style={styles.nameRow}>

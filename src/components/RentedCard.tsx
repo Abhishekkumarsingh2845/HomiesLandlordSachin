@@ -8,14 +8,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {Color} from '../utils/colors';
 import {Img} from '../utils/ImagePath';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
-import { propertyLeaveRequest } from '../redux/property.slice/networks';
-
+import {getMyPropertyLeaveRequest, propertyLeaveRequest} from '../redux/property.slice/networks';
+import { Background } from '@react-navigation/elements';
 
 interface CustomCheckboxProps {
   isChecked: boolean;
@@ -23,33 +23,35 @@ interface CustomCheckboxProps {
   label: string;
 }
 
-const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
+const CustomCheckbox = ({isChecked, onToggle, label}: CustomCheckboxProps) => {
   return (
     <TouchableOpacity style={styles.checkboxContainerr} onPress={onToggle}>
       <View style={[styles.checkbox, isChecked && styles.checked]}>
-        {isChecked && <Image source={Img.check} style={{ width: 12, height: 12 }} />}
+        {isChecked && (
+          <Image source={Img.check} style={{width: 12, height: 12}} />
+        )}
       </View>
       <Text style={styles.checkboxText}>{label}</Text>
     </TouchableOpacity>
   );
 };
 
-
-const RentedCard = () => {
+const RentedCard = ({searchQuery}:{searchQuery:string}) => {
   const insets = useSafeAreaInsets();
-    const [leadRequests, setLeadRequests] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-      const [showOptions, setShowOptions] = useState(false);
-      const [selectedOption, setSelectedOption] = useState<string | null>(null);
-    useEffect(() => {
+  const [leadRequests, setLeadRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+
+  useEffect(() => {
       const fetchLeadRequests = async () => {
         try {
-          const response = await propertyLeaveRequest(
-            "rented"
-          );
-                    setLeadRequests(response.response);
+          const response = await getMyPropertyLeaveRequest('rented',searchQuery);
+          // console.log("--------->",JSON.stringify(response?.response?.[0]?.data));
+          setLeadRequests(response?.response?.[0]?.data);
           setLoading(false);
         } catch (err) {
           setError('Failed to fetch lead requests');
@@ -58,38 +60,36 @@ const RentedCard = () => {
       };
   
       fetchLeadRequests();
-    }, []);
-    interface CustomCheckboxProps {
-  isChecked: boolean;
-  onToggle: () => void;
-  label: string;
-}
+    }, [searchQuery]);
+  interface CustomCheckboxProps {
+    isChecked: boolean;
+    onToggle: () => void;
+    label: string;
+  }
 
-  
-    const handleMenuOption = (option: string) => {
-      setSelectedOption(option);
-      setShowOptions(false);
-      // switch (option) {
-      //   case 'Delete':
-      //     setIsModalVisible(!isModalVisible);
-      //     break;
-      //   case 'Edit':
-      //     navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
-      //     break;
-      //   case 'Property Full':
-      //     navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
-      //     break;
-      //   default:
-      //     break;
-      // }
-    };
+  const handleMenuOption = (option: string) => {
+    setSelectedOption(option);
+    setShowOptions(false);
+    // switch (option) {
+    //   case 'Delete':
+    //     setIsModalVisible(!isModalVisible);
+    //     break;
+    //   case 'Edit':
+    //     navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
+    //     break;
+    //   case 'Property Full':
+    //     navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
+    //     break;
+    //   default:
+    //     break;
+    // }
+  };
   const rendetItem = (item: any) => {
-    const user = item.userDetails;  
+    const user = item.userDetails;
+    const status = item.status
 
     return (
-      <TouchableOpacity
-        style={styles.itemContainer}
-      >
+      <TouchableOpacity style={styles.itemContainer}>
         {' '}
         <View>
           <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
@@ -98,29 +98,37 @@ const RentedCard = () => {
               <View
                 style={{marginLeft: 15, flexDirection: 'row', width: '88%'}}>
                 <Text style={styles.name}>{user?.name}</Text>
-                <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
-                                  <TouchableOpacity style={{ marginLeft: 'auto' }} onPress={() => {
-                                    setSelectedItemId(item.id);
-                                    setShowOptions(!showOptions);
-                                  }}>
-                                    <Image source={Img.dot} style={styles.image} />
-                                  </TouchableOpacity>
-                                  {(selectedItemId === item?.id && showOptions) &&
-                                    <View style={styles.optionsMenu}>
-                                      <View style={styles.checkboxContainer}>
-                                        <CustomCheckbox
-                                          isChecked={selectedOption === 'Delete'}
-                                          onToggle={() => handleMenuOption('Delete')}
-                                          label="Delete"
-                                        />
-                                        <CustomCheckbox
-                                          isChecked={selectedOption === 'Edit'}
-                                          onToggle={() => handleMenuOption('Edit')}
-                                          label="Edit"
-                                        />
-                                      </View>
-                                    </View>}
-                                </View>
+                <View
+                  style={{
+                    marginLeft: 'auto',
+                    marginRight: 8,
+                    position: 'relative',
+                  }}>
+                  <TouchableOpacity
+                    style={{marginLeft: 'auto'}}
+                    onPress={() => {
+                      setSelectedItemId(item.id);
+                      setShowOptions(!showOptions);
+                    }}>
+                    <Image source={Img.dot} style={styles.image} />
+                  </TouchableOpacity>
+                  {selectedItemId === item?.id && showOptions && (
+                    <View style={styles.optionsMenu}>
+                      <View style={styles.checkboxContainer}>
+                        <CustomCheckbox
+                          isChecked={selectedOption === 'Delete'}
+                          onToggle={() => handleMenuOption('Delete')}
+                          label="Delete"
+                        />
+                        <CustomCheckbox
+                          isChecked={selectedOption === 'Edit'}
+                          onToggle={() => handleMenuOption('Edit')}
+                          label="Edit"
+                        />
+                      </View>
+                    </View>
+                  )}
+                </View>
               </View>
 
               <View
@@ -192,8 +200,8 @@ const RentedCard = () => {
               </View>
               <View style={styles.containers}>
                 <View style={styles.row}>
-                  <View style={styles.greenCircle} />
-                  <Text style={styles.text}>Accept</Text>
+                  <View style={[styles.greenCircle,{ backgroundColor: status === 'rejected' ? 'red' : 'green' }]} />
+                  <Text style={[styles.text,{color: status == 'rejected'?'red': 'green'}]}>{status}</Text>
                 </View>
               </View>
             </View>
@@ -216,6 +224,11 @@ const RentedCard = () => {
         data={leadRequests}
         renderItem={({item}) => rendetItem(item)}
         keyExtractor={item => item.id?.toString()}
+        ListEmptyComponent={
+                  <>
+                    <Text>No Data Found</Text>
+                  </>
+                }
         ItemSeparatorComponent={() => (
           <View
             style={{
@@ -368,7 +381,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     // padding: 20,
     width: 130,
-    elevation: 2
+    elevation: 2,
   },
   checkboxContainer: {
     marginVertical: 10,
@@ -403,6 +416,5 @@ const styles = StyleSheet.create({
     color: Color.clr73,
     letterSpacing: 0.1,
     fontWeight: '500',
-
   },
 });

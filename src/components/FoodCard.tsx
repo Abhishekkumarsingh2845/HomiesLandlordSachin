@@ -1,123 +1,78 @@
-import React, {useState, useRef} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  TextInput,
-  ScrollView,
-} from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, FlatList } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Img } from '../utils/ImagePath';
+import { Color } from '../utils/colors';
+import { FontText } from '../utils/CustomFont';
+import { IFoodItem } from '../Interfaces/interface';
 import RBSheet from 'react-native-raw-bottom-sheet';
+import { ScrollView, TextInput } from 'react-native-gesture-handler';
+import { updatePropertyFood } from '../redux/food.slice/networks';
 import Toast from 'react-native-toast-message';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {updatePropertyFood} from '../redux/food.slice/networks';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
-const FoodList = ({foodData}) => {
-  const [loading, setloading] = useState<boolean>(false);
 
-  const bottomSheetRef = useRef(null);
+const FoodCard = ({cardData,index,propertyID,day}:{cardData:IFoodItem,index:number,propertyID:string,day:string}) => {
+  const navigation = useNavigation();
+  const bottomSheetRef = useRef();
+  const [selectedBatch,setSelectedBatch] = useState<any>(null);
   const [menu, setMenu] = useState('');
-  const [time, setTime] = useState('');
   const [item, setItem] = useState('');
-  const [mealData, setMealData] = useState([]);
+  const [mealData, setMealData] = useState<IFoodItem[] | []>([]);
   const [tempItems, setTempItems] = useState([]);
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [selectedField, setSelectedField] = useState(null); 
+  const [fromTime, setFromTime] = useState('');
+  const [toTime, setToTime] = useState('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [items, setItems] = useState([]);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [location, setLocation] = useState('');
-  const [type] = useState('LandLord');
 
-  //   const hdupdatePropertyFood = async () => {
-  //   try {
-  //     setLoading(true);
 
-  //     // Ensure all required variables are defined
-  //     const propertyId = "6773a25f51be0fa4b0c3d953"; // Replace with dynamic value if needed
-  //     const week = "Mon";  // Replace with dynamic value
-  //     const title = "Dinner"; // Replace with dynamic value
-  //     const startTime = "12:00 AM"; // Replace with dynamic value
-  //     const endTime = "01:00 PM"; // Replace with dynamic value
-  //     const foodItems: string[] = ["Dal", "Chawal", "Sabji"]; // Replace with dynamic value
 
-  //     const response = await updatePropertyFood({
-  //       propertyId,
-  //       week,
-  //       title,
-  //       startTime,
-  //       endTime,
-  //       foodItems,
-  //     });
+  const showDatePicker = (field) => {
+    setSelectedField(field);
+    setDatePickerVisibility(true);
+  };
 
-  //     console.log('Response:', JSON.stringify(response));
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
 
-  //     if (response?.status === true) {
-  //       Toast.show({
-  //         type: 'success',
-  //         text1: 'Property food updated successfully!',
-  //       });
-  //     } else {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: response?.message || 'An error occurred. Please try again later.',
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.log('Error during update:', error);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'An error occurred. Please try again later.',
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  const handleConfirm = (date) => {
+    console.log('Selected Date:', date);
+    const formattedTime = date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
 
-  // const saveMealHandler = () => {
-  //   if (!menu || !time) {
-  //     alert('Please enter all details for the meal!');
-  //     return;
-  //   }
+    if (selectedField === 'from') {
+      setFromTime(formattedTime);
+    } else if (selectedField === 'to') {
+      setToTime(formattedTime);
+    }
 
-  //   const groupedItems = [];
-  //   for (let i = 0; i < tempItems.length; i += 2) {
-  //     groupedItems.push(tempItems.slice(i, i + 2));
-  //   }
+    hideDatePicker();
+  };
 
-  //   const newMeal = {
-  //     id: (mealData.length + 1).toString(),
-  //     title: menu,
-  //     time,
-  //     items: groupedItems,
-  //   };
 
-  //   setMealData([...mealData, newMeal]);
-  //   setMenu('');
-  //   setTime('');
-  //   setTempItems([]);
-  //   bottomSheetRef.current.close();
-  // };
-
-  const hdupdatePropertyFood = async meal => {
+  const hdupdatePropertyFood = async (payload: any) => {
     try {
-      setloading(true);
-
-      const response = await updatePropertyFood({
-        propertyId: meal.propertyId,
-        week: meal.week,
-        title: meal.title,
-        startTime: meal.startTime,
-        endTime: meal.endTime,
-        foodItems: meal.foodItems,
-      });
-
-      console.log('Response:', JSON.stringify(response));
-
+      setLoading(true);
+      const response = await updatePropertyFood(payload);
+      console.log('Response:updatePropertyFood', JSON.stringify(response));
       if (response?.status === true) {
         Toast.show({
           type: 'success',
           text1: 'Property food updated successfully!',
         });
+        bottomSheetRef?.current?.close();
+        setItem("");
+        setMealData([])
+        setFromTime("");
+        setToTime('');
       } else {
         Toast.show({
           type: 'error',
@@ -132,88 +87,62 @@ const FoodList = ({foodData}) => {
         text1: 'An error occurred. Please try again later.',
       });
     } finally {
-      setloading(false);
+      setLoading(false);
     }
   };
 
   const saveMealHandler = () => {
-    if (!menu || !time) {
-      alert('Please enter all details for the meal!');
+    // if (!menu) {
+    //   alert('Please enter all details for the meal!');
+    //   return;
+    // }
+
+    // const groupedItems = [];
+    // for (let i = 0; i < tempItems.length; i += 2) {
+    //   groupedItems.push(tempItems.slice(i, i + 2));
+    // }
+
+    // const newMeal = {
+    //   id: (mealData.length + 1).toString(),
+    //   title: menu,
+    //   items: groupedItems,
+    //   propertyId: '67aeda3834a29da97608885e',
+    //   week: 'Mon',
+    //   startTime: "10:00",
+    //   endTime: '01:00 PM',
+    //   foodItems: tempItems,
+    // };
+
+    // setMealData([...mealData, newMeal]);
+    // setMenu('');
+    // setTempItems([]);
+  
+    // hdupdatePropertyFood(newMeal);
+
+    // if (bottomSheetRef?.current) {
+    //   bottomSheetRef?.current?.close();
+    // }
+    if (mealData?.length < 1) {
+      alert('Please add atleast one item');
       return;
     }
-
-    // Group items in pairs of two
-    const groupedItems = [];
-    for (let i = 0; i < tempItems.length; i += 2) {
-      groupedItems.push(tempItems.slice(i, i + 2));
-    }
-
-    // Create new meal object
-    const newMeal = {
-      id: (mealData.length + 1).toString(),
-      title: menu,
-      time,
-      items: groupedItems,
-      propertyId: '6773a25f51be0fa4b0c3d953', // Replace with dynamic value
-      week: 'Mon', // Replace with dynamic value
-      startTime: '12:00 AM', // Replace with dynamic value
-      endTime: '01:00 PM', // Replace with dynamic value
-      foodItems: tempItems, // Ensure it's an array of strings
-    };
-
-    // Update local state
-    setMealData([...mealData, newMeal]);
-    setMenu('');
-    setTime('');
-    setTempItems([]);
-
-    // Call API to save the meal
-    hdupdatePropertyFood(newMeal);
-
-    // Close the bottom sheet if it's defined
-    if (bottomSheetRef.current) {
-      bottomSheetRef.current.close();
-    }
-  };
-
-  const handleSaveAndUpdate = () => {
-    if (!menu || !time) {
-      alert('Please enter all details for the meal!');
+    console.log("fromTime",fromTime,toTime);
+    
+    if (fromTime == '' ||  toTime == '') {
+      alert('Please add time');
       return;
     }
-
-    // Group items in pairs of two
-    const groupedItems = [];
-    for (let i = 0; i < tempItems.length; i += 2) {
-      groupedItems.push(tempItems.slice(i, i + 2));
+    let sendPayload  =  {
+      "propertyId":propertyID,          
+      "week":day,              
+      "title": selectedBatch?.label,         
+      "startTime":fromTime,       
+      "endTime": toTime,         
+      "foodItems": mealData 
     }
-
-    // Create new meal object
-    const newMeal = {
-      id: (mealData.length + 1).toString(),
-      title: menu,
-      time,
-      items: groupedItems,
-      propertyId: '6773a25f51be0fa4b0c3d953', // Replace with dynamic value
-      week: 'Mon', // Replace with dynamic value
-      startTime: '12:00 AM', // Replace with dynamic value
-      endTime: '01:00 PM', // Replace with dynamic value
-      foodItems: tempItems, // Ensure it's an array of strings
-    };
-
-    // Update local state
-    setMealData([...mealData, newMeal]);
-    setMenu('');
-    setTime('');
-    setTempItems([]);
-
-    // Call API to save the meal
-    hdupdatePropertyFood(newMeal);
-
-    // Close the bottom sheet if it's defined
-    if (bottomSheetRef.current) {
-      bottomSheetRef.current.close();
-    }
+    hdupdatePropertyFood(sendPayload);
+    // console.log("sendPayload---->",sendPayload);
+    
   };
 
   const addItemHandler = () => {
@@ -221,137 +150,342 @@ const FoodList = ({foodData}) => {
       alert('Please enter an item!');
       return;
     }
-    setTempItems([...tempItems, item]);
+    let newMealData = mealData?.length > 0 ? [...mealData , item] : [item]
+    setMealData(newMealData);
     setItem('');
   };
 
-  const renderItem = (item: any) => {
-    console.log('item>>>', JSON.stringify(item));
-
-    return (
-      <View style={styles.card}>
-        <View style={styles.header}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Icon name="pencil-outline" size={20} color="#F4A261" />
-        </View>
-        <View style={styles.separator} />
-        <View style={styles.timeRow}>
-          <Icon name="calendar-clock-outline" size={18} color="#333" />
-          <Text style={styles.timeText}>{item.startTime}</Text>
-        </View>
-        <View style={styles.row}>
-  {item?.foodItems?.map((food, index) => (
-    <View key={index} style={[styles.menuItemContainer, index % 2 === 0 ? styles.left : styles.right]}>
-      <Text style={styles.menuItem}>• {food}</Text>
-    </View>
-  ))}
-</View>
-
-      </View>
-    );
+  const OnRemoveItem = (index: number) => {
+    console.log("index",index);
+    let tempData = JSON.parse(JSON.stringify(mealData));
+    tempData.splice(index,1);
+    console.log("tempData",tempData);
+    setMealData(tempData);
   };
 
-  return (
-    <View style={styles.container}>
-      <FlatList
-        data={foodData}
-        keyExtractor={item => item.id}
-        renderItem={({item}) => renderItem(item)}
-      />
 
-      <TouchableOpacity
-        style={styles.addButton}
-        onPress={() => bottomSheetRef.current.open()}>
-        <Text style={styles.addButtonText}>+ Add Meal</Text>
-      </TouchableOpacity>
+  // const OnAddClick=()=>{
+  //   setSelectedBatch(cardData);
+  //   bottomSheetRef?.current?.open();
+  // }
+  
+  const OnAddClick = () => {
+    setSelectedBatch(cardData);
+    setMealData(cardData?.foodItem || []);  // Populate mealData if already present
+    bottomSheetRef?.current?.open();
+  };
+  
+  const OnEditItem = () => {
+    setSelectedBatch(cardData);
+    setMealData(cardData?.foodItem || []); 
+    setFromTime(cardData?.startTime || ''); 
+    setToTime(cardData?.endTime || ''); 
+    bottomSheetRef?.current?.open();
+  };
+  
+
+  // Divide items into two columns
+  // const leftColumnData = cardData ? cardData.slice(0, Math.ceil(cardData.length / 2)) : [];
+  // const rightColumnData = cardData ? cardData.slice(Math.ceil(cardData.length / 2)) : [];
+  // console.log("selected",selectedBatch);
+  // console.log("mealData-======",mealData);
+  // const OnEditItem=()=>{
+  //   bottomSheetRef?.current?.open()
+  // }
+  return (
+    <TouchableOpacity style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.rowContainer}>
+          <Text style={styles.centeredText}>{cardData?.label}</Text>
+          {cardData?.foodItem?.length > 0 && (
+            <TouchableOpacity onPress={OnEditItem} activeOpacity={1}>
+                <Image source={Img.edits} style={styles.endImage} />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View style={styles.borderView} />
+        <View style={styles.timeRow}>
+          {!!cardData?.startTime && (
+            <>
+              <Image source={Img.calender} style={styles.timeImage} />
+              <Text
+                style={
+                  styles.time
+                }>{`${cardData?.startTime} - ${cardData?.endTime}`}</Text>
+            </>
+          )}
+        </View>
+      </View>
+
+      {cardData && cardData?.foodItem?.length > 0 ? (
+        <View style={[styles.row,{
+          flexWrap:"wrap"
+        }]}>
+          {cardData?.foodItem.map((item, index) => (
+            <View key={`food-${index}`} style={styles.column}>
+              <Text style={styles.item}>
+                {'\u2022'} {item}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <TouchableOpacity style={styles.button} onPress={OnAddClick}>
+          <Text style={styles.buttonText}>Add Items</Text>
+        </TouchableOpacity>
+      )}
 
       <RBSheet
         ref={bottomSheetRef}
         height={500}
         closeOnDragDown={true}
-        customStyles={{container: styles.bottomSheet}}>
-        <ScrollView contentContainerStyle={styles.sheetContent}>
-          <Text style={styles.label}>Meal Title</Text>
-          <TextInput value={menu} onChangeText={setMenu} style={styles.input} />
+        customStyles={{container: {padding: 20}}}>
+        <ScrollView>
+          <Text
+            style={{
+              fontSize: 24,
+              fontFamily: FontText.medium,
+              textAlign: 'center',
+            }}>
+            {selectedBatch?.label ?? ''}
+          </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginVertical: 10,
+            }}>
+            <View style={{flex: 1}}>
+              <Text style={{fontSize: 14}}>Enter Item</Text>
+              <TextInput
+                value={item}
+                style={styles.input}
+                onChangeText={setItem}
+              />
+              <TouchableOpacity onPress={addItemHandler}>
+                <Text>+ Add Item</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
-          <Text style={styles.label}>Time</Text>
-          <TextInput value={time} onChangeText={setTime} style={styles.input} />
+          <View
+            style={{
+              width: '90%',
+              flexWrap: 'wrap',
+              rowGap: 15,
+              flexDirection: 'row',
+              columnGap: 24,
+            }}>
+            {mealData?.length > 0 &&
+              mealData?.map((item: any, index: any) => {
+                return (
+                  <View
+                  key={`mealItem-${index}`}
+                    style={{
+                      paddingHorizontal: 20,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: 'white',
+                      borderWidth: 2,
+                      borderColor: Color.black + '50',
+                      borderRadius: 10,
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => OnRemoveItem(index)}
+                      activeOpacity={1}
+                      style={{
+                        position: 'absolute',
+                        width: 25,
+                        height: 25,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        right: -15,
+                        top: -10,
+                        backgroundColor: Color.primary,
+                        borderRadius: 20,
+                      }}>
+                      <Icon name="close" size={15} color="white" />
+                    </TouchableOpacity>
+                    <Text
+                      style={{
+                        fontSize: 17,
+                        fontFamily: FontText.medium,
+                        color: Color.black,
+                      }}>
+                      {item}
+                    </Text>
+                  </View>
+                );
+              })}
+          </View>
 
-          <Text style={styles.label}>Item</Text>
-          <TextInput value={item} onChangeText={setItem} style={styles.input} />
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginVertical: 10,
+            }}>
+            <View style={{flex: 1}}>
+              <Text style={styles.label}>From</Text>
+              <View style={{position: 'relative'}}>
+                <TextInput
+                  style={styles.input}
+                  value={fromTime}
+                  placeholder="Select Time"
+                  editable={false}
+                />
+                <TouchableOpacity
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: [{translateY: -12}],
+                  }}
+                  onPress={() => showDatePicker('from')}>
+                  <Icon name="calendar" size={24} color="gray" />
+                </TouchableOpacity>
+              </View>
+            </View>
 
+            <View style={{flex: 1}}>
+              <Text style={styles.label}>To</Text>
+              <View style={{position: 'relative'}}>
+                <TextInput
+                  style={styles.input}
+                  value={toTime}
+                  placeholder="Select Time"
+                  editable={false} // Prevent manual input
+                />
+                <TouchableOpacity
+                  style={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: [{translateY: -12}],
+                  }}
+                  onPress={() => showDatePicker('to')}>
+                  <Icon name="calendar" size={24} color="gray" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <DateTimePickerModal
+              isVisible={isDatePickerVisible}
+              mode="time"
+              onConfirm={handleConfirm}
+              onCancel={hideDatePicker}
+            />
+          </View>
           <TouchableOpacity
-            style={styles.addItemButton}
-            onPress={addItemHandler}>
-            <Text style={styles.addButtonText}>+ Add Item</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.saveButton} onPress={saveMealHandler}>
-            <Text style={styles.saveButtonText}>Save Meal</Text>
+            onPress={saveMealHandler}
+            style={{padding: 10, backgroundColor: 'green'}}>
+            <Text style={{color: 'white'}}>Save Meal</Text>
           </TouchableOpacity>
         </ScrollView>
       </RBSheet>
-    </View>
+    </TouchableOpacity>
+  );
+};
+
+const FoodList = ({foodData,day,propertyID}:{foodData:IFoodItem | [],day:string,propertyID:string}) => {
+  // console.log("foodData---->",JSON.stringify(foodData));
+  return (
+    <FlatList
+      data={foodData || []}
+      keyExtractor={(item) => item.label}
+      renderItem={({ item,index }:{item:IFoodItem,index:number}) => (
+        <FoodCard cardData={item} index={index} day={day} propertyID={propertyID}/>
+      )}
+      contentContainerStyle={styles.listContainer}
+    />
   );
 };
 
 const styles = StyleSheet.create({
-  container: {flex: 1, padding: 20, backgroundColor: '#F5F5F5'},
-
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+  listContainer: {
+    padding: 10,
   },
-  menuItemContainer: {
-    width: '48%', // Adjust width for spacing
-    marginVertical: 5,
-  },
-  left: {
-    alignItems: 'flex-start',
-  },
-  right: {
-    alignItems: 'flex-end',
-  },
-  menuItem: {
-    fontSize: 16,
-  },
-  card: {
-    backgroundColor: '#FEF9E7',
+  container: {
+    backgroundColor: '#FFF8E1',
     borderRadius: 10,
     padding: 15,
-    marginBottom: 10,
-    elevation: 4,
+    marginVertical: 8,
+    elevation: 3,
+    marginHorizontal: 10,
+    borderColor: '#FFB83A',
+    borderWidth: 2,
   },
   header: {
+    marginBottom: 10,
+  },
+  rowContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#F4A261',
-    textAlign: 'center', // Centers the text horizontally
-    flex: 1, // Ensures it takes available space
-  },
-  separator: {height: 1, backgroundColor: '#F4A261', marginVertical: 8},
-  timeRow: {flexDirection: 'row', alignItems: 'center', marginBottom: 8},
-  timeText: {marginLeft: 5, fontSize: 14, color: '#333'},
-  menuList: {flexDirection: 'column'},
-  menuRow: {flexDirection: 'row', justifyContent: 'space-between'},
-  menuItem: {fontSize: 14, color: '#333', marginVertical: 2},
-  addButton: {
-    backgroundColor: '#FF7F00',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  addButtonText: {color: '#FFF', fontSize: 16, fontWeight: 'bold'},
-  bottomSheet: {borderTopLeftRadius: 15, borderTopRightRadius: 15, padding: 20},
-  sheetContent: {alignItems: 'center'},
   label: {fontSize: 14, fontWeight: '600', marginTop: 10},
+
+  centeredText: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 16,
+    color: Color.primary,
+    fontFamily: FontText.regular,
+  },
+  endImage: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
+  },
+  borderView: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#FFB83A',
+    marginHorizontal: 0,
+    paddingTop: 5,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  timeImage: {
+    width: 16,
+    height: 16,
+    resizeMode: 'contain',
+    marginRight: 8,
+  },
+  time: {
+    fontSize: 14,
+    color: Color.black,
+    marginStart: 5,
+    fontFamily: FontText.regular,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  column: {
+    width:"45%"
+  },
+  item: {
+    fontSize: 14,
+    color: Color.black,
+    marginVertical: 3,
+  },
+  button: {
+    backgroundColor: '#FFB83A',
+    paddingVertical: 10,
+    borderRadius: 5,
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  
+  buttonText: {
+    color: '#FFF',
+    fontSize: 16,
+    fontFamily: FontText.regular,
+  },
   input: {
     width: '100%',
     height: 40,
@@ -361,23 +495,41 @@ const styles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  addItemButton: {
-    backgroundColor: '#00A86B',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
+  labels: {
+    fontSize: 24,
+    fontWeight: '600',
     marginTop: 10,
-    width: '100%',
+    textAlign: 'left',
+    alignItems: 'flex-start',
   },
-  saveButton: {
-    backgroundColor: '#FF7F00',
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 15,
-    width: '100%',
-  },
-  saveButtonText: {color: '#FFF', fontSize: 16, fontWeight: 'bold'},
 });
 
 export default FoodList;
+
+
+// {Array.from(
+//   {length: Math.ceil(cardData.foodItem.length / 2)},
+//   (_, rowIndex) => (
+//     <View
+//       key={rowIndex}
+//       style={{
+//         flexDirection: 'row',
+//         justifyContent: 'space-between',
+//       }}>
+//       {cardData
+//         .slice(rowIndex * 2, rowIndex * 2 + 2)
+//         .map((itm, idx) => (
+//           <View
+//             key={`${rowIndex}-${idx}`}
+//             style={{flexDirection: 'row', alignItems: 'center'}}>
+//             <Text>{itm}</Text>
+//             
+//           </View>
+//         ))}
+//       {cardData.foodItem.length % 2 !== 0 &&
+//         rowIndex === Math.floor(cardData.foodItem.length / 2) && (
+//           <View />
+//         )}
+//     </View>
+//   ),
+// )}

@@ -53,6 +53,8 @@ const LeadManagement = () => {
             }}>
             <View>
               <Image source={item?.userDetails?.img} style={styles.img} />
+                      {/* <Image source={profileImg ? { uri: profileImg } : Img.newProfile} style={styles.user} /> */}
+              
             </View>
             <View>
               <View style={{flexDirection: 'row', width: '90%'}}>

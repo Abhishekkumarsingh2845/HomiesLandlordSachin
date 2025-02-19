@@ -17,7 +17,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
-import { viewOneLeaveRequest } from '../../redux/property.slice/networks';
+import { updateUserLeaveRequest, viewOneLeaveRequest } from '../../redux/property.slice/networks';
 
 const PropertyLeaveRequest = ({ route }) => {
   const insets = useSafeAreaInsets();
@@ -51,16 +51,10 @@ const PropertyLeaveRequest = ({ route }) => {
       const response = await viewOneLeaveRequest(leaveId); 
       setViewOneData(response.response);
       const data = response.response[0];  // First item in the array
+      setViewOneData( data);  // Setting the data to state
+      console.log("rrrrrrr",response.response)
+      console.log("rrrrrrrss",response.data)
 
-      if (data && data.userDetails && data.userDetails.name) {
-      console.log("User name from the response:", data.userDetails.name);  // Logging the name
-    } else {
-      console.log("No name field found in the response");
-    }
-  
-      setViewOneData(data);  // Setting the data to state
-      console.log("testetstetstetst", data.userDetails.name);  
-      
       setLoading(false); 
   
     } catch (err) {
@@ -72,7 +66,7 @@ const PropertyLeaveRequest = ({ route }) => {
   
   const handleAccept = async () => {
     try {
-      const response = await updateUserLeaveRequest("678f46bb878539c42c7afaa1", "accepted", "Leave granted");
+      const response = await updateUserLeaveRequest(leaveId, "approved");
 
       if (response.status === 200) {
         navigation.navigate('HomeNavigator', {
@@ -88,20 +82,14 @@ const PropertyLeaveRequest = ({ route }) => {
   };
 
   const handleReject = async () => {
-    try {
-      const response = await updateUserLeaveRequest("678f4b11a4db57dbb1ee1b06", "rejected", "Your payment is pending");
-      if (response.status === 200) {
-        navigation.navigate('HomeNavigator', {
-          screen: 'Rejection',
-        });
-      } else {
-        // Handle error or failure if needed
-        console.log("Error in rejecting leave request");
-      }
-    } catch (error) {
-      console.error('Error while rejecting leave request:', error);
-    }
+    navigation.navigate('HomeNavigator', {
+      screen: 'Rejection',
+      params: {
+        leaveId: leaveId,
+      },
+    });
   };
+  
   
 
   return (

@@ -1,117 +1,130 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator, StatusBar } from 'react-native'; // Import StatusBar
-import { Color } from '../../utils/colors';
-import { Platform } from 'react-native';
-import { FontText } from '../../utils/CustomFont'
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Img } from '../../utils/ImagePath';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
-import FoodCard from "../../components/FoodCard";
-import TabLayouts from "../../components/TabLayouts";
-import { Dropdown } from 'react-native-element-dropdown';
-import { deviceWidth } from '../../utils/utli';
-import { foodData } from '../../Interfaces/interface';
-import { getPropertyFood } from '../../redux/food.slice/networks';
-import { ScrollView, TextInput } from 'react-native-gesture-handler';
+import {ActivityIndicator, StatusBar} from 'react-native'; // Import StatusBar
+import {Color} from '../../utils/colors';
+import {Platform} from 'react-native';
+import {FontText} from '../../utils/CustomFont';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Img} from '../../utils/ImagePath';
+import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
+import FoodCard from '../../components/FoodCard';
+import TabLayouts from '../../components/TabLayouts';
+import {Dropdown} from 'react-native-element-dropdown';
+import {deviceWidth} from '../../utils/utli';
+import {foodData, IFoodItem} from '../../Interfaces/interface';
+import {getPropertyFood} from '../../redux/food.slice/networks';
+import {ScrollView, TextInput} from 'react-native-gesture-handler';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { getPropertyList } from '../../redux/property.slice/networks';
-
-const mealOptions = [
-  { id: 1, label: 'Breakfast' },
-  { id: 2, label: 'Lunch' },
-  { id: 3, label: 'Dinner' },
-  { id: 4, label: 'Snacks' },
+import {getPropertyList} from '../../redux/property.slice/networks';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { setPropertyList, setSelectedProperty } from '../../redux/food.slice';
+type DaysType = 'Mon'|'Tues' | 'Wed' | 'Thur' | 'Fri' |  'Sat' | 'Sun'
+const mealOptions: IFoodItem[] = [
+  {label: 'Breakfast', startTime: '', endTime: '', foodItem: []},
+  {label: 'Lunch', startTime: '', endTime: '', foodItem: []},
+  {label: 'Dinner', startTime: '', endTime: '', foodItem: []},
 ];
-
+const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun'];
 const Food = () => {
-    const bottomSheetRef = useRef(null);
-  
+  const bottomSheetRef = useRef(null);
   const insets = useSafeAreaInsets();
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);  
+  const [selectedDay, setSelectedDay] = useState<DaysType>('Mon');
   const [value, setValue] = useState(null);
-    const [isFocus, setIsFocus] = useState(false);
-    const [foodData, setFoodData] = useState<any[]>([]);  // Store food data
-    const [selectedOption, setSelectedOption] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-       const [leadRequests, setLeadRequests] = useState([]);
-       const [selectedId, setSelectedId] = useState(null);
-
-
-
-
-    useEffect(() => {
-            const fetchPropertyList = async () => {
-              try {
-                const response = await getPropertyList();
-                console.log('API Response:', response); // Log the full response
-                if (response?.response) {
-                  setLeadRequests(response.response);
-                  console.log("asdf",response.response[0].property_name)
-
-                } else {
-                  setError('Invalid response structure');
-                }
-                setLoading(false);
-              } catch (err) {
-                setError('Failed to fetch lead requests');
-                setLoading(false);
-              }
-            };
-          
-            fetchPropertyList();
-          }, []);
-          useEffect(() => {
-            console.log('Selected ID:', selectedId);
-          }, [selectedId]);
-          
-
-    const fetchFoodData = async (propertyId: string, week: string) => {
-      const body: foodData = { propertyId, week };
+  const [isFocus, setIsFocus] = useState(false);
+  const [foodData, setFoodData] = useState<IFoodItem[]>(mealOptions); // Store food data
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [leadRequests, setLeadRequests] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const dispatch = useDispatch();
+  const {selectedProperty,propertyListing} = useSelector((state: RootState) => state.foodSlice);
+  useEffect(() => {
+    const fetchPropertyList = async () => {
       try {
-        const response = await getPropertyFood(body);
-        console.log('respomnseee',JSON.stringify(response));
-        
-        if (response.status) {
-          setFoodData(response.response);  
+        const response = await getPropertyList();
+        if (response?.response) {
+          let tempProperty = response?.response?.map((item:any)=>{
+            return {
+              propertyID:item?._id,
+              propertyName:item?.property_name
+            }
+          });
+          dispatch(setPropertyList(tempProperty)); 
         } else {
-          console.error('Failed to fetch food data');
+          setError('Invalid response structure');
         }
-      } catch (error) {
-        console.error('Error fetching food data:', error);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch lead requests');
+        setLoading(false);
       }
     };
+    fetchPropertyList();
+  }, []);
+
   
 
-    useEffect(() => {
-      if (selectedId && selectedDay) {
-        fetchFoodData(selectedId, selectedDay);
+  const fetchFoodData = async (propertyId: string,week:DaysType) => {
+    const body: foodData = {propertyId, week};
+    try {
+      const response = await getPropertyFood(body);
+      if (response.status) {
+        let tempData =
+          response?.response?.length > 0
+          ?  mealOptions.map((item:any)=>{
+              let tempItem =  response?.response?.find((ele:any) => ele.title == item.label);
+              return tempItem
+              ? {
+                  _id:tempItem._id,
+                  propertyId:tempItem.propertyId,
+                  label: tempItem.title,
+                  startTime: tempItem.startTime,
+                  endTime: tempItem.endTime,
+                  foodItem:tempItem.foodItems,
+                }
+              : item;
+            }) : mealOptions;
+        setFoodData(tempData);
+      } else {
+        console.error('Failed to fetch food data');
+        setFoodData(mealOptions)
       }
-    }, [selectedId, selectedDay]); // Runs when `selectedId` or `selectedDay` changes
-    
+    } catch (error) {
+      console.error('Error fetching food data:', error);
+    }
+  };
 
-    const renderLabel = () => {
-      if (value || isFocus) {
-        return (
-          <Text style={[styles.label, isFocus && { color: 'blue' }]}>
-            Dropdown label
-          </Text>
-        );
-      }
-      return null;
-    };
+  useEffect(() => {
+    if (selectedProperty?.propertyID && selectedDay) {
+      fetchFoodData(selectedProperty?.propertyID,selectedDay);
+    }
+  }, [selectedProperty?.propertyID,selectedDay]);
 
+  const renderLabel = () => {
+    if (value || isFocus) {
+      return (
+        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
+          Dropdown label
+        </Text>
+      );
+    }
+    return null;
+  };
+
+  const handleSelectProperty = (item) => {
+    setSelectedProperty(item);
+    bottomSheetRef.current.close(); // Close Bottom Sheet on selection
+  };
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
 
+  console.log("***********selected(******",selectedProperty);
   
-  
-
-  const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat','Sun',];
-
   return (
     <View style={styles.container}>
       <StatusBar
@@ -127,7 +140,7 @@ const Food = () => {
             styles.header,
             {
               paddingTop:
-                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top+10,
             },
           ]}>
           <View style={{marginHorizontal: 15}}>
@@ -135,13 +148,25 @@ const Food = () => {
           </View>
           <View>
             <View>
-            <Text style={styles.headtext}>Hi Mr. John Smith</Text>
-             <TouchableOpacity
-                    onPress={() => bottomSheetRef.current.open()}>
-<Text>{leadRequests[0]?.property_name ?? "No Name"} + " Add Meal"</Text>
+              <Text style={styles.headtext}>Hi Mr. John Smith</Text>
+              {/* <TouchableOpacity onPress={() => bottomSheetRef.current.open()}>
+                <Text>
+                  {leadRequests[0]?.property_name ?? 'No Name'} + " Add Meal"
+                </Text>
+              </TouchableOpacity> */}
+              <TouchableOpacity style={styles.containerss}
+              onPress={() => bottomSheetRef.current.open()}
+              >
+                <Icon name="map-marker" size={24} color="#F4B400" />
 
-</TouchableOpacity>
-               {/* <Dropdown 
+                <Text style={styles.text}>
+                  {' '}
+                  {selectedProperty?.propertyName ?? "No Property Selected Yet"}
+                </Text>
+
+                <Icon name="chevron-down" size={20} color="#333" />
+              </TouchableOpacity>
+              {/* <Dropdown 
                 style={[
                   styles.dropdown,
                   isFocus && {borderColor: 'blue'},
@@ -173,7 +198,6 @@ const Food = () => {
                     resizeMode="contain"
                   />
                 )} */}
-              
             </View>
           </View>
           <View style={{marginLeft: 'auto'}}>
@@ -183,39 +207,37 @@ const Food = () => {
         <View></View>
       </LinearGradient>
 
-
-
       {/* <TabLayouts /> */}
 
       <View style={styles.containers}>
-          <View style={styles.tabsBackground}>
-            {days.map((day, index) => (
-              <TouchableOpacity
-                key={index}
-                style={[styles.tabs, selectedDay === day && styles.selectedTab]}
-                onPress={() => setSelectedDay(day)}>
-                <Text
-                  style={[
-                    styles.tabTexts,
-                    selectedDay === day && styles.selectedTabText,
-                  ]}>
-                  {day}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+        <View style={styles.tabsBackground}>
+          {days.map((day, index) => (
+            <TouchableOpacity
+              key={index}
+              style={[styles.tabs, selectedDay === day && styles.selectedTab]}
+              onPress={() => setSelectedDay(day)}>
+              <Text
+                style={[
+                  styles.tabTexts,
+                  selectedDay === day && styles.selectedTabText,
+                ]}>
+                {day}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
-      <FoodCard foodData={foodData} />
+
+      <FoodCard foodData={foodData} day={selectedDay} propertyID={selectedId} />
+
       <RBSheet
         ref={bottomSheetRef}
         height={400}
         closeOnDragDown={true}
-        customStyles={{ container: styles.bottomSheet }}
-      >
+        customStyles={{container: styles.bottomSheet}}>
         <ScrollView contentContainerStyle={styles.sheetContent}>
-     
-
           {/* 🔄 Show Loading State */}
+
           {loading ? (
             <ActivityIndicator size="large" color="#007bff" />
           ) : error ? (
@@ -230,50 +252,105 @@ const Food = () => {
             //   />
             // ))
             <View>
-            {leadRequests.map((property, index) => (
-              <TouchableOpacity
-                key={property._id}
-                style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 5 }}
-                onPress={() => setSelectedId(property._id)} // Ensure selection updates on press
-              >
-                <RadioButton
-                  value={property._id}
-                  status={selectedId === property._id ? 'checked' : 'unchecked'}
-                  onPress={() => setSelectedId(property._id)}
-                />
-                <Text>{property._id}</Text>
-                <Text>{leadRequests[0]?.property_name ?? "No Name"}</Text>
 
-
-              </TouchableOpacity>
-            ))}
-          </View>
+              {propertyListing?.map((property, index) => (
+                <TouchableOpacity
+                  key={property.propertyID}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginVertical: 5,
+                  }}
+                  onPress={() => dispatch(setSelectedProperty({propertyID:property.propertyID,propertyName:property.propertyName}))} // Ensure selection updates on press
+                >
+                  <RadioButton
+                    value={property.propertyID}
+                    selected={selectedProperty?.propertyID === property.propertyID }
+                    onPress={() => setSelectedId(property.propertyID)}
+                  />
+                  <View
+                    style={{
+                      backgroundColor: '#f8f9fa',
+                      padding: 10,
+                      borderRadius: 8,
+                      elevation: 3,
+                      shadowColor: '#000',
+                      shadowOffset: {width: 0, height: 2},
+                      shadowOpacity: 0.2,
+                      shadowRadius: 4,
+                      width: 321,
+                      marginVertical: 5,
+                    }}>
+                    <View style={{flexDirection: 'column'}}>
+                      <Text style={{fontSize: 16, fontWeight: 'bold'}}>
+                        {property?.propertyName ?? 'No Name'}
+                      </Text>
+                      <Text style={{fontSize: 14, color: '#555'}}>
+                        Property ID: {property.propertyID}
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
           )}
-
-        
         </ScrollView>
       </RBSheet>
     </View>
   );
 };
-const RadioButton = ({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) => {
+const RadioButton = ({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) => {
   return (
     <TouchableOpacity style={styles.radioContainer} onPress={onPress}>
-      <View style={[styles.radioCircle, selected && styles.radioSelected]} />
+      <View style={[styles.radioCircle,{
+        backgroundColor:selected ? "blue":"white"
+      }]} />
       <Text style={styles.radioLabel}>{label}</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
+  containerss: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
+    borderRadius: 25,
+    paddingVertical: 8,
+    minWidth:deviceWidth*0.50,
+    paddingHorizontal: 15,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+  },
+  text: {
+    flex: 1,
+    fontSize:deviceWidth*(12/375),
+    color:Color.black,
+    fontFamily:FontText.medium,
+    textTransform:"capitalize"
+  },
+  arrows: {
+    marginLeft: 8,
+  },
   container: {
     flex: 1,
-    backgroundColor: Color.white
+    backgroundColor: Color.white,
   },
   leadTxt: {
     fontFamily: FontText.medium,
     fontSize: 12,
-    fontWeight: "500",
+    fontWeight: '500',
     padding: 16,
     marginTop: 8,
   },
@@ -287,20 +364,20 @@ const styles = StyleSheet.create({
   menu: {
     width: 24,
     height: 24,
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
   splashLogo: {
     width: 80,
     height: 40,
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
   bellIcon: {
     width: 24,
     height: 24,
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
   card: {
-    backgroundColor: "#484848",
+    backgroundColor: '#484848',
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -310,14 +387,13 @@ const styles = StyleSheet.create({
     width: 370,
     height: 128,
     alignSelf: 'center',
-
   },
   cardTitle: {
-    color: "#fff",
+    color: '#fff',
     fontFamily: FontText.bold,
     fontSize: 16,
 
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   cardSubtitle: {
     fontFamily: FontText.regular,
@@ -327,91 +403,87 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontFamily: FontText.medium,
-    color: "#fff",
+    color: '#fff',
     fontSize: 15,
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginVertical: 1,
   },
   splash: {
     width: 75.77,
     height: 24.37,
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
   admissionText: {
     fontFamily: FontText.regular,
-    color: "#fff",
+    color: '#fff',
     fontSize: 12,
     marginVertical: 8,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginVertical: 8,
   },
   textContainer: {
     flex: 1,
   },
   buttonContainer: {
-    alignSelf: 'center',  // This will center the card horizontally
-    justifyContent: 'center',  // Centers the card vertically
+    alignSelf: 'center', // This will center the card horizontally
+    justifyContent: 'center', // Centers the card vertically
   },
   payNowButton: {
-    backgroundColor: "#257500",
+    backgroundColor: '#257500',
     padding: 12,
     borderRadius: 8,
-    alignItems: "center",
+    alignItems: 'center',
     marginTop: 8,
   },
   payNowText: {
-    color: "#fff",
-    fontWeight: "bold",
+    color: '#fff',
+    fontWeight: 'bold',
     fontSize: 16,
   },
   newCard: {
-    backgroundColor: "#E7F9E2",
+    backgroundColor: '#E7F9E2',
     borderRadius: 12,
     padding: 16,
     marginHorizontal: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 4,
     width: 370,
     height: 96,
     justifyContent: 'center',
-
   },
 
   newCardRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
     justifyContent: 'center',
-
   },
   iconImage: {
     width: 40,
     height: 40,
-    resizeMode: "contain",
+    resizeMode: 'contain',
     marginRight: 16,
   },
-  newCardTextContainer: {
-
-  },
+  newCardTextContainer: {},
   bottomSheet: {borderTopLeftRadius: 15, borderTopRightRadius: 15, padding: 20},
 
   newCardTitle: {
     fontFamily: FontText.regular,
     fontSize: 16,
-    fontWeight: "bold",
-    color: "#1a3d32",
+    fontWeight: 'bold',
+    color: '#1a3d32',
   },
   newCardSubtitle: {
     fontSize: 14,
     fontFamily: FontText.regular,
-    color: "#1a3d32",
+    color: '#1a3d32',
     marginTop: 0,
   },
   tabsContainer: {
@@ -438,26 +510,21 @@ const styles = StyleSheet.create({
   unselectedLine: {
     marginTop: 5,
     height: 2,
-marginHorizontal:20,    
+    marginHorizontal: 20,
     backgroundColor: '#F5F5F5', // Black line for unselected tab
   },
 
-
-
   containers: {
-    marginHorizontal:deviceWidth*0.05,
-    marginTop:15
-
+    marginHorizontal: deviceWidth * 0.05,
+    marginTop: 15,
   },
-  tabContainers: {
-
-  },
+  tabContainers: {},
   tabsBackground: {
-    backgroundColor: Color.primary, 
-    borderRadius:15,
+    backgroundColor: Color.primary,
+    borderRadius: 15,
     // padding: 5,
-    alignItems:"center",
-    justifyContent:"center",
+    alignItems: 'center',
+    justifyContent: 'center',
     flexDirection: 'row',
     // paddingHorizontal:deviceWidth*0.01
   },
@@ -465,16 +532,15 @@ marginHorizontal:20,
     // paddingVertical: 10,
     // paddingHorizontal: 10,
     // backgroundColor:"red",
-    height:55,
-    width:deviceWidth*0.90/7.5,
+    height: 55,
+    width: (deviceWidth * 0.9) / 7.5,
     alignItems: 'center',
     justifyContent: 'center',
-  
   },
   selectedTab: {
     backgroundColor: 'white',
-    borderRadius:10,
-    height:40
+    borderRadius: 10,
+    height: 40,
   },
   tabTexts: {
     fontSize: 16,
@@ -491,12 +557,11 @@ marginHorizontal:20,
     fontWeight: 'bold',
   },
 
-
   dropdowns: {
     height: 20,
-    backgroundColor:'#FFFFFF',
-  borderColor:'#E6E6E6',
-  borderWidth:1,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E6E6E6',
+    borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 8,
   },
@@ -504,10 +569,9 @@ marginHorizontal:20,
     height: 50,
     borderRadius: 8,
     paddingHorizontal: 8,
-    backgroundColor:'#F0F0F0',
-
+    backgroundColor: '#F0F0F0',
   },
- 
+
   icon: {
     marginRight: 5,
   },
@@ -522,7 +586,7 @@ marginHorizontal:20,
   },
   placeholderStyle: {
     fontSize: 11,
-    color:"#7D7D7D"
+    color: '#7D7D7D',
   },
   selectedTextStyle: {
     fontSize: 11,
@@ -535,10 +599,10 @@ marginHorizontal:20,
     height: 40,
     fontSize: 16,
   },
-  loc:{
-    width:14,
-    height:16,
-    marginEnd:2
+  loc: {
+    width: 14,
+    height: 16,
+    marginEnd: 2,
   },
 
   headtext: {
@@ -547,11 +611,21 @@ marginHorizontal:20,
     fontFamily: FontText.regular,
     color: '#FEFEFE',
   },
-  radioContainer: { flexDirection: 'row', alignItems: 'center', marginVertical: 8 },
-  radioCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#007bff', marginRight: 10 },
-  radioSelected: { backgroundColor: '#007bff' },
-  radioLabel: { fontSize: 16, color: '#000' },
-
+  radioContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 8,
+  },
+  radioCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#007bff',
+    marginRight: 10,
+  },
+  radioSelected: {backgroundColor: '#007bff'},
+  radioLabel: {fontSize: 16, color: '#000'},
 });
 
 export default Food;

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -17,6 +17,7 @@ import {FontText} from '../../utils/CustomFont';
 import {Color} from '../../utils/colors';
 import RentedCard from '../../components/RentedCard';
 import LeaveRequestCard from '../../components/LeaveRequestCard';
+import {getMyPropertyLeaveRequest} from '../../redux/property.slice/networks';
 
 // Define your tabs
 const Myproperty = () => {
@@ -25,8 +26,26 @@ const Myproperty = () => {
 
   // State to track the selected tab
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [data, setData] = useState([]);
 
-  // Function to handle tab change
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const search = searchQuery;
+
+  //     const response = await getMyPropertyLeaveRequest(
+  //       search
+  //     );
+  //     if (response.status === 200) {
+  //       setData(response.response || []);
+  //     } else {
+  //       console.error('Failed to fetch data:', response.message);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, [selectedTab, searchQuery]); // Trigger on tab change or search query change
+
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
@@ -47,7 +66,7 @@ const Myproperty = () => {
             {
               paddingTop:
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
-            }
+            },
           ]}>
           <TouchableOpacity
             style={{marginHorizontal: 15}}
@@ -63,7 +82,12 @@ const Myproperty = () => {
         </View>
 
         <View style={{marginTop: 25}}>
-          <TextInput style={styles.input} placeholder="Search" />
+          <TextInput
+            style={styles.input}
+            placeholder="Search"
+            value={searchQuery}
+            onChangeText={(text)=>setSearchQuery(text)}
+          />
           <View style={styles.absView}>
             <Image
               source={Img.search}
@@ -107,9 +131,9 @@ const Myproperty = () => {
       </LinearGradient>
       <View style={styles.card}></View>
       {selectedTab === 'Complaints' ? (
-        <LeaveRequestCard /> // Render Requestcard with specific style for top corners
-      ) : (
-        <RentedCard />
+          <LeaveRequestCard searchQuery={searchQuery} /> // Pass data as prop to LeaveRequestCard
+        ) : (
+          <RentedCard searchQuery={searchQuery} /> // Pass data as prop to RentedCard
       )}
       {/* Add the Card below the LinearGradient */}
     </View>

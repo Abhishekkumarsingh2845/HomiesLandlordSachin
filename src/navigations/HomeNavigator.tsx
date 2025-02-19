@@ -21,6 +21,8 @@ import Message from '../screens/ChatScreen/Message';
 import Notification from '../screens/ChatScreen/notification';
 import FoodMenu from '../screens/FoodScreen/FoodMenu'
 import FoodAll from '../screens/FoodScreen/FoodAll';
+import Property from '../components/Property';
+import PropertyUser from '../screens/HomeScreen/ManageProperty/PropertyUser';
 
 
 // Define the types for the stack navigator
@@ -44,6 +46,7 @@ export type AuthStackParamList = {
     Notification:undefined;
     FoodMenu:undefined;
     FoodAll:undefined;
+    PropertyUser:undefined;
 };
 
 const Stack = createStackNavigator<AuthStackParamList>();
@@ -54,6 +57,7 @@ const HomeNavigator: React.FC = () => {
             <Stack.Screen name="LeadManagement" component={LeadManagement} />
             <Stack.Screen name="UserManagement" component={UserManagement} />
             <Stack.Screen name="UserDetails" component={UserDetails} />
+            <Stack.Screen name="PropertyUser" component={PropertyUser} />
             <Stack.Screen name="ManageProperty" component={ManageProperty} />
             <Stack.Screen name="AddUserScreen" component={AddUserScreen}/>
             <Stack.Screen name="Complaints" component={Complaints}/>

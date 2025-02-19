@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { Children, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import RBSheet from 'react-native-raw-bottom-sheet'; // Importing RBSheet
 
@@ -39,6 +39,7 @@ const BottomSheetComponent: React.FC = () => {
           },
         }}
       >
+        {Children}
        
       </RBSheet>
     </View>
