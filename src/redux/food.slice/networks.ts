@@ -17,6 +17,11 @@ interface getPropertyFoods {
   updatedAt: string;
 }
 
+
+
+
+
+
 export const getPropertyFood = async (body: foodData): Promise<ServiceResponse<getPropertyFoods>> => {
   try {
     const response = await Endpoint.get('/getPropertyFood', {

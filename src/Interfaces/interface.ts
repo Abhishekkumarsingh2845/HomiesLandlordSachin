@@ -173,10 +173,13 @@ export interface IUserProfile {
   }
   export interface addUserAndAssignProperty{
     name:string,
-    assignProperty:string,
-    email:string,
-    createdBy:string
+    phone:string,
+    propertyId:string,
+    landlordId:string,
+    sharingTypeId:string,
+    selectedRoomDetailID:string
   }
+  
   
 
   export interface IFoodItem {

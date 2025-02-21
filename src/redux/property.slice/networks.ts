@@ -25,23 +25,28 @@ export const createProperty = async (
     return catchHandling(error);
   }
 };
-export const getPropertyList = async (): Promise<
-  ServiceResponse<userLoginResponseType>
+export const getPropertyList = async (search?: string): Promise<
+  ServiceResponse<PropertyListResponseType>
 > => {
   try {
-    const response = await Endpoint.get(`/getPropertyList`);
+    const url = search 
+      ? `/getPropertyList?search=${encodeURIComponent(search)}` 
+      : `/getPropertyList`;
+
+    const response = await Endpoint.get(url);
     console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
 
     return {
       status: response.status,
-      message: response.data.message,
-      response: response?.data?.data[0].data,
+      message: response.data?.message || "Success",
+      response: response?.data?.data?.[0]?.data || [], // Ensure it doesn't break if `data` is missing
     };
   } catch (error) {
-    console.log(JSON.stringify(error), 'error in Create verify...');
+    console.log(JSON.stringify(error), 'error in getPropertyList...');
     return catchHandling(error);
   }
 };
+
 
 export const assignPropertys = async (
   body: addUserAndAssignProperty,
@@ -104,7 +109,7 @@ export const updateUserLeaveRequest = async (
   status: string,
 ): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
-    const url = `/landlord/updateUserLeaveRequest?leaveId=${leaveId}&status=${status}`;
+    const url = `updateUserLeaveRequest?leaveId=${leaveId}&status=${status}`;
 
     const requestData = {
       leaveId: leaveId,
@@ -135,9 +140,8 @@ export const searchUser = async (
   try {
     const response = await Endpoint.post(`/searchUser`, body);
     console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
-
     return {
-      status: response.status,
+      status: response.data.success,
       message: response.data.message,
       response: response.data.data,
     };
@@ -178,7 +182,7 @@ export const getMyPropertyLeaveRequest = async (
       const url = `/MyPropertyLeaveRequest?leaveRequest=${typeRequest}&search=${search}`;
       
       const response = await Endpoint.get(url, {
-        timeout: 10000, // Timeout set to 10 seconds
+        timeout: 10000,
       });
   
       console.log('Response received:', JSON.stringify(response.data));
@@ -195,4 +199,22 @@ export const getMyPropertyLeaveRequest = async (
   };
 
 
+  export const viewPropertyDetails = async (
+    propertyId: string,
+  ): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+      const url = `/viewPropertyDetails?propertyId=${propertyId}`;
   
+      const response = await Endpoint.get(url);
+      console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+  
+      return {
+        status: response.status,
+        message: response.data.message,
+        response: response.data.data,
+      };
+    } catch (error) {
+      console.log(JSON.stringify(error), 'error in Create verify...');
+      return catchHandling(error);
+    }
+  };

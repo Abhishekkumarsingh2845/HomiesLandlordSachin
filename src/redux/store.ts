@@ -15,7 +15,7 @@ const RootReducers = combineReducers({
   profile:ProfileSlice, 
   staticContent: staticContent,
   Complaint:complaintSlice,
-  foodSlice: foodSlice // ✅ Change from "foodSlice" to "food"
+  foodSlice: foodSlice 
   
 
 

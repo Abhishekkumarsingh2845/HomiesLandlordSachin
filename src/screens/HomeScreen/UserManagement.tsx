@@ -19,10 +19,11 @@ const UserManagement = () => {
       const [filteredData, setFilteredData] = useState([]); // Filtered data based on search
   
     
+    
       useEffect(() => {
         const fetchPropertyList = async () => {
           try {
-            const response = await getPropertyList();
+            const response = await getPropertyList(searchQuery);
             console.log('API Response:', response); // Log the full response
             if (response?.response) {
               setLeadRequests(response.response);
@@ -38,20 +39,9 @@ const UserManagement = () => {
         };
       
         fetchPropertyList();
-      }, []);
+      }, [searchQuery]);
       
-      useEffect(() => {
-        if (searchQuery) {
-            const filtered = leadRequests.filter(item => 
-                item?.owner_name.toLowerCase().includes(searchQuery.toLowerCase()) // Search by property name or owner name
-            );
-            setFilteredData(filtered);
-        } else {
-            setFilteredData(leadRequests); 
-        }
-    }, [searchQuery, leadRequests]);
-
-
+    
 
       const handleNavigation = () => {
         navigation.navigate('AddUserScreen');
@@ -184,13 +174,14 @@ const UserManagement = () => {
             </View>
 
                     <FlatList
-                      contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
+                      contentContainerStyle={{marginHorizontal: 20, marginTop: 20,marginBottom:20}}
                       showsVerticalScrollIndicator={false}
                       data={leadRequests}
                       renderItem={renderItem}
                       keyExtractor={item => item._id?.toString()}
                       ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
                     />
+                    
                   
             <View style={{ position: "absolute", bottom: 20, width: "100%", alignItems: "center" }}>
                 <PrimaryBtn

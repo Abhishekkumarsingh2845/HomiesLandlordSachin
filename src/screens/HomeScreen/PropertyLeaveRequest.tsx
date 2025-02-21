@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {Color} from '../../utils/colors';
 import {Img} from '../../utils/ImagePath'; // Ensure your images are in this file
 import LinearGradient from 'react-native-linear-gradient';
@@ -17,56 +17,58 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
-import { updateUserLeaveRequest, viewOneLeaveRequest } from '../../redux/property.slice/networks';
+import {
+  updateUserLeaveRequest,
+  viewOneLeaveRequest,
+} from '../../redux/property.slice/networks';
 
-const PropertyLeaveRequest = ({ route }) => {
+const PropertyLeaveRequest = ({route}) => {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [viewOneData, setViewOneData] = useState(null);
 
   const navigation = useNavigation();
-  const { leaveId } = route.params; 
+  const {leaveId} = route.params;
+  
 
 
+  
 
   useEffect(() => {
     if (leaveId) {
       console.log('Leave ID:', leaveId);
       viewOneLeave();
     }
-  }, [leaveId]); 
-
-  
+  }, [leaveId]);
 
   const viewOneLeave = async () => {
     if (!leaveId) {
       console.log('Complaint ID is missing');
       return;
     }
-  
-    setLoading(true); 
-  
-    try {
-      const response = await viewOneLeaveRequest(leaveId); 
-      setViewOneData(response.response);
-      const data = response.response[0];  // First item in the array
-      setViewOneData( data);  // Setting the data to state
-      console.log("rrrrrrr",response.response)
-      console.log("rrrrrrrss",response.data)
 
-      setLoading(false); 
-  
+    setLoading(true);
+
+    try {
+      const response = await viewOneLeaveRequest(leaveId);
+      setViewOneData(response.response);
+      const data = response.response[0]; // First item in the array
+      setViewOneData(data); // Setting the data to state
+      console.log('rrrrrrr', response.response[0]);
+      console.log('rrrrrrrss', response.data);
+
+      setLoading(false);
     } catch (err) {
       setError('Error fetching complaint');
       setLoading(false);
       console.log('Error fetching complaint:', err);
     }
   };
-  
+
   const handleAccept = async () => {
     try {
-      const response = await updateUserLeaveRequest(leaveId, "approved");
+      const response = await updateUserLeaveRequest(leaveId, 'approved');
 
       if (response.status === 200) {
         navigation.navigate('HomeNavigator', {
@@ -74,7 +76,7 @@ const PropertyLeaveRequest = ({ route }) => {
         });
       } else {
         // Handle error or failure if needed
-        console.log("Error in accepting leave request");
+        console.log('Error in accepting leave request');
       }
     } catch (error) {
       console.error('Error while accepting leave request:', error);
@@ -89,12 +91,8 @@ const PropertyLeaveRequest = ({ route }) => {
       },
     });
   };
-  
-  
 
   return (
-
-    
     <View style={styles.container}>
       <StatusBar
         backgroundColor={'transparent'}
@@ -119,7 +117,6 @@ const PropertyLeaveRequest = ({ route }) => {
           </TouchableOpacity>
           <View>
             <Text style={styles.leadTxt}>Property Leave Request</Text>
-
           </View>
         </View>
       </LinearGradient>
@@ -127,32 +124,27 @@ const PropertyLeaveRequest = ({ route }) => {
         <Image source={Img.userImage} style={styles.user} />
       </View>
       <View>
-        
-      {viewOneData && viewOneData.userDetails && (
+        {viewOneData && viewOneData.userDetails && (
           <Text style={styles.Daniela}>{viewOneData.userDetails.name}</Text>
         )}
-        
+
         <Text style={styles.Daniela}>Due Amount : 450/-</Text>
-  
-
       </View>
-      
-      <View style={styles.subContent}>
 
+      <View style={styles.subContent}>
         <View>
-          <Text style={styles.emails}>Jack@gmail.com +1 675 443 22</Text>
-          
-          
+          <Text style={styles.emails}>Jack@gmail.com +1 675 443 22{viewOneData?.propertyDetails?.email}</Text>
         </View>
       </View>
       <View style={styles.borderView} />
       <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
         <Text style={styles.doc}>Property Details</Text>
+        
 
-        <Text style={styles.email}>ID : 9776543</Text>
-        <Text style={styles.email}>Name : Stanza Living Hostel</Text>
-        <Text style={styles.email}>Type : Hostel</Text>
-        <Text style={styles.email}>Seater : 5 Seater</Text>
+        <Text style={styles.email}>ID : {viewOneData?.propertyDetails?.property_id}</Text>
+        <Text style={styles.email}>Name : {viewOneData?.propertyDetails?.property_name}</Text>
+        <Text style={styles.email}>Type : {viewOneData?.propertyDetails?.type}</Text>
+        <Text style={styles.email}>Seater : {viewOneData?.propertyDetails?.Seater}</Text>
       </View>
       <View
         style={{
@@ -173,7 +165,8 @@ const PropertyLeaveRequest = ({ route }) => {
             marginLeft: 'auto',
           }}>
           <Text style={[styles.today, {paddingHorizontal: 4}]}>
-            Rent - 5000/-
+            {/* Rent - 5000/- */}
+            {viewOneData?.propertyDetails?.rent}
           </Text>
         </View>
       </View>
@@ -200,14 +193,10 @@ const PropertyLeaveRequest = ({ route }) => {
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <TouchableOpacity
-          style={styles.acceptButton}
-          onPress={handleAccept}>
+        <TouchableOpacity style={styles.acceptButton} onPress={handleAccept}>
           <Text style={styles.buttonText1}>Accept</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.rejectButton}
-          onPress={handleReject}>
+        <TouchableOpacity style={styles.rejectButton} onPress={handleReject}>
           <Text style={styles.buttonText}>Reject</Text>
         </TouchableOpacity>
       </View>
@@ -392,7 +381,4 @@ const styles = StyleSheet.create({
     fontFamily: FontText.medium,
     fontWeight: '400',
   },
-
-
-  
 });

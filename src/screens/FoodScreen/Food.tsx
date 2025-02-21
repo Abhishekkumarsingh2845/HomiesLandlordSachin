@@ -65,6 +65,9 @@ const Food = () => {
     };
     fetchPropertyList();
   }, []);
+    const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+
+  
 
   
 
@@ -148,13 +151,13 @@ const Food = () => {
           </View>
           <View>
             <View>
-              <Text style={styles.headtext}>Hi Mr. John Smith</Text>
+              <Text style={styles.headtext}>{userTemp?.data?.name}</Text>
               {/* <TouchableOpacity onPress={() => bottomSheetRef.current.open()}>
                 <Text>
                   {leadRequests[0]?.property_name ?? 'No Name'} + " Add Meal"
                 </Text>
               </TouchableOpacity> */}
-              <TouchableOpacity style={styles.containerss}
+             <TouchableOpacity style={styles.containerss}
               onPress={() => bottomSheetRef.current.open()}
               >
                 <Icon name="map-marker" size={24} color="#F4B400" />
