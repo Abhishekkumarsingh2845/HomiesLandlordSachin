@@ -133,7 +133,7 @@ const PropertyLeaveRequest = ({route}) => {
 
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.emails}>Jack@gmail.com +1 675 443 22{viewOneData?.propertyDetails?.email}</Text>
+          <Text style={styles.emails}>{viewOneData?.propertyDetails?.email}</Text>
         </View>
       </View>
       <View style={styles.borderView} />

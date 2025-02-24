@@ -28,7 +28,7 @@ import Toast from 'react-native-toast-message';
 import {useDispatch, useSelector} from 'react-redux';
 import {AppDispatch, RootState} from '../../redux/store';
 import {
-  assignproperties,
+  assignPropertys,
   getPropertyList,
   searchUser,
   viewPropertyDetails,
@@ -37,9 +37,10 @@ import {showToast, TOAST_TYPE} from '../../utils/Toast';
 import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import {Dropdown} from 'react-native-element-dropdown';
-import Animated, { SlideInLeft } from 'react-native-reanimated';
+import Animated, {SlideInLeft} from 'react-native-reanimated';
 
 const intialState = {
+  id:'',
   fullName: '',
   phoneNumber: '',
   email: '',
@@ -48,7 +49,7 @@ const intialState = {
   propertyName: '',
   lockPeriods: '',
   propertyType: '',
-   sharingType:[],
+  sharingType: [],
   roomNumber: '',
   building: '',
   monthlyRent: '',
@@ -71,6 +72,7 @@ const AddUserScreen = () => {
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
   const {
+    id,
     fullName,
     phoneNumber,
     email,
@@ -86,34 +88,39 @@ const AddUserScreen = () => {
     nearbyPlaces,
     address,
   } = iState;
+  const [deopvisible, setDropIsVisible] = useState<number>(-1);
+  const dispatch = useDispatch<AppDispatch>();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [loadings, setLoadings] = useState<boolean>(false);
+  const [createdBy] = useState('LandLord');
+  const [viewOneData, setViewOneData] = useState([]);
+  const [error, setError] = useState<string | null>(null);
+  const [leadRequests, setLeadRequests] = useState([]);
+  const [sharingId, setSharingId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const handleCheckboxChange = () => {
-    // setIsChecked(!isChecked);
+
+  const handleRadioButtonChange = (id: number,sharingId:number) => {
+    setSelectedId(id);
+    setSharingId(sharingId)
+    console.log('Selected ID:', id ,"==============",sharingId);
+
   };
   const propertyImages = [
     {id: 1, image: Img.up},
     {id: 2, image: Img.up},
     {id: 3, image: Img.up},
   ];
-  const [deopvisible, setDropIsVisible] = useState<number>(-1);
-  const dispatch = useDispatch<AppDispatch>();
-  const [loading, setLoading] = useState<boolean>(false);
-  const [createdBy] = useState('LandLord');
-  const [viewOneData,setViewOneData]= useState([]);
-  const [error, setError] = useState<string | null>(null);
-  const [phone, setPhone] = useState<string>('');
-  const [leadRequests, setLeadRequests] = useState([]);
 
 
-
-  const handleSharingChange = (item) => {
+  const handleSharingChange = item => {
     setSharingMenu(item.value);
-  
+
     // Find selected sharing option
     const selectedOption = setViewOneData?.sharing?.find(
-      (option) => option._id === item.value
+      option => option._id === item.value,
     );
-  
+
     if (selectedOption) {
       setRentDetails({
         withAC: selectedOption.rentPerPerson.withAC,
@@ -134,7 +141,6 @@ const AddUserScreen = () => {
           }));
 
           setFoodMenu(tempProperty);
-
         } else {
           setError('Invalid response structure');
         }
@@ -155,8 +161,7 @@ const AddUserScreen = () => {
     }
   }, [value]);
 
-
-  const viewOneLeave = async (selectedPropertyID:string) => {
+  const viewOneLeave = async (selectedPropertyID: string) => {
     if (!selectedPropertyID) {
       console.log('Property ID is missing');
       return;
@@ -166,17 +171,17 @@ const AddUserScreen = () => {
     try {
       const response = await viewPropertyDetails(selectedPropertyID);
       if (response && response.response.length > 0) {
-       
         const properties = response.response[0];
         setViewOneData(properties);
-        console.log("response.response.---->",JSON.stringify(properties));
+        console.log('response.response.---->', JSON.stringify(properties));
         updateState(prev => ({
           ...prev,
+          id:properties?._id,
           propertyName: properties?.address,
           propertyId: properties.property_id,
           lockPeriods: properties.lock_in_period,
           propertyType: properties.property_type,
-          sharingType:properties?.sharing,
+          sharingType: properties?.sharing,
           roomNumber: properties.rooms_in_hostel, // Correct field
           building: properties.building,
           monthlyRent: properties.monthlyRent || '', // Check if `monthlyRent` exists
@@ -198,19 +203,19 @@ const AddUserScreen = () => {
 
     const regex = /^\d{10}$/;
 
-    if (!phone) {
-      showToast(TOAST_TYPE.Error, 'Please enter phone number');
-      console.log('Validation failed: No phone number');
-      return;
-    } else if (!regex.test(phone)) {
-      showToast(TOAST_TYPE.Error, 'Please enter a valid phone number.');
-      console.log('Validation failed: Invalid phone number');
-      return;
-    }
+    // if (!phone) {
+    //   showToast(TOAST_TYPE.Error, 'Please enter phone number');
+    //   console.log('Validation failed: No phone number');
+    //   return;
+    // } else if (!regex.test(phone)) {
+    //   showToast(TOAST_TYPE.Error, 'Please enter a valid phone number.');
+    //   console.log('Validation failed: Invalid phone number');
+    //   return;
+    // }
 
     try {
-      setloading(true);
-      const response = await searchUser({phone});
+      setLoadings(true);
+      const response = await searchUser({phone:phoneNumber});
       if (response && response?.status) {
         updateState(prev => ({
           ...prev,
@@ -223,7 +228,7 @@ const AddUserScreen = () => {
     } catch (error: any) {
       showToast(TOAST_TYPE.Error, error.message || 'An error occurred');
     } finally {
-      setloading(false);
+      setLoadings(false);
     }
   };
 
@@ -233,41 +238,21 @@ const AddUserScreen = () => {
     const locRegex = /^[a-zA-Z\s'-]{2,50}$/;
     const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
 
-    // if (!name || !email ) {
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Please fill in all fields',
-    //   });
-    //   return;
-    // }
-    // else if (!nameRegex.test(name)){
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Please enter valid name',
-    //   });
-    //   return;
-    // }
-    // else if (!regex.test(email)){
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Please enter valid email address',
-    //   });
-    //   return;
-    // }
+  
 
     try {
-      setloading(true);
+      setLoading(true);
 
-      const response = await assignproperties({
+      const response = await assignPropertys({
         name: fullName,
         phone: phoneNumber,
         propertyId: value,
-        landlordId: '6773972194f1b2bc916447e6',
-        sharingTypeId: '67b452c3d39ae7dadd6a474e',
-        selectedRoomDetailID: '67b452c3d39ae7dadd6a474f',
+        landlordId: id,
+        sharingTypeId: sharingId,
+        selectedRoomDetailID: selectedId,
       });
 
-      setloading(false);
+      setLoading(false);
 
       console.log('Response:', JSON.stringify(response));
 
@@ -302,15 +287,10 @@ const AddUserScreen = () => {
     onPress: () => void;
   }) => {
     return (
-      <TouchableOpacity style={styles.radioContainer} onPress={onPress}>
-        <View
-          style={[
-            styles.radioCircle,
-            {
-              backgroundColor: selected ? 'blue' : 'white',
-            },
-          ]}
-        />
+      <TouchableOpacity activeOpacity={1} style={styles.radioContainer} onPress={onPress}>
+        <View style={styles.radioCircle}>
+          {selected &&  <View style={styles.radioCircle2}></View>}
+        </View>
         <Text style={styles.radioLabel}>{label}</Text>
       </TouchableOpacity>
     );
@@ -374,26 +354,36 @@ const AddUserScreen = () => {
             onChangeText={text => onChangeHandler('phoneNumber', text)}
           />
         </View>
-        <View>
-          <Pressable
-            onPress={hdCheck}
-            style={({pressed}) => [
-              {
-                backgroundColor: Color.primary,
-                paddingVertical: 12,
-                paddingHorizontal: 20,
-                height: 50,
-                borderRadius: 8,
-                alignItems: 'center',
-                marginBottom: 8,
-              },
-              pressed && {opacity: 0.7},
-            ]}>
-            <Text style={{color: 'white', fontSize: 16, fontWeight: 'bold'}}>
-              Check
+
+        <Pressable
+          onPress={hdCheck}
+          style={({pressed}) => [
+            {
+              alignSelf: 'flex-start',
+              borderRadius: 8,
+              alignItems: 'center',
+              marginBottom: 15,
+              borderWidth: 2,
+              justifyContent:"center",
+              borderColor: Color.primary,
+              minWidth:130,
+              minHeight:40
+            },
+            pressed && {opacity: 0.7},
+          ]}>
+          {loadings ? (
+            <ActivityIndicator size={20} color={Color.primary} />
+          ) : (
+            <Text
+              style={{
+                color: Color.primary,
+                fontSize: 13,
+                fontFamily: FontText.medium,
+              }}>
+              Search User
             </Text>
-          </Pressable>
-        </View>
+          )}
+        </Pressable>
         <View>
           <Text style={styles.name}>Email</Text>
 
@@ -516,15 +506,18 @@ const AddUserScreen = () => {
         {/* *************KAAM CHLRARHA**** */}
         <View>
           <Text style={[styles.name, {marginBottom: 8}]}>Sharing</Text>
-          {
-          sharingType?.length > 0 ?
-            sharingType?.map((item:any,index:number) => {
+          {sharingType?.length > 0 ? (
+            sharingType?.map((item: any, index: number) => {
+              console.log('Inner object:', item);
+
               return (
                 <>
                   <TouchableOpacity
                     activeOpacity={1}
                     style={[styles.content, {marginBottom: 10}]}
-                    onPress={() => setDropIsVisible(prev => prev == index ? -1 : index)}>
+                    onPress={() =>
+                      setDropIsVisible(prev => (prev == index ? -1 : index))
+                    }>
                     <Text style={[styles.sharing]}>{item?.sharingType}</Text>
                     <View
                       style={{
@@ -547,10 +540,9 @@ const AddUserScreen = () => {
                   </TouchableOpacity>
                   {deopvisible == index && (
                     <>
-                    {
-                        item?.details?.map((inner:any,inx:number)=>{
-                          return(
-                            <View
+                      {item?.details?.map((inner: any, inx: number) => {
+                        return (
+                          <View
                             style={{
                               flexDirection: 'row',
                               alignItems: 'center',
@@ -559,15 +551,17 @@ const AddUserScreen = () => {
                               marginTop: 0,
                               marginBottom: 0,
                             }}>
-                            <View style={styles.checkboxRow}>
-                              <TouchableOpacity
-                                onPress={handleCheckboxChange}
-                                style={styles.checkbox}>
-                                {isChecked && <View style={styles.innerCheckbox} />}
-                              </TouchableOpacity>
+                            <View style={styles.radioButtonRow}>
+                              <RadioButton
+                                selected={selectedId === inner?._id}
+                                onPress={() =>
+                                  handleRadioButtonChange(inner?._id, item?._id)
+                                }
+                              />
                               <Text style={styles.text}>{inner?.roomType}</Text>
                             </View>
-                            
+                            {/* <Text style={styles.text}>{inner?.roomType}</Text> */}
+
                             <View
                               style={{
                                 flexDirection: 'row',
@@ -582,21 +576,28 @@ const AddUserScreen = () => {
                                 ]}>{`${inner?.amount}/${inner?.periodType}`}</Text>
                             </View>
                           </View>
-                          )
-                        })
-                    }
-                    
+                        );
+                      })}
                     </>
                   )}
                 </>
               );
             })
-            : value != null ? <Animated.Text 
-            entering={SlideInLeft.duration(400)}
-            style={{fontSize:14,fontFamily:FontText.medium,color:Color.primary,alignSelf:"center",marginTop:15}}>
-              No Sharing Availble on this PG</Animated.Text>
-              :<></>
-          }
+          ) : value != null ? (
+            <Animated.Text
+              entering={SlideInLeft.duration(400)}
+              style={{
+                fontSize: 14,
+                fontFamily: FontText.medium,
+                color: Color.primary,
+                alignSelf: 'center',
+                marginTop: 15,
+              }}>
+              No Sharing Availble on this PG
+            </Animated.Text>
+          ) : (
+            <></>
+          )}
         </View>
         {/* ************* */}
         <View>
@@ -1038,9 +1039,17 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#007bff',
+    borderWidth:1.5,
+    borderColor:Color.primary,
     marginRight: 10,
+    justifyContent:"center",
+    alignItems:"center"
+  },
+  radioCircle2: {
+    width:12,
+    height:12,
+    borderRadius:6,
+    backgroundColor:Color.primary
   },
   radioSelected: {backgroundColor: '#007bff'},
   radioLabel: {fontSize: 16, color: '#000'},
@@ -1059,7 +1068,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     fontFamily: FontText.light,
-    lineHeight: 18,
+    lineHeight: 20,
     letterSpacing: 0.1,
   },
   selectedTextStyle: {
@@ -1070,5 +1079,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
     color: Color.clr73,
     paddingLeft: 8,
+  },
+  radioButtonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  texts: {
+    fontSize: 16,
+  },
+  todays: {
+    fontSize: 14,
+    backgroundColor: '#eee',
   },
 });

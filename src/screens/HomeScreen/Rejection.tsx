@@ -49,10 +49,10 @@ const Rejection = ({ route }) => {
       alert('Please enter a reason for rejection.');
       return;
     }
-
+  
     try {
       const response = await updateUserLeaveRequest(leaveId, 'rejected', reason);
-
+  
       if (response.status === 200) {
         console.log('Leave request rejected successfully.');
         navigation.goBack(); // Navigate back after rejection
@@ -63,6 +63,7 @@ const Rejection = ({ route }) => {
       console.error('Error while rejecting leave request:', error);
     }
   };
+  
 
   return (
     <View style={styles.container}>

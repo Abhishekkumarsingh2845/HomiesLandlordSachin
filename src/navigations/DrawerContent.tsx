@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppDispatch, RootState } from '../redux/store';
 import { getProfile } from '../redux/profile.slice';
 import { deviceWidth } from '../utils/utli';
+import { FocusAwareStatusBar } from '../utils/FocusAwareStatusBar';
 
 const DrawerContent = () => {
   const navigation = useNavigation();
@@ -60,6 +61,7 @@ const DrawerContent = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <FocusAwareStatusBar barStyle={'dark-content'}/>
       {/* Drawer Header */}
       <View
         style={[

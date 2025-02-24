@@ -8,10 +8,16 @@ import { FontText } from '../../utils/CustomFont';
 import { useNavigation } from '@react-navigation/native';
 import PrimaryBtn from '../../components/PrimaryBtn';
 import HomeNavigator from '../../navigations/HomeNavigator';
+import { useRoute } from '@react-navigation/native';
 
 const UserDetails = () => {
+  const {params} = useRoute();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  // const { userId, name, email, phone , profileImg} = params || {};
+
+
+  console.log("profileImgprofileImg",params)
 
   return (
     <View style={styles.container}>
@@ -30,21 +36,20 @@ const UserDetails = () => {
           </View>
         </View>
       </LinearGradient>
-      <View style={styles.userDetail}>
-        <Image source={Img.userImage} style={styles.user} />
-      </View>
+     
       <View>
-        <Text style={styles.Daniela}>Daniela Chikitani</Text>
+        <Text style={styles.Daniela}>{name || 'NA'}</Text>
+
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>jack@gmail.com</Text>
+          <Text style={styles.email}>{email || 'N/A'}</Text>
         </View>
         <View style={{ paddingHorizontal: 8 }}>
           <Image source={Img.circle} style={styles.circleImg} />
         </View>
         <View>
-          <Text style={styles.email}>+9175400493</Text>
+          <Text style={styles.email}>{phone || 'N/A'}</Text>
         </View>
       </View>
       <View style={styles.borderView} />

@@ -51,18 +51,21 @@ const LeadManagement = () => {
               paddingLeft: 15,
               alignItems: 'center',
             }}>
-            <View>
-              <Image source={item?.userDetails?.img} style={styles.img} />
-                      {/* <Image source={profileImg ? { uri: profileImg } : Img.newProfile} style={styles.user} /> */}
-              
-            </View>
+            <Image
+              source={
+                item?.userDetails?.profileImage
+                  ? {uri: item?.userDetails?.profileImage}
+                  : Img.newProfile
+              }
+              style={styles.img}
+            />
             <View>
               <View style={{flexDirection: 'row', width: '90%'}}>
                 <View style={{paddingHorizontal: 20}}>
                   <Text style={styles.name}>{item?.userDetails?.name}</Text>
                 </View>
                 <View style={{marginLeft: 'auto'}}>
-                  <Image source={Img.heart} style={styles.image} />
+                  {/* <Image source={Img.heart} style={styles.image} /> */}
                 </View>
               </View>
               <View
@@ -118,10 +121,13 @@ const LeadManagement = () => {
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
             },
           ]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} 
-          onPress={() =>
-            navigation.navigate('HomeTabNavigator', {screen: 'Home'})
-          }>            <Image source={Img.goback} style={styles.menu} />
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() =>
+              navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+            }>
+            {' '}
+            <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
             <Text style={styles.leadTxt}>Lead Request</Text>

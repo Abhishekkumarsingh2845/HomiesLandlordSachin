@@ -107,6 +107,8 @@ export const viewOneLeaveRequest = async (
 export const updateUserLeaveRequest = async (
   leaveId: string,
   status: string,
+  reason?: string, 
+
 ): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
     const url = `updateUserLeaveRequest?leaveId=${leaveId}&status=${status}`;
@@ -115,6 +117,11 @@ export const updateUserLeaveRequest = async (
       leaveId: leaveId,
       status: status,
     };
+  
+
+    if (status === 'rejected' && reason) {
+      requestData.reason = reason;
+    }
 
     const response = await Endpoint.put(url, requestData);
 
@@ -218,3 +225,5 @@ export const getMyPropertyLeaveRequest = async (
       return catchHandling(error);
     }
   };
+
+ 

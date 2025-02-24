@@ -7,6 +7,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { Provider } from 'react-redux';
 import Store from './src/redux/store';
 import Toast from 'react-native-toast-message';
+import ErrorBoundary from './src/utils/ErrorBoundary';
 
 if (__DEV__) {
   require("./ReactotronConfig");
@@ -29,14 +30,16 @@ const App = () => {
   }, []);
   return (
     <Provider store={Store}>
-      <NavigationContainer>
-        <MainNavigation />
-        <FocusAwareStatusBar
-          barStyle={'light-content'}
-          backgroundColor={'transparent'}
-          translucent={true}
-        />
-      </NavigationContainer>
+      <ErrorBoundary>
+        <NavigationContainer>
+          <MainNavigation />
+          <FocusAwareStatusBar
+            barStyle={'light-content'}
+            backgroundColor={'transparent'}
+            translucent={true}
+          />
+        </NavigationContainer>
+      </ErrorBoundary>
       <Toast />
     </Provider>
   );

@@ -19,16 +19,23 @@ const PropertyUser = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const propertyId = route?.params?.propertyId;
+const ownerName = route?.params?.ownerName;
+const ownerEmail = route?.params?.ownerEmail;
+const ownerPhone = route?.params?.ownerPhone;
+const profileImg = route?.params?.profileImg;
+
+
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [viewOneData, setViewOneData] = useState(null);
 
-console.log('Received Item:', propertyId); // Debugging
+console.log('Received Item:', propertyId,ownerEmail,ownerName,ownerPhone); // Debugging
 
 
 useEffect(() => {
   if (propertyId) {
-    console.log('Leave ID:', propertyId);
+    console.log('Property ID:', propertyId);
     viewOneLeave();
   } else {
     setError('Property ID is missing');
@@ -41,8 +48,8 @@ useEffect(() => {
 
     try {
       const response = await getMyPropertyUsers(propertyId);
-      const data = response.response[0]; // Assuming response.response is an array
-      console.log('property users-------->:', response.response[0]);
+      const data = response.response; 
+      console.log('property users-------->:',data);
 
       setViewOneData(data);
       setLoading(false);
@@ -74,28 +81,34 @@ useEffect(() => {
           </View>
         </View>
       </LinearGradient>
-      <View style={styles.userDetail}>
-        <Image source={Img.userImage} style={styles.user} />
-      </View>
+       <View style={styles.userDetail}>
+              {profileImg ? (
+                <Image source={{ uri: profileImg }} style={styles.user} />
+              ) : (
+                <Image source={Img.userImage} style={styles.user} />
+              )}
+            </View>
       <View>
-        <Text style={styles.Daniela}>Daniela Chikitani</Text>
+        <Text style={styles.Daniela}>{ownerName ?? 'No Name'}</Text>
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>jack@gmail.com</Text>
+          <Text style={styles.email}>{ownerEmail ?? 'No Email'}</Text>
         </View>
         <View style={{ paddingHorizontal: 8 }}>
           <Image source={Img.circle} style={styles.circleImg} />
         </View>
         <View>
-          <Text style={styles.email}>+9175400493</Text>
+          <Text style={styles.email}>{ownerPhone}</Text>
         </View>
       </View>
       <View style={styles.borderView} />
       <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
         <Text style={styles.doc}>User Details</Text>
       </View>
-      <UserCard />
+      {/* <UserCard /> */}
+      <UserCard userData={viewOneData} />
+
     </View>
   );
 };

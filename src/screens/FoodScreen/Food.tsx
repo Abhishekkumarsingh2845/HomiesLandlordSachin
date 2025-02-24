@@ -17,10 +17,10 @@ import {ScrollView, TextInput} from 'react-native-gesture-handler';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import {getPropertyList} from '../../redux/property.slice/networks';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-import { setPropertyList, setSelectedProperty } from '../../redux/food.slice';
-type DaysType = 'Mon'|'Tues' | 'Wed' | 'Thur' | 'Fri' |  'Sat' | 'Sun'
+import {useDispatch, useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
+type DaysType = 'Mon' | 'Tues' | 'Wed' | 'Thur' | 'Fri' | 'Sat' | 'Sun';
 const mealOptions: IFoodItem[] = [
   {label: 'Breakfast', startTime: '', endTime: '', foodItem: []},
   {label: 'Lunch', startTime: '', endTime: '', foodItem: []},
@@ -41,19 +41,21 @@ const Food = () => {
   const [leadRequests, setLeadRequests] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const dispatch = useDispatch();
-  const {selectedProperty,propertyListing} = useSelector((state: RootState) => state.foodSlice);
+  const {selectedProperty, propertyListing} = useSelector(
+    (state: RootState) => state.foodSlice,
+  );
   useEffect(() => {
     const fetchPropertyList = async () => {
       try {
         const response = await getPropertyList();
         if (response?.response) {
-          let tempProperty = response?.response?.map((item:any)=>{
+          let tempProperty = response?.response?.map((item: any) => {
             return {
-              propertyID:item?._id,
-              propertyName:item?.property_name
-            }
+              propertyID: item?._id,
+              propertyName: item?.property_name,
+            };
           });
-          dispatch(setPropertyList(tempProperty)); 
+          dispatch(setPropertyList(tempProperty));
         } else {
           setError('Invalid response structure');
         }
@@ -65,36 +67,36 @@ const Food = () => {
     };
     fetchPropertyList();
   }, []);
-    const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  const userTemp = useSelector((state: RootState) => state.profile.userProfile);
 
-  
-
-  
-
-  const fetchFoodData = async (propertyId: string,week:DaysType) => {
+  const fetchFoodData = async (propertyId: string, week: DaysType) => {
     const body: foodData = {propertyId, week};
+    console.log("property id",propertyId)
     try {
       const response = await getPropertyFood(body);
       if (response.status) {
         let tempData =
           response?.response?.length > 0
-          ?  mealOptions.map((item:any)=>{
-              let tempItem =  response?.response?.find((ele:any) => ele.title == item.label);
-              return tempItem
-              ? {
-                  _id:tempItem._id,
-                  propertyId:tempItem.propertyId,
-                  label: tempItem.title,
-                  startTime: tempItem.startTime,
-                  endTime: tempItem.endTime,
-                  foodItem:tempItem.foodItems,
-                }
-              : item;
-            }) : mealOptions;
+            ? mealOptions.map((item: any) => {
+                let tempItem = response?.response?.find(
+                  (ele: any) => ele.title == item.label,
+                );
+                return tempItem
+                  ? {
+                      _id: tempItem._id,
+                      propertyId: tempItem.propertyId,
+                      label: tempItem.title,
+                      startTime: tempItem.startTime,
+                      endTime: tempItem.endTime,
+                      foodItem: tempItem.foodItems,
+                    }
+                  : item;
+              })
+            : mealOptions;
         setFoodData(tempData);
       } else {
         console.error('Failed to fetch food data');
-        setFoodData(mealOptions)
+        setFoodData(mealOptions);
       }
     } catch (error) {
       console.error('Error fetching food data:', error);
@@ -103,9 +105,9 @@ const Food = () => {
 
   useEffect(() => {
     if (selectedProperty?.propertyID && selectedDay) {
-      fetchFoodData(selectedProperty?.propertyID,selectedDay);
+      fetchFoodData(selectedProperty?.propertyID, selectedDay);
     }
-  }, [selectedProperty?.propertyID,selectedDay]);
+  }, [selectedProperty?.propertyID, selectedDay]);
 
   const renderLabel = () => {
     if (value || isFocus) {
@@ -118,7 +120,7 @@ const Food = () => {
     return null;
   };
 
-  const handleSelectProperty = (item) => {
+  const handleSelectProperty = item => {
     setSelectedProperty(item);
     bottomSheetRef.current.close(); // Close Bottom Sheet on selection
   };
@@ -126,8 +128,8 @@ const Food = () => {
     setSelectedTab(tab);
   };
 
-  console.log("***********selected(******",selectedProperty);
-  
+  console.log('***********selected(******',selectedId);
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -143,7 +145,7 @@ const Food = () => {
             styles.header,
             {
               paddingTop:
-                Platform.OS === 'ios' ? insets.top + 20 : insets.top+10,
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 10,
             },
           ]}>
           <View style={{marginHorizontal: 15}}>
@@ -157,14 +159,14 @@ const Food = () => {
                   {leadRequests[0]?.property_name ?? 'No Name'} + " Add Meal"
                 </Text>
               </TouchableOpacity> */}
-             <TouchableOpacity style={styles.containerss}
-              onPress={() => bottomSheetRef.current.open()}
-              >
+              <TouchableOpacity
+                style={styles.containerss}
+                onPress={() => bottomSheetRef.current.open()}>
                 <Icon name="map-marker" size={24} color="#F4B400" />
 
                 <Text style={styles.text}>
                   {' '}
-                  {selectedProperty?.propertyName ?? "No Property Selected Yet"}
+                  {selectedProperty?.propertyName ?? 'No Property Selected Yet'}
                 </Text>
 
                 <Icon name="chevron-down" size={20} color="#333" />
@@ -231,14 +233,27 @@ const Food = () => {
         </View>
       </View>
 
-      <FoodCard foodData={foodData} day={selectedDay} propertyID={selectedId} />
+      <FoodCard foodData={foodData} day={selectedDay} propertyID={selectedProperty?.propertyID} />
 
       <RBSheet
         ref={bottomSheetRef}
         height={400}
         closeOnDragDown={true}
-        customStyles={{container: styles.bottomSheet}}>
-        <ScrollView contentContainerStyle={styles.sheetContent}>
+        customStyles={{
+          container: styles.bottomSheet,
+          }}>
+        <Text
+          style={{
+            textAlign: 'center',
+            fontSize: 20,
+            fontFamily: FontText.medium,
+
+          }}>
+          Switch Property
+        </Text>
+        <ScrollView 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.sheetContent}>
           {/* 🔄 Show Loading State */}
 
           {loading ? (
@@ -255,20 +270,29 @@ const Food = () => {
             //   />
             // ))
             <View>
-
               {propertyListing?.map((property, index) => (
                 <TouchableOpacity
                   key={property.propertyID}
+                  activeOpacity={1}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     marginVertical: 5,
                   }}
-                  onPress={() => dispatch(setSelectedProperty({propertyID:property.propertyID,propertyName:property.propertyName}))} // Ensure selection updates on press
+                  onPress={() =>
+                    dispatch(
+                      setSelectedProperty({
+                        propertyID: property.propertyID,
+                        propertyName: property.propertyName,
+                      }),
+                    )
+                  } // Ensure selection updates on press
                 >
                   <RadioButton
                     value={property.propertyID}
-                    selected={selectedProperty?.propertyID === property.propertyID }
+                    selected={
+                      selectedProperty?.propertyID === property.propertyID
+                    }
                     onPress={() => setSelectedId(property.propertyID)}
                   />
                   <View
@@ -302,6 +326,7 @@ const Food = () => {
     </View>
   );
 };
+
 const RadioButton = ({
   label,
   selected,
@@ -312,15 +337,17 @@ const RadioButton = ({
   onPress: () => void;
 }) => {
   return (
-    <TouchableOpacity style={styles.radioContainer} onPress={onPress}>
-      <View style={[styles.radioCircle,{
-        backgroundColor:selected ? "blue":"white"
-      }]} />
+    <TouchableOpacity
+      activeOpacity={1}
+      style={styles.radioContainer}
+      onPress={onPress}>
+      <View style={styles.radioCircle}>
+        {selected && <View style={styles.radioCircle2}></View>}
+      </View>
       <Text style={styles.radioLabel}>{label}</Text>
     </TouchableOpacity>
   );
 };
-
 const styles = StyleSheet.create({
   containerss: {
     flexDirection: 'row',
@@ -328,7 +355,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     borderRadius: 25,
     paddingVertical: 8,
-    minWidth:deviceWidth*0.50,
+    minWidth: deviceWidth * 0.5,
     paddingHorizontal: 15,
     elevation: 3,
     shadowColor: '#000',
@@ -338,10 +365,10 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    fontSize:deviceWidth*(12/375),
-    color:Color.black,
-    fontFamily:FontText.medium,
-    textTransform:"capitalize"
+    fontSize: deviceWidth * (12 / 375),
+    color: Color.black,
+    fontFamily: FontText.medium,
+    textTransform: 'capitalize',
   },
   arrows: {
     marginLeft: 8,
@@ -475,7 +502,14 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   newCardTextContainer: {},
-  bottomSheet: {borderTopLeftRadius: 15, borderTopRightRadius: 15, padding: 20},
+  bottomSheet: {
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    padding: 7,
+    width: deviceWidth * 0.96,
+    alignSelf: 'center',
+    backgroundColor:Color.white
+  },
 
   newCardTitle: {
     fontFamily: FontText.regular,
@@ -623,9 +657,17 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#007bff',
+    borderWidth: 1.5,
+    borderColor: Color.primary,
     marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioCircle2: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: Color.primary,
   },
   radioSelected: {backgroundColor: '#007bff'},
   radioLabel: {fontSize: 16, color: '#000'},

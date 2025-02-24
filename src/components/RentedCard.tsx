@@ -44,6 +44,7 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const navigation = useNavigation();
 
 
   useEffect(() => {
@@ -87,9 +88,15 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
   const rendetItem = (item: any) => {
     const user = item.userDetails;
     const status = item.status
+    const leaveId = item?._id;
+
 
     return (
-      <TouchableOpacity style={styles.itemContainer}>
+      <TouchableOpacity style={styles.itemContainer}onPress={() =>
+        navigation.navigate('PropertyRentedbyUser', {
+          leaveId: leaveId,
+        })
+      }>
         {' '}
         <View>
           <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
@@ -154,6 +161,8 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                       style={[styles.callImg, {tintColor: Color.black}]}
                     />
                     <Text style={styles.phone}>{user?.email}</Text>
+                    
+
                   </View>
                 </View>
               </View>
@@ -183,7 +192,7 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                       {marginStart: 5},
                       {justifyContent: 'center'},
                     ]}>
-                    {user?.name}
+                    {item?.propertyDetails?.property_name}
                   </Text>
                 </View>
                 <View
@@ -194,7 +203,7 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                   }}>
                   <Image source={Img.type} style={styles.person} />
                   <Text style={[styles.phone, {marginStart: 5}]}>
-                    {user?.email}
+                  {item?.propertyDetails?.property_id}
                   </Text>
                 </View>
               </View>
@@ -210,7 +219,6 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
       </TouchableOpacity>
     );
   };
-  const navigation = useNavigation();
   return (
     <View style={styles.container}>
       <StatusBar

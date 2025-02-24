@@ -17,13 +17,17 @@ const foodSlice = createSlice({
       state.selectedProperty = action.payload;
     },
     setPropertyList: (state, action) => {
-      if (state.selectedProperty) {
-        state.selectedProperty = state.selectedProperty;
-      } else {
-        state.selectedProperty = action?.payload?.[0];
-      }
-      state.propertyListing = action.payload;
-    },
+      
+        if(state.selectedProperty)
+        {
+            state.selectedProperty = state.selectedProperty
+        }
+        else
+        {
+            state.selectedProperty = action?.payload?.[0]
+        }
+        state.propertyListing = action.payload;
+      },
   },
 });
 

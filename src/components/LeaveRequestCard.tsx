@@ -15,7 +15,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
-import {getMyPropertyLeaveRequest, propertyLeaveRequest} from '../redux/property.slice/networks';
+import {
+  getMyPropertyLeaveRequest,
+  propertyLeaveRequest,
+} from '../redux/property.slice/networks';
 
 interface CustomCheckboxProps {
   isChecked: boolean;
@@ -36,7 +39,7 @@ const CustomCheckbox = ({isChecked, onToggle, label}: CustomCheckboxProps) => {
   );
 };
 
-const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
+const LeaveRequestCard = ({searchQuery}: {searchQuery: string}) => {
   const insets = useSafeAreaInsets();
 
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
@@ -50,7 +53,10 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
   useEffect(() => {
     const fetchLeadRequests = async () => {
       try {
-        const response = await getMyPropertyLeaveRequest('requested',searchQuery);
+        const response = await getMyPropertyLeaveRequest(
+          'requested',
+          searchQuery,
+        );
         // console.log("--------->",JSON.stringify(response?.response?.[0]?.data));
         setLeadRequests(response?.response?.[0]?.data);
         setLoading(false);
@@ -106,7 +112,6 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
                   ? {uri: item?.userDetails?.profileImage}
                   : Img.newProfile
               }
-             
               style={styles.img}
             />
 
@@ -146,33 +151,6 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
                 </View>
               </View>
 
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  width: '80%',
-                  justifyContent: 'space-between',
-                  marginVertical: 3,
-                  marginLeft: 10,
-                }}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <Image
-                    source={Img.call}
-                    style={[styles.callImg, {tintColor: Color.black}]}
-                  />
-                  <Text style={styles.phone}>{user?.phone}</Text>
-                </View>
-                <View style={{}}>
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                    <Image
-                      source={Img.email}
-                      style={[styles.callImg, {tintColor: Color.black}]}
-                    />
-                    <Text style={styles.phone}>{user?.email}</Text>
-                  </View>
-                </View>
-              </View>
-
               {/* <View>
                 <Image 
                 source={{uri:item?.userDetails?.profileImage}}
@@ -195,6 +173,50 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
                     width: '50%',
                   }}>
                   <Image
+                    source={Img.call}
+                    style={[styles.callImg, {tintColor: Color.black}]}
+                  />
+                  <Text
+                    style={[
+                      styles.phone,
+                      {marginStart: 5},
+                      {justifyContent: 'center'},
+                    ]}>
+                    {user?.phone}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    width: '50%',
+                  }}>
+                  <Image
+                    source={Img.email}
+                    style={[styles.callImg, {tintColor: Color.black}]}
+                  />{' '}
+                  <Text style={[styles.phone, {marginStart: 5}]}>
+                    {user?.email}
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  width: '80%',
+                  justifyContent: 'space-between',
+                  marginVertical: 3,
+                  marginLeft: 15,
+                  
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    width: '50%',
+                  }}>
+                  <Image
                     source={Img.hotel}
                     style={[styles.hotel, {tintColor: Color.black}]}
                   />
@@ -204,8 +226,8 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
                       {marginStart: 5},
                       {justifyContent: 'center'},
                     ]}>
-                    {user?.email}
-                  </Text>
+                    {item?.propertyDetails?.property_name}
+                    </Text>
                 </View>
                 <View
                   style={{
@@ -215,7 +237,7 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
                   }}>
                   <Image source={Img.type} style={styles.person} />
                   <Text style={[styles.phone, {marginStart: 5}]}>
-                    {user?.email}
+                    {item?.propertyDetails?.property_id}
                   </Text>
                 </View>
               </View>
@@ -254,7 +276,6 @@ const LeaveRequestCard = ({searchQuery}:{searchQuery:string}) => {
         ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
         // onEndReached={() => alert('hi')}
         // onEndReachedThreshold={0.2}
-        
       />
     </View>
   );
@@ -297,7 +318,7 @@ const styles = StyleSheet.create({
     width: 53,
     height: 56,
     resizeMode: 'cover',
-    borderRadius:10
+    borderRadius: 10,
   },
   itemContainer: {
     width: '100%',

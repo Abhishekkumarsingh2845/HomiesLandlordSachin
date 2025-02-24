@@ -23,6 +23,7 @@ import FoodMenu from '../screens/FoodScreen/FoodMenu'
 import FoodAll from '../screens/FoodScreen/FoodAll';
 import Property from '../components/Property';
 import PropertyUser from '../screens/HomeScreen/ManageProperty/PropertyUser';
+import PropertyRentedbyUser from '../screens/HomeScreen/PropertyRentedbyUser'
 
 
 // Define the types for the stack navigator
@@ -47,6 +48,7 @@ export type AuthStackParamList = {
     FoodMenu:undefined;
     FoodAll:undefined;
     PropertyUser:undefined;
+    PropertyRentedbyUser:undefined
 };
 
 const Stack = createStackNavigator<AuthStackParamList>();
@@ -74,6 +76,8 @@ const HomeNavigator: React.FC = () => {
             <Stack.Screen name="Notification" component={Notification}/>
             <Stack.Screen name="FoodMenu" component={FoodMenu}/>
             <Stack.Screen name="FoodAll" component={FoodAll}/>
+            <Stack.Screen name="PropertyRentedbyUser" component={PropertyRentedbyUser}/>
+
         </Stack.Navigator>
     );
 };
