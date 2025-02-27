@@ -59,6 +59,7 @@ const DrawerContent = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <FocusAwareStatusBar barStyle={'dark-content'}/>
       {/* Drawer Header */}
       <View
         style={[

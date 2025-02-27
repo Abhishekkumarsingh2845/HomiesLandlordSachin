@@ -14,6 +14,7 @@ import {Img} from '../utils/ImagePath';
 import {useDispatch, useSelector} from 'react-redux';
 import {getProfile} from '../redux/profile.slice';
 import {AppDispatch, RootState} from '../redux/store';
+import { FocusAwareStatusBar } from '../utils/FocusAwareStatusBar';
 
 const Header = () => {
   const navigation = useNavigation();
@@ -23,7 +24,6 @@ const Header = () => {
 
 
   React.useEffect(() => {
-
     const unsubscribe = navigation.addListener('focus', () => {
       profile();
     });
@@ -51,12 +51,13 @@ const Header = () => {
     <LinearGradient
       colors={['#010101', '#484848']}
       style={styles.linearGradient}>
+      <FocusAwareStatusBar barStyle={'light-content'}/>
       <View
         style={[
           styles.header,
           {
             paddingTop:
-              Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+              Platform.OS === 'ios' ? insets.top + 20 : insets.top,
           },
         ]}>
         <TouchableOpacity hitSlop={{ top: 20, bottom: 20, left: 30, right: 30 }} 
@@ -97,6 +98,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingBottom:20
   },
   splash: {
     width: 75.77,
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
   },
   linearGradient: {
     // flex: 1,
-    height: 110,
+    // height: 110,
   },
   logoImg: {
     width: 75.77,

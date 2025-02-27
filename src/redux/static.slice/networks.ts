@@ -75,7 +75,7 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
     try {
   
         const response = await Endpoint.put(`/updatedLandLordStatus?status=deleted`);
-        console.log('response in delete',JSON.stringify(response));
+       
 
         return {
             status: response.data.success,
@@ -95,14 +95,14 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
     try {
   
         const response = await Endpoint.post(`/logoutLandLord`);
-        
+        console.log('response in logout',JSON.stringify(response));
         return {
             status: response.data.success,
             message: response.data.message,
         }
     }
     catch (error) {
-        console.log(error, 'error in static content response');
+        console.log(error, 'error in logout');
         return catchHandling(error);
     }
   }

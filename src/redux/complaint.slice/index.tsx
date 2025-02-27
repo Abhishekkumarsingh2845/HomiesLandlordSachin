@@ -5,7 +5,7 @@ import {
   userLoginResponseType,
 } from '../../Interfaces/interface';
 import { ServiceResponse } from '../../utils/utli';
-import { getCompliants, getDispute, userRequest, userfilter, updateComplaintStatus, userDispute, uploadComplaintImage, deleteComplaint, deleteDispute } from '../complaint.slice/compliant.networks';
+import { getCompliants, getDispute, userRequest, userfilter, updateComplaintStatus, userDispute, uploadComplaintImage, deleteComplaint, deleteDispute, myLeadRequests } from '../complaint.slice/compliant.networks';
 
 export const getMyComplaints = createAsyncThunk('/getMyComplaints', getCompliants);
 export const getMyDispute = createAsyncThunk('/getDispute', getDispute);
@@ -16,6 +16,7 @@ export const getDisputelandLord = createAsyncThunk('/DisputelandLord', userDispu
 export const getUpload = createAsyncThunk('/Upload', uploadComplaintImage)
 export const getMyDelete = createAsyncThunk('/getMyDelete', deleteComplaint);
 export const getDeleteDis = createAsyncThunk('/getDeleteDis', deleteDispute)
+export const getmLeadRequests = createAsyncThunk('/myLeadRequests',myLeadRequests)
 
 
 type intialStateProp = {
@@ -128,11 +129,15 @@ const ComplaintSlice = createSlice({
         }
         return state;
       },)
-
-
-
-
-
+      builder.addCase(
+        getmLeadRequests.fulfilled,
+        (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+          if (payload && payload?.status === true) {
+          }
+          
+          return state;
+        },)
+  
 
   }
 });

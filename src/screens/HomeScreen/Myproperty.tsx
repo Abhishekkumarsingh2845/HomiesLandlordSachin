@@ -1,14 +1,23 @@
-import React, { useState } from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View, Platform, Image,TextInput } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  Platform,
+  Image,
+  TextInput,
+} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Img } from '../../utils/ImagePath';
-import { FontText } from '../../utils/CustomFont';
-import { Color } from '../../utils/colors';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Img} from '../../utils/ImagePath';
+import {FontText} from '../../utils/CustomFont';
+import {Color} from '../../utils/colors';
 import RentedCard from '../../components/RentedCard';
-import LeaveRequestCard from '../../components/LeaveRequestCard'
-
+import LeaveRequestCard from '../../components/LeaveRequestCard';
+import {getMyPropertyLeaveRequest} from '../../redux/property.slice/networks';
 
 // Define your tabs
 const Myproperty = () => {
@@ -17,8 +26,26 @@ const Myproperty = () => {
 
   // State to track the selected tab
   const [selectedTab, setSelectedTab] = useState('Complaints'); // Default to 'Complaints'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [data, setData] = useState([]);
 
-  // Function to handle tab change
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const search = searchQuery;
+
+  //     const response = await getMyPropertyLeaveRequest(
+  //       search
+  //     );
+  //     if (response.status === 200) {
+  //       setData(response.response || []);
+  //     } else {
+  //       console.error('Failed to fetch data:', response.message);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, [selectedTab, searchQuery]); // Trigger on tab change or search query change
+
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
@@ -30,34 +57,50 @@ const Myproperty = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
+      <LinearGradient
+        colors={['#010101', '#484848']}
+        style={styles.linearGradient}>
+        <View
+          style={[
+            styles.header,
+            {
+              paddingTop:
+                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+            },
+          ]}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() =>
+              navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+            }>
+            {' '}
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
             <Text style={styles.leadTxts}>My property</Text>
           </View>
         </View>
-         
-                     <View style={{ marginTop: 25 }}>
-                         <TextInput
-                             style={styles.input}
-                             placeholder='Search'
-                         />
-                         <View style={styles.absView}>
-                             <Image
-                                 source={Img.search}
-                                 style={{ width: 24, height: 24, resizeMode: "contain" }}
-                             />
-                         </View>
-                         <View style={styles.filtView}>
-                             <Image
-                                 source={Img.filter}
-                                 style={{ width: 24, height: 24, resizeMode: "contain" }}
-                             />
-                         </View>
-                     </View>
+
+        <View style={{marginTop: 25}}>
+          <TextInput
+            style={styles.input}
+            placeholder="Search"
+            value={searchQuery}
+            onChangeText={(text)=>setSearchQuery(text)}
+          />
+          <View style={styles.absView}>
+            <Image
+              source={Img.search}
+              style={{width: 24, height: 24, resizeMode: 'contain'}}
+            />
+          </View>
+          <View style={styles.filtView}>
+            <Image
+              source={Img.filter}
+              style={{width: 24, height: 24, resizeMode: 'contain'}}
+            />
+          </View>
+        </View>
 
         <View style={styles.tabsContainer}>
           <TouchableOpacity
@@ -67,10 +110,9 @@ const Myproperty = () => {
             <Text
               style={[
                 styles.tabText,
-                selectedTab === 'Complaints' && { color: '#FFB83A' }, 
-              ]}
-            >
-             Leave Request
+                selectedTab === 'Complaints' && {color: '#FFB83A'},
+              ]}>
+              Leave Request
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -80,24 +122,20 @@ const Myproperty = () => {
             <Text
               style={[
                 styles.tabText,
-                selectedTab === 'ResolvedComplaints' && { color: '#FFB83A' }, // Change color to yellow when selected
-              ]}
-            >
+                selectedTab === 'ResolvedComplaints' && {color: '#FFB83A'}, // Change color to yellow when selected
+              ]}>
               Rented
             </Text>
           </TouchableOpacity>
         </View>
       </LinearGradient>
-        <View style={styles.card}>
-        
-      </View>
+      <View style={styles.card}></View>
       {selectedTab === 'Complaints' ? (
-        <LeaveRequestCard /> // Render Requestcard with specific style for top corners
-      ) : (
-        <RentedCard /> 
+          <LeaveRequestCard searchQuery={searchQuery} /> // Pass data as prop to LeaveRequestCard
+        ) : (
+          <RentedCard searchQuery={searchQuery} /> // Pass data as prop to RentedCard
       )}
       {/* Add the Card below the LinearGradient */}
-      
     </View>
   );
 };
@@ -127,8 +165,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontFamily: FontText.medium,
     lineHeight: 20,
-    color: '#F1F1F1'
-},
+    color: '#F1F1F1',
+  },
   leadTxt: {
     fontSize: 14,
     fontWeight: '700',
@@ -144,12 +182,12 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingVertical: 10,
-    marginHorizontal: 30, 
+    marginHorizontal: 30,
   },
   tabText: {
     fontSize: 16,
     fontWeight: '500',
-    fontFamily:FontText.medium,
+    fontFamily: FontText.medium,
     color: '#F1F1F1', // Default color for unselected tab
   },
   requestCard: {
@@ -187,7 +225,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 12, // Rounded top-right corner
     padding: 15,
     marginTop: -30,
-
   },
   cardText: {
     fontSize: 16,
@@ -197,26 +234,25 @@ const styles = StyleSheet.create({
   input: {
     width: '90%',
     paddingVertical: 20,
-    alignSelf: "center",
+    alignSelf: 'center',
     backgroundColor: Color.white,
     borderRadius: 12,
     fontSize: 14,
     fontFamily: FontText.regular,
     fontWeight: '400',
     letterSpacing: 0.2,
-    paddingLeft: 40
-},
-absView: {
-    position: "absolute",
+    paddingLeft: 40,
+  },
+  absView: {
+    position: 'absolute',
     left: 30,
-    top: 18
-},
-filtView: {
-    position: "absolute",
+    top: 18,
+  },
+  filtView: {
+    position: 'absolute',
     right: 30,
-    top: 18
-}
+    top: 18,
+  },
 });
 
 export default Myproperty;
-

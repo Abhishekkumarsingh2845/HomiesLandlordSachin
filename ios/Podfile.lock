@@ -1730,9 +1730,13 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
+<<<<<<< HEAD
   - RNFileViewer (2.1.5):
     - React-Core
   - RNGestureHandler (2.23.0):
+=======
+  - RNGestureHandler (2.23.1):
+>>>>>>> 0f9370115e205bea134a086896a7f616de7591d3
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2226,6 +2230,7 @@ SPEC CHECKSUMS:
   React-logger: ae95f0effa7e1791bd6f7283caddca323d4fbc1e
   React-Mapbuffer: 7eb5d69e1154e7743487ef0c8d7261e5b59afb32
   React-microtasksnativemodule: 01dd998649ff5f8814846b7eee84c4d57f5d3671
+<<<<<<< HEAD
   react-native-document-picker: 0ec4f0abaa488744e6c1d73ef7f47dc6a6861fc1
   react-native-geolocation: 79343c06877301c296102ceef9d64e7e077a2af0
   react-native-get-random-values: d16467cf726c618e9c7a8c3c39c31faa2244bbba
@@ -2233,6 +2238,11 @@ SPEC CHECKSUMS:
   react-native-render-html: 5afc4751f1a98621b3009432ef84c47019dcb2bd
   react-native-safe-area-context: 5e53e2b0fc3a2994ad0c89a2486e545b6566d8c4
   react-native-video: 67e8036a4a417c08a90ecb5d496a0453aadd6a5c
+=======
+  react-native-image-picker: 2267ec77d9060980b4ad3917c793ccc9f36bda59
+  react-native-render-html: 5afc4751f1a98621b3009432ef84c47019dcb2bd
+  react-native-safe-area-context: 5e53e2b0fc3a2994ad0c89a2486e545b6566d8c4
+>>>>>>> 0f9370115e205bea134a086896a7f616de7591d3
   React-nativeconfig: f7ab6c152e780b99a8c17448f2d99cf5f69a2311
   React-NativeModulesApple: 9aeb901b9bfcc9235e912445fb3cf4780a99baf4
   React-perflogger: 16e049953d21b37e9871ddf0b02f414e12ff14ba
@@ -2261,10 +2271,15 @@ SPEC CHECKSUMS:
   ReactCodegen: 3a68408bf68d0957abcd13d610f76420005c1d91
   ReactCommon: 5809a8ee421b7219221a475b78180f8f34b5c5ec
   RNCAsyncStorage: d40800ad5002f992f4ebe404055b744b3274b364
+<<<<<<< HEAD
   RNFileViewer: 4b5d83358214347e4ab2d4ca8d5c1c90d869e251
   RNGestureHandler: 0c7eedeaeda77a6e341b148285a1269a8aee56a3
   RNImageCropPicker: b0afedeefd8655254a15c34103718455fde6ce59
   RNPermissions: 49934a11e2a642d256fc8cc8d2cb790bed23d3b7
+=======
+  RNGestureHandler: ec23e4d1de3799e1c878f51ad23183fd4bf072d9
+  RNImageCropPicker: b0afedeefd8655254a15c34103718455fde6ce59
+>>>>>>> 0f9370115e205bea134a086896a7f616de7591d3
   RNReanimated: a2692304a6568bc656c04c8ffea812887d37436e
   RNScreens: 771cbeddcd8e11d1d176f1b637e8846a2036390e
   RNVectorIcons: a24016b773380b1aa37fca501ec6b94a951890a0

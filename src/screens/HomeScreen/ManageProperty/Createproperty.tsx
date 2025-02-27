@@ -71,7 +71,7 @@ const Createproperty = ({ route }: any) => {
     };
     const [loader, setLoader] = useState(false);
     console.log("propertyData", propertyData);
-
+//location.coordinates[0]
 
     useEffect(() => {
         // console.log("type::", type)

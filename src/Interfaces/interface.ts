@@ -115,4 +115,77 @@ export interface Dispute {
 export interface IFcmToken {
     deviceToken: string
     deviceType: string
-}
+  }
+
+  interface Location {
+    type: "Point";
+    coordinates: [number, number];
+  }
+  
+  interface RentPerPerson {
+    withAC: string;
+    withoutAC: string;
+  }
+  
+  interface Sharing {
+    sharingType: string;
+    rentPerPerson: RentPerPerson;
+    deposit: string;
+  }
+  
+  interface NearbyPlace {
+    place_name: string;
+    location: Location;
+  }
+  
+  interface WardenDetails {
+    warden_name: string;
+    warden_phone: string;
+  }
+
+
+  export interface foodData {
+    propertyId: string; // Property identifier
+    week: string;       // Week parameter (e.g., 'Mon', 'Tue', etc.)
+  }
+  
+  
+  export interface PropertyData {
+    property_logo: string;
+    owner_name: string;
+    owner_phone: string;
+    property_name: string;
+    property_type: string;
+    address: string;
+    location: Location;
+    building: string;
+    sharing: Sharing[];
+    availableAmenities: string[];
+    rooms_in_hostel: string;
+    hostel_transpotation: string;
+    lock_in_period: string;
+    near_by_places: NearbyPlace[];
+    warden_details: WardenDetails;
+    food_menu: string;
+    property_images: string[];
+    property_videos: string[];
+    uploded_document: string[];
+    description: string;
+  }
+  export interface addUserAndAssignProperty{
+    name:string,
+    phone:string,
+    propertyId:string,
+    landlordId:string,
+    sharingTypeId:string,
+    selectedRoomDetailID:string
+  }
+  
+  
+
+  export interface IFoodItem {
+    label: 'Breakfast' | 'Lunch' | 'Dinner';
+    startTime:string;
+    endTime:string;
+    foodItem: Array<string> | [];
+  }

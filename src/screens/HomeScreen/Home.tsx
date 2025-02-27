@@ -251,11 +251,12 @@ const Home = ({ route }) => {
 
             </LinearGradient> */}
       <Header />
-      <ScrollView>
-        <View style={{ marginTop: 20 }}>
+      <ScrollView
+      contentContainerStyle={{
+        paddingTop:20
+      }}
+      >
           <Card />
-        </View>
-
         <View
           style={{
             flexDirection: 'row',

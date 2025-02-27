@@ -7,14 +7,19 @@ import { useDispatch, useSelector } from 'react-redux';
 import ProfileSlice from "../redux/profile.slice/index"
 import staticContent from '../redux/static.slice'
 import complaintSlice from '../redux/complaint.slice';
-import CreatePropertySlice from '../redux/CreateProperty.slice';
+import foodSlice from '../redux/food.slice';  
+
 
 const RootReducers = combineReducers({
   user: UserSlice,
   profile:ProfileSlice, 
   staticContent: staticContent,
   Complaint:complaintSlice,
-  CreateProperty : CreatePropertySlice
+  CreateProperty : CreatePropertySlice,
+  foodSlice: foodSlice 
+  
+
+
 });
 const persistConfig = {
   key: 'root',

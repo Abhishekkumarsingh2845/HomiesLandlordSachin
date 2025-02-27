@@ -74,10 +74,10 @@ const MyProfile = () => {
       console.log("res inside 76", JSON.stringify(response));
 
       // setloading(false);
-      if (response?.status === 200) {
+      if (response?.status === true) {
         Toast.show({
           type: 'success',
-          text1: response?.message
+          text1: 'name change',
         });
       }
       navigation.navigate('HomeTabNavigator', {
@@ -255,11 +255,10 @@ const MyProfile = () => {
           </View>
 
           <TextInput
-            value={name?.trim()}
+            value={name}
             style={styles.inputt}
             onChangeText={setName}
-            multiline={true}
-            placeholderTextColor={Color.plctxtinpt}
+            multiline={false}
           />
           <View style={styles.editContainerImg}>
             <Image source={Img.edit} style={styles.editImg} />
@@ -275,7 +274,6 @@ const MyProfile = () => {
             style={styles.inputt}
             editable={false}
             placeholderTextColor={Color.plctxtinpt}
-
           />
           <View style={styles.editContainerImg}>
           </View>
@@ -289,7 +287,6 @@ const MyProfile = () => {
             placeholder={userTemp?.data?.phone}
             style={styles.inputt}
             editable={false}
-            placeholderTextColor={Color.plctxtinpt}
 
           />
 
@@ -357,7 +354,7 @@ const MyProfile = () => {
               <Image
                 source={Img.cancel}
                 style={styles.closeIcon}
-              />
+              />``
             </TouchableOpacity>
             <Text style={styles.modalText}>Select Image  </Text>
             <TouchableOpacity style={styles.btn} onPress={() => chooseCamera()}>

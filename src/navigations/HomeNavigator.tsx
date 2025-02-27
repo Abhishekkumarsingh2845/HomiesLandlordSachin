@@ -21,6 +21,9 @@ import Message from '../screens/ChatScreen/Message';
 import Notification from '../screens/ChatScreen/notification';
 import FoodMenu from '../screens/FoodScreen/FoodMenu'
 import FoodAll from '../screens/FoodScreen/FoodAll';
+import Property from '../components/Property';
+import PropertyUser from '../screens/HomeScreen/ManageProperty/PropertyUser';
+import PropertyRentedbyUser from '../screens/HomeScreen/PropertyRentedbyUser'
 
 
 // Define the types for the stack navigator
@@ -41,9 +44,11 @@ export type AuthStackParamList = {
     Rejection: undefined;
     RentedUser: undefined;
     Message: undefined;
-    Notification: undefined;
-    FoodMenu: undefined;
-    FoodAll: undefined;
+    Notification:undefined;
+    FoodMenu:undefined;
+    FoodAll:undefined;
+    PropertyUser:undefined;
+    PropertyRentedbyUser:undefined
 };
 
 const Stack = createStackNavigator<AuthStackParamList>();
@@ -54,22 +59,25 @@ const HomeNavigator: React.FC = () => {
             <Stack.Screen name="LeadManagement" component={LeadManagement} />
             <Stack.Screen name="UserManagement" component={UserManagement} />
             <Stack.Screen name="UserDetails" component={UserDetails} />
+            <Stack.Screen name="PropertyUser" component={PropertyUser} />
             <Stack.Screen name="ManageProperty" component={ManageProperty} />
-            <Stack.Screen name="AddUserScreen" component={AddUserScreen} />
-            <Stack.Screen name="Complaints" component={Complaints} />
-            <Stack.Screen name="UserPayments" component={UserPayments} />
-            <Stack.Screen name="Transaction" component={Transaction} />
-            <Stack.Screen name="Disputes" component={Disputes} />
-            <Stack.Screen name="ComplaintRequest" component={ComplaintRequest} />
-            <Stack.Screen name="AddScreen" component={AddScreen} />
-            <Stack.Screen name="Myproperty" component={Myproperty} />
-            <Stack.Screen name="PropertyLeaveRequest" component={PropertyLeaveRequest} />
-            <Stack.Screen name="Rejection" component={Rejection} />
-            <Stack.Screen name="RentedUser" component={RentedUser} />
-            <Stack.Screen name="Message" component={Message} />
-            <Stack.Screen name="Notification" component={Notification} />
-            <Stack.Screen name="FoodMenu" component={FoodMenu} />
-            <Stack.Screen name="FoodAll" component={FoodAll} />
+            <Stack.Screen name="AddUserScreen" component={AddUserScreen}/>
+            <Stack.Screen name="Complaints" component={Complaints}/>
+            <Stack.Screen name="UserPayments" component={UserPayments}/>
+            <Stack.Screen name="Transaction" component={Transaction}/>
+            <Stack.Screen name="Disputes" component={Disputes}/>
+            <Stack.Screen name="ComplaintRequest" component={ComplaintRequest}/>
+            <Stack.Screen name="AddScreen" component={AddScreen}/>
+            <Stack.Screen name= "Myproperty" component={Myproperty}/>
+            <Stack.Screen name= "PropertyLeaveRequest" component={PropertyLeaveRequest}/>
+            <Stack.Screen name="Rejection" component={Rejection}/>
+            <Stack.Screen name="RentedUser" component={RentedUser}/>
+            <Stack.Screen name="Message" component={Message}/>
+            <Stack.Screen name="Notification" component={Notification}/>
+            <Stack.Screen name="FoodMenu" component={FoodMenu}/>
+            <Stack.Screen name="FoodAll" component={FoodAll}/>
+            <Stack.Screen name="PropertyRentedbyUser" component={PropertyRentedbyUser}/>
+
         </Stack.Navigator>
     );
 };
