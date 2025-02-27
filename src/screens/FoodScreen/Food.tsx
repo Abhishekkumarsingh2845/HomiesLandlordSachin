@@ -7,7 +7,7 @@ import {FontText} from '../../utils/CustomFont';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Img} from '../../utils/ImagePath';
 import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
-import FoodCard from '../../components/FoodCard';
+ 
 import TabLayouts from '../../components/TabLayouts';
 import {Dropdown} from 'react-native-element-dropdown';
 import {deviceWidth} from '../../utils/utli';
@@ -20,6 +20,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {useDispatch, useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
+import FoodList from '../../components/FoodCard';
 type DaysType = 'Mon' | 'Tues' | 'Wed' | 'Thur' | 'Fri' | 'Sat' | 'Sun';
 const mealOptions: IFoodItem[] = [
   {label: 'Breakfast', startTime: '', endTime: '', foodItem: []},
@@ -71,7 +72,6 @@ const Food = () => {
 
   const fetchFoodData = async (propertyId: string, week: DaysType) => {
     const body: foodData = {propertyId, week};
-    console.log("property id",propertyId)
     try {
       const response = await getPropertyFood(body);
       if (response.status) {
@@ -233,7 +233,12 @@ const Food = () => {
         </View>
       </View>
 
-      <FoodCard foodData={foodData} day={selectedDay} propertyID={selectedProperty?.propertyID} />
+      <FoodList
+        refetchFoodItem={fetchFoodData}
+       foodData={foodData} 
+       day={selectedDay} 
+       propertyID={selectedProperty?.propertyID}
+        />
 
       <RBSheet
         ref={bottomSheetRef}

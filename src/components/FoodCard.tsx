@@ -22,11 +22,13 @@ import { deviceWidth } from '../utils/utli';
 import { BOTTOM_PADDING_SPACE } from '../utils/DimensionApi';
 
 const FoodCard = ({
+  refetchFoodItem,
   cardData,
   index,
   propertyID,
   day,
 }: {
+  refetchFoodItem:()=>void,
   cardData: IFoodItem;
   index: number;
   propertyID: string;
@@ -79,12 +81,12 @@ const FoodCard = ({
     try {
       setLoading(true);
       const response = await updatePropertyFood(payload);
-      console.log('Response:updatePropertyFood', JSON.stringify(response));
-      if (response?.status === true) {
+      if (response?.status) {
         Toast.show({
           type: 'success',
           text1: 'Property food updated successfully!',
         });
+        refetchFoodItem(propertyID,day);
         bottomSheetRef?.current?.close();
         setItem('');
         setMealData([]);
@@ -97,11 +99,11 @@ const FoodCard = ({
             response?.message || 'An error occurred. Please try again later.',
         });
       }
-    } catch (error) {
+    } catch (error:any) {
       console.log('Error during update:', error);
       Toast.show({
         type: 'error',
-        text1: 'An error occurred. Please try again later.',
+        text1: error?.message || 'An error occurred. Please try again later.'
       });
     } finally {
       setLoading(false);
@@ -162,7 +164,8 @@ const FoodCard = ({
     setToTime(cardData?.endTime || '');
     bottomSheetRef?.current?.open();
   };
-
+  console.log("refetchFoodItem",refetchFoodItem);
+  
   return (
     <TouchableOpacity style={styles.container}>
       <View style={styles.header}>
@@ -303,7 +306,7 @@ const FoodCard = ({
               flexDirection: 'row',
               justifyContent: 'space-between',
               marginVertical: 10,
-              
+
             }}>
             <View style={{flex: 1}}>
               <Text style={styles.label}>From</Text>
@@ -382,10 +385,13 @@ const FoodCard = ({
 };
 
 const FoodList = ({
+  refetchFoodItem,
   foodData,
   day,
   propertyID,
+  
 }: {
+  refetchFoodItem:()=>void,
   foodData: IFoodItem | [];
   day: string;
   propertyID: string;
@@ -396,6 +402,7 @@ const FoodList = ({
       keyExtractor={item => item.label}
       renderItem={({item, index}: {item: IFoodItem; index: number}) => (
         <FoodCard
+         refetchFoodItem={refetchFoodItem}
           cardData={item}
           index={index}
           day={day}
