@@ -1,12 +1,12 @@
-import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
   UserCreate,
   userLoginResponseType,
   UserVerifyOtp,
 } from '../../Interfaces/interface';
-import {userCreate, userLogin, userValidateOTP} from './user.networks';
-import {State} from 'react-native-gesture-handler';
-import {ServiceResponse} from '../../utils/utli';
+import { addSubLanlord, userCreate, userLogin, userValidateOTP } from './user.networks';
+import { State } from 'react-native-gesture-handler';
+import { ServiceResponse } from '../../utils/utli';
 
 export const userAuthentication = createAsyncThunk('/loginLandLord', userLogin);
 export const userValidation = createAsyncThunk(
@@ -17,12 +17,17 @@ export const userCreates = createAsyncThunk(
   '/updateLandLordProfile',
   userCreate,
 );
+export const subLandLordCreate = createAsyncThunk(
+  '/createSubLandLord',
+  addSubLanlord,
+);
 
 const intialData = {
   token: '',
   otp: '',
   profileData: null,
-  isExist :false
+  isExist: false,
+  subLandLord: null
 };
 const UserSlice = createSlice({
   name: 'user',
@@ -37,7 +42,7 @@ const UserSlice = createSlice({
   extraReducers(builder) {
     builder.addCase(
       userAuthentication.fulfilled,
-      (state, {payload}: {payload: ServiceResponse<userLoginResponseType>}) => {
+      (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
         // console.log('payload',JSON.stringify(payload));
         if (payload && payload?.status === true) {
           state.token = payload?.response?.jwtToken;
@@ -48,7 +53,7 @@ const UserSlice = createSlice({
     );
     builder.addCase(
       userValidation.fulfilled,
-      (state, {payload}: {payload: ServiceResponse<UserVerifyOtp>}) => {
+      (state, { payload }: { payload: ServiceResponse<UserVerifyOtp> }) => {
         if (payload && payload?.status === 200) {
           state.otp = payload?.response?.data?.otp;
           state.isExist = payload?.response?.data?.isExist;
@@ -58,16 +63,28 @@ const UserSlice = createSlice({
     );
     builder.addCase(
       userCreates.fulfilled,
-      (state, {payload}: {payload: ServiceResponse<UserCreate>}) => {
+      (state, { payload }: { payload: ServiceResponse<UserCreate> }) => {
         if (payload && payload?.status === 200) {
           // console.log('payloaddddd',JSON.stringify(payload));
-          
+
           state.profileData = payload?.response
+        }
+      },
+    );
+    builder.addCase(
+      subLandLordCreate.fulfilled,
+      (state, { payload }: { payload: ServiceResponse<UserCreate> }) => {
+        console.log('payloaddddd', JSON.stringify(payload))
+
+        if (payload && payload?.status === 200) {
+
+
+          state.subLandLord = payload?.response
         }
       },
     );
   },
 });
-export const {clearToken} = UserSlice.actions;
+export const { clearToken } = UserSlice.actions;
 
 export default UserSlice.reducer;

@@ -6,21 +6,28 @@ import {
 } from '../../Interfaces/interface';
 import { ServiceResponse } from '../../utils/utli';
 import { getCompliants, getDispute, userRequest, userfilter, updateComplaintStatus, userDispute, uploadComplaintImage, deleteComplaint, deleteDispute } from '../complaint.slice/compliant.networks';
-import { createLandlordProperty, deleteLandlordProperty, getLandlordProperty } from './network';
+import { createLandlordProperty, deleteLandlordProperty, deleteSubLandLord, fullProperty, getLandlordNearByProperty, getLandlordProperty, getPropertyDetails, likeLandlordProperty, updateLandLordProperty } from './network';
 
 export const propertyCreate = createAsyncThunk('/landlord/createProperty', createLandlordProperty);
 export const landlordProperty = createAsyncThunk('/landlord/getPropertyList', getLandlordProperty);
 export const dellandlordProperty = createAsyncThunk('/deleteProperty', deleteLandlordProperty);
-
+export const likeProperty = createAsyncThunk('/likeproperty', likeLandlordProperty);
+export const getNearByProperty = createAsyncThunk('/loandLordNearby', getLandlordNearByProperty);
+export const propertyDetails = createAsyncThunk('/viewPropertyDetails', getPropertyDetails);
+export const propertyFull = createAsyncThunk('/updateStatusOfFULL', fullProperty);
+export const propertyUpdate = createAsyncThunk('/updateProperty', updateLandLordProperty);
+export const propertydelete = createAsyncThunk('/deleteSubLandLord', deleteSubLandLord);
 
 type intialStateProp = {
     createdPropData: null;
-    propertyData : null
+    propertyData: null;
+    propertyDetail: null
 };
 
 const intialState: intialStateProp = {
     createdPropData: null,
-    propertyData: null
+    propertyData: null,
+    propertyDetail: null
 
 };
 
@@ -42,7 +49,7 @@ const CreatePropertySlice = createSlice({
             landlordProperty.fulfilled,
             (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
                 // console.log('payload>>>>', JSON.stringify(payload));
-                
+
                 if (payload && payload?.status === 200) {
                     state.propertyData = payload?.response;
                 }
@@ -53,9 +60,71 @@ const CreatePropertySlice = createSlice({
             dellandlordProperty.fulfilled,
             (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
                 // console.log('payload>>>>', JSON.stringify(payload));
-                
+
                 if (payload && payload?.status === 200) {
                     // state.propertyData = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            likeProperty.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+                // console.log('payload>>>>', JSON.stringify(payload));
+
+                if (payload && payload?.status === 200) {
+                    // state.propertyData = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            getNearByProperty.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+                // console.log('payload>>>>', JSON.stringify(payload));
+
+                if (payload && payload?.status === 200) {
+                    // state.propertyData = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            propertyDetails.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+
+                if (payload && payload?.status === 200) {
+                    state.propertyDetail = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            propertyFull.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+
+                if (payload && payload?.status === 200) {
+                    state.propertyDetail = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            propertyUpdate.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+
+                if (payload && payload?.status === 200) {
+                    state.propertyDetail = payload?.response;
+                }
+                return state;
+            },
+        );
+        builder.addCase(
+            propertydelete.fulfilled,
+            (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
+
+                if (payload && payload?.status === 200) {
+                    state.propertyDetail = payload?.response;
                 }
                 return state;
             },

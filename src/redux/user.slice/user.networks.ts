@@ -58,3 +58,23 @@ export const userCreate = async (body: UserCreate): Promise<ServiceResponse<user
         return catchHandling(error);
     }
 }
+
+//add sublanlord 
+export const addSubLanlord = async (body: UserCreate): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("BODY INSIDE addSubLanlord", body)
+    try {
+
+        const response = await Endpoint.post(`/createSubLandLord`, body);
+        console.log("respomse in addSubLanlord>>>",JSON.stringify(response));
+        
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        }
+    }
+    catch (error) {
+        console.log(JSON.stringify(error), 'error in addSubLanlord...');
+        return catchHandling(error);
+    }
+}

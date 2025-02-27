@@ -12,7 +12,7 @@ import RadioButtonGroup from '../../../components/RadioButtonComp'
 import { Dropdown } from 'react-native-element-dropdown';
 import CustomCheckbox from '../../../components/CustomCheckbox'
 import PrimaryBtn from '../../../components/PrimaryBtn'
-import { propertyCreate } from '../../../redux/CreateProperty.slice'
+import { landlordProperty, propertyCreate, propertyDetails, propertyUpdate } from '../../../redux/CreateProperty.slice'
 import { useDispatch } from 'react-redux'
 import { AppDispatch } from '../../../redux/store'
 import ImagePicker from 'react-native-image-crop-picker';
@@ -25,9 +25,16 @@ import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplet
 import "react-native-get-random-values";
 import DocumentPicker from 'react-native-document-picker';
 import Video, { VideoRef } from 'react-native-video';
-import FileViewer from "react-native-file-viewer";
 
-const Createproperty = () => {
+
+const Createproperty = ({ route }: any) => {
+    const propertyId = route?.params?.propertyId;
+    // console.log('propertyId', propertyId);
+
+    const type = route?.params?.type
+
+    const [propertyData, setPropertyData] = useState();
+    // console.log('type>>>>>>',type,propertyData);
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
     const [image, setImage] = useState('');
@@ -38,14 +45,11 @@ const Createproperty = () => {
     const [address, setAddress] = useState('');
     const [location, setLocation] = useState('');
     const [building, setBuilding] = useState('');
-    const [sharing, setSharing] = useState('');
     const [numberOfRooms, setNumberOfRooms] = useState('');
     const [hostelTransport, setHostelTransport] = useState('');
     const [lockInPeriod, setLockInPeriod] = useState('');
     const [wardenName, setWardenName] = useState('');
     const [wardenPhone, setWardenPhone] = useState('');
-    const [menu, setdMenu] = useState('');
-    const [deposit, setdDeposit] = useState('');
     const [selectedOption, setSelectedOption] = useState<string>('Boys');
     const [selectedFoodOption, setSelectedFoodOption] = useState<string[]>([]);
     const [uploadType, setUploadType] = useState<string | null>(null);
@@ -53,14 +57,9 @@ const Createproperty = () => {
     const [propertyVideo, setPropertyVideo] = useState(null)
     const videoRef = useRef<VideoRef>(null);
     const [videoLoading, setVideoLoading] = useState<boolean>(false);
-    const [threeSharingVisible, setThreeSharingVisible] = useState(false);
-    // const [sharingData, setSharingData] = useState([
-    //     { id: 1, type: 'Two Sharing', visible: false },
-    //     { id: 2, type: 'Three Sharing', visible: false }
-    // ]);
     const [sharingData, setSharingData] = useState([]);
     const [newSharingType, setNewSharingType] = useState('');
-    const [showInput, setShowInput] = useState(false); // State to show the input field
+    const [showInput, setShowInput] = useState(false);
 
 
     const toggleVisibility = (id) => {
@@ -71,6 +70,75 @@ const Createproperty = () => {
         );
     };
     const [loader, setLoader] = useState(false);
+    console.log("propertyData", propertyData);
+
+
+    useEffect(() => {
+        // console.log("type::", type)
+        if (type === 'edit') {
+            setImage(propertyData?.property_logo);
+            setOwnerName(propertyData?.owner_name);
+            setPropName(propertyData?.property_name);
+            setSelectedOption(propertyData?.availableFor);
+            setPhone(propertyData?.owner_phone);
+            setAddress(propertyData?.address);
+            setBuilding(propertyData?.building);
+            setDesc(propertyData?.description);
+            setNumberOfRooms(propertyData?.rooms_in_hostel);
+            setHostelTransport(propertyData?.hostel_transportation);
+            setLockInPeriod(propertyData?.lock_in_period);
+            setNearbyPlaces(propertyData?.near_by_places || null);
+            setWardenName(propertyData?.warden_details?.name);
+            setWardenPhone(propertyData?.warden_details?.phone);
+            setSelectedFoodOption(propertyData?.food_menu || []);
+            setPropertyImage(propertyData?.property_images[0] || null);
+            setPropertyVideo(propertyData?.property_videos[0] || null);
+            setSelectedFile(propertyData?.uploaded_documents[0] || null);
+            setSharingData(propertyData?.sharing[0] || null);
+            setLocation({
+                type: 'Point',
+                coordinates: [
+                    propertyData?.location?.coordinates?.[0] ?? 0,
+                    propertyData?.location?.coordinates?.[1] ?? 0
+                ],
+            });
+            setAddress(propertyData?.address || null)
+            const formattedSharingData = propertyData?.sharing.map(item => ({
+                ...item,
+                visible: false
+            }));
+            setSharingData(formattedSharingData);
+        } else {
+            setImage('');
+            setOwnerName('');
+            setPropName('');
+            setSelectedOption('');
+            setPhone('');
+            setAddress('');
+            setBuilding('');
+            setDesc('');
+            // setAmenitiesList(propertyData?.availableAmenities);
+            setNumberOfRooms('');
+            setHostelTransport('');
+            setLockInPeriod('');
+            setNearbyPlaces([]);
+            setWardenName('');
+            setWardenPhone('');
+            setSelectedFoodOption([]);
+            setPropertyImage('');
+            setPropertyVideo('');
+            setSelectedFile('');
+            setSharingData([])
+        }
+
+    }, [propertyData, type])
+
+    const hdPropertyData = async () => {
+        console.log("inside 127");
+        const response = await dispatch(landlordProperty()).unwrap();
+        // console.log("response in 59", JSON.stringify(response));
+
+    }
 
     const sharingOptions = [
         { label: 'One Sharing', value: 'One Sharing' },
@@ -84,15 +152,15 @@ const Createproperty = () => {
     const addSharingTab = () => {
         if (newSharingType && !sharingData.some(item => item.type === newSharingType)) {
             const newSharing = {
-                id: Date.now(),  // Unique ID based on timestamp
+                id: Date.now(),
                 type: newSharingType,
                 visible: false,
-                monthly: { withAC: '', withoutAC: '' },
+                monthly: { withAC: '', withoutAC: '', deposit: '' },
                 yearly: { withAC: '', withoutAC: '' },
             };
             setSharingData(prev => [...prev, newSharing]);
             setNewSharingType('');
-            setShowInput(false);  // Hide the dropdown after adding
+            setShowInput(false);
         }
     };
 
@@ -104,47 +172,21 @@ const Createproperty = () => {
             setShowInput(false); // Hide the dropdown
         }
     };
-    // const addSharingTab = () => {
-    //     if (newSharingType.trim() === '') {
-    //         console.log("Please enter a valid sharing type name.");
-    //         return;
-    //     }
-    //     else {
-    //         const newId = Math.random();
-    //         const newSharing = {
-    //             id: newId,
-    //             type: newSharingType,
-    //             visible: true,
-    //             monthly: {
-    //                 withAC: '',
-    //                 withoutAC: ''
-    //             },
-    //             yearly: {
-    //                 withAC: '',
-    //                 withoutAC: ''
-    //             },
 
-    //         };
+    useEffect(() => {
+        if (type === 'edit') {
+            viewPropdetails();
+        }
+    }, [propertyId])
 
-    //         setSharingData(prevData => [...prevData, newSharing]);
-    //         setNewSharingType('');
-    //         setShowInput(false);
-    //     }
 
-    // };
-
-    // const handleInputChange = (id, category, field, value) => {
-    //     const updatedData = sharingData.map(item =>
-    //         item.id === id ? {
-    //             ...item,
-    //             [category]: {
-    //                 ...item[category],
-    //                 [field]: value
-    //             }
-    //         } : item
-    //     );
-    //     setSharingData(updatedData);
-    // };
+    const viewPropdetails = async () => {
+        const response = await dispatch(propertyDetails({
+            propertyId: propertyId,
+        })).unwrap();
+        // console.log("response in 113", JSON.stringify(response));
+        setPropertyData(response?.response?.data?.property[0])
+    }
 
     // Handle input changes for monthly and yearly AC/Non-AC fields
     const handleInputChange = (id: number, period: string, type: string, value: string) => {
@@ -158,18 +200,37 @@ const Createproperty = () => {
     }
 
     const formatSharingData = () => {
-        return sharingData.map(item => ({
-            sharingType: item.type,
-            monthlyRent: {
-                AC: item.monthly.withAC,
-                nonAC: item.monthly.withoutAC,
-            },
-            yearlyRent: {
-                AC: item.yearly.withAC,
-                nonAC: item.yearly.withoutAC,
-            },
-        }));
+        return sharingData.map(item => {
+            return {
+                sharingType: item.type,
+                details: [
+                    {
+                        roomType: 'AC',
+                        periodType: "Monthly",
+                        amount: item?.monthly?.withAC,
+                        depositAmount: item?.monthly?.deposit
+                    },
+                    {
+                        roomType: "Non AC",
+                        periodType: "Monthly",
+                        amount: item?.monthly?.withoutAC,
+                        depositAmount: item?.monthly?.deposit
+                    },
+                    {
+                        roomType: "AC",
+                        periodType: "Yearly",
+                        amount: item?.yearly?.withAC
+                    },
+                    {
+                        roomType: "Non AC",
+                        periodType: "Yearly",
+                        amount: item?.yearly?.withoutAC
+                    }
+                ]
+            };
+        });
     };
+
 
 
     const deleteSharingTab = (id) => {
@@ -199,7 +260,7 @@ const Createproperty = () => {
             mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
             width: 300,
             height: 400,
-            cropping: uploadType === 'propertyVideo' ? false : true
+            cropping: uploadType === 'propertyVideo' ? false : true,
         }).then(image => {
             console.log('image inside Camera', image);
             handleImageUpload(image);
@@ -213,13 +274,65 @@ const Createproperty = () => {
             mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
             width: 300,
             height: 400,
-            cropping: uploadType === 'propertyVideo' ? false : true
+            cropping: uploadType === 'propertyVideo' ? false : true,
+            // multiple: uploadType === 'propertyImage' ? true : false
         }).then(image => {
             console.log('image inside gallery', image);
             handleImageUpload(image);
+            // if (uploadType === 'propertyImage' && Array.isArray(image)) {
+            //     // Handle multiple images
+            //     handleMultipleImageUpload(image);
+            // } else {
+            //     // Handle single image or video
+            //     handleImageUpload(image);
+            // }
             closeModal();
         })
     }
+
+    const handleMultipleImageUpload = async (images) => {
+        setVideoLoading(true);
+
+        try {
+            const uploadedImages = []; // To store the URLs of successfully uploaded images
+
+            // Loop through each image and upload it
+            for (const image of images) {
+                const formData = new FormData();
+                formData.append('file', {
+                    uri: image.path,
+                    type: image.mime,
+                    name: `propertyImage_${Math.random() * 1000}.jpg`, // Unique name for each image
+                });
+
+                const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+                console.log('uploadResponse in handleMultipleImageUpload', JSON.stringify(uploadResponse));
+
+                if (uploadResponse?.status === 200) {
+                    uploadedImages.push(uploadResponse.response); // Add the uploaded image URL to the array
+                } else {
+                    ToastAndroid.show('Something went wrong with one or more images!', ToastAndroid.SHORT);
+                }
+            }
+
+            // Update the state with all uploaded images
+            if (uploadedImages.length > 0) {
+                setPropertyImage(uploadedImages); // Assuming setPropertyImage can handle an array of URLs
+                ToastAndroid.show(`${uploadedImages.length} images uploaded successfully!`, ToastAndroid.SHORT);
+            }
+
+            setVideoLoading(false);
+        } catch (error) {
+            console.error('Error uploading images:', error);
+            setVideoLoading(false);
+            Toast.show({
+                type: 'error',
+                text1: 'Please try again',
+            });
+        }
+    };
+
+
     const [selectedFile, setSelectedFile] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
 
@@ -275,7 +388,6 @@ const Createproperty = () => {
 
     const handleImageUpload = async (image: any) => {
         setVideoLoading(true)
-        console.log("insiude handleImageUpload", image);
         if (image) {
             try {
 
@@ -348,10 +460,6 @@ const Createproperty = () => {
 
     ];
 
-    const [value, setValue] = useState(null);
-    const [isFocus, setIsFocus] = useState(false);
-
-
     const [checkboxOptions, setCheckboxOptions] = useState([
         { label: 'Wi-fi', value: 'Wi-fi' },
         { label: 'Parking', value: 'Parking' },
@@ -359,16 +467,13 @@ const Createproperty = () => {
         { label: 'Non-AC', value: 'Non-AC' },
     ]);
 
-
-
-    const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
     const [newAmenity, setNewAmenity] = useState('');
     const [amenitiesList, setAmenitiesList] = useState<{ amenity: string; id: number }[]>([]);
     const [checkboxSelections, setCheckboxSelections] = useState<{ [key: number]: string[] }>({});
     const [showAmenitiesInput, setShowAmenitiesInput] = useState(false);
     const [selectedSharingTypes, setSelectedSharingTypes] = useState<string[]>([]);
 
-    const defaultAmenities = [
+    const allAmenities = [
         { amenity: 'Wi-fi', id: 1 },
         { amenity: 'Parking', id: 2 },
         { amenity: 'AC', id: 3 },
@@ -376,10 +481,8 @@ const Createproperty = () => {
     ]
 
     useEffect(() => {
-        // Only set the default amenities if the list is empty
-        if (amenitiesList.length === 0) {
-            console.log("Setting default amenities");
-            setAmenitiesList(defaultAmenities);
+        if (amenitiesList?.length === 0) {
+            setAmenitiesList(allAmenities);
         }
     }, []);
 
@@ -416,10 +519,18 @@ const Createproperty = () => {
     const [nearbyPlaces, setNearbyPlaces] = useState([]);
     const [nearbyLocation, setNearbyLocation] = useState(null);
 
-    console.log("nearbyPlaces", JSON.stringify(nearbyPlaces));
+    // console.log("nearbyPlaces", JSON.stringify(nearbyPlaces));
 
 
     const dispatch = useDispatch<AppDispatch>();
+    const ref = useRef();
+
+    useEffect(() => {
+        if (type === 'edit') {
+            ref.current?.setAddressText(propertyData?.address);
+        }
+
+    }, [type]);
 
     const openFile = async () => {
         const url = selectedFile;
@@ -435,164 +546,142 @@ const Createproperty = () => {
     };
 
     const [desc, setDesc] = useState<string>('')
+    // console.log("sharingData", JSON.stringify(sharingData));
+
 
     const hdSubmit = async () => {
-        if (!image) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please upload property logo!'
-            })
-            return;
-        }
-        else if (!ownerName) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter ownerName!'
-            })
-            return;
-        }
-        else if (!phone) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter Phone!'
-            })
-            return;
-        }
-        else if (!propName) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter property Name!'
-            })
-            return;
-        }
-        else if (!location) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter location!'
-            })
-            return;
-        }
-        // else if (!address) {
-        //     console.log(';address', address);
-        //     Toast.show({
-        //         type: 'error',
-        //         text1: 'Please enter address!'
-        //     })
-        //     return;
-        // }
-        else if (!selectedOption) {
+        console.log("inside hdsubmit");
+        try {
+            if (!image) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please upload property logo!',
+                });
+                return;
+            } else if (!ownerName) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter owner name!',
+                });
+                return;
+            } else if (!phone) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter phone number!',
+                });
+                return;
+            } else if (!propName) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter property name!',
+                });
+                return;
+            } else if (!location) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter location!',
+                });
+                return;
+            } else if (!selectedOption) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter property type!',
+                });
+                return;
+            } else if (!building) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter building name!',
+                });
+                return;
+            } else if (amenitiesList.length === 0) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please select amenities!',
+                });
+                return;
+            } else if (!numberOfRooms) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter number of rooms!',
+                });
+                return;
+            } else if (!hostelTransport) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter hostel transportation!',
+                });
+                return;
+            } else if (!lockInPeriod) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter lock-in period!',
+                });
+                return;
+            } else if (!wardenName) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter warden name!',
+                });
+                return;
+            } else if (!wardenPhone) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter warden phone number!',
+                });
+                return;
+            } else if (selectedFoodOption?.length === 0) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please select food menu!',
+                });
+                return;
+            } else if (!propertyImage) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please upload property image!',
+                });
+                return;
+            } else if (!propertyVideo) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please upload property video!',
+                });
+                return;
+            } else if (!selectedFile) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please upload property documents!',
+                });
+                return;
+            } else if (sharingData?.length === 0) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter sharing type!',
+                });
+                return;
+            } else if (!desc) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Please enter property description!',
+                });
+                return;
+            }
+
+            console.log("locationnnnnnn", JSON.stringify(location));
 
 
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter propert type!'
-            })
-            return;
-        }
-        else if (!building) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter building name!'
-            })
-            return;
-        }
-        else if (amenitiesList.length === 0) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please select amenities!'
-            })
-            return;
-        }
-        else if (!numberOfRooms) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter no of Rooms!'
-            })
-            return;
-        }
-        else if (!hostelTransport) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter hostel transportation!'
-            })
-            return;
-        }
-        else if (!lockInPeriod) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter lockInPeriod!'
-            })
-            return;
-        }
-        else if (!wardenName) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter warden Name!'
-            })
-            return;
-        }
-        else if (!wardenPhone) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter warden Phone!'
-            })
-            return;
-        }
-        else if (selectedFoodOption?.length === 0) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please select food menu!'
-            })
-            return;
-        }
-        else if (!propertyImage) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please upload property Image!'
-            })
-            return;
-        }
-        else if (!propertyVideo) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please upload property video!'
-            })
-            return;
-        }
-        else if (!selectedFile) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please upload property Documents!'
-            })
-            return;
-        }
-        else if (sharingData?.length === 0) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter sharing type!'
-            })
-            return;
-        }
-        else if (!desc) {
-            Toast.show({
-                type: 'error',
-                text1: 'Please enter property description!'
-            })
-            return;
-        }
-        else {
             const propertyDetail = {
                 property_logo: image,
                 owner_name: ownerName,
                 owner_phone: phone,
                 property_name: propName,
-                // address: address,
+                address: address,
                 location: {
-                    type: "Point",
-                    coordinates: [location?.lat, location?.lng]
+                    type: 'Point',
+                    coordinates: [location?.lng, location?.lat],
                 },
                 availableFor: selectedOption,
-                deposite: deposit,
                 building: building,
                 sharing: formatSharingData(),
                 availableAmenities: checkboxSelections?.selectedValues,
@@ -601,46 +690,112 @@ const Createproperty = () => {
                 lock_in_period: lockInPeriod,
                 warden_details: {
                     name: wardenName,
-                    phone: wardenPhone
+                    phone: wardenPhone,
                 },
                 food_menu: selectedFoodOption,
-                property_images: [
-                    propertyImage
-                ],
-                property_videos: [
-                    propertyVideo
-                ],
-                uploaded_documents: [
-                    selectedFile
-                ],
+                property_images: [propertyImage],
+                property_videos: [propertyVideo],
+                uploaded_documents: [selectedFile],
                 description: desc,
-                near_by_places: nearbyPlaces
-            }
+                near_by_places: nearbyPlaces,
+            };
+
+            // console.log('propertyDetail', JSON.stringify(propertyDetail));
             setLoader(true);
             const response = await dispatch(propertyCreate(propertyDetail));
-            console.log('response in 341', JSON.stringify(response));
-            setLoader(false)
+            // console.log('response in 341', JSON.stringify(response));
+            setLoader(false);
+
+
             if (response?.payload?.status === 200) {
                 Toast.show({
                     type: 'success',
                     text1: response?.payload?.message,
-                    text2: 'Property created successfully!'
-                })
+                    text2: 'Property created successfully!',
+                });
+
                 navigation.navigate('HomeNavigator', {
                     screen: 'ManageProperty',
                 });
-
-            }
-            else {
+            } else {
                 Toast.show({
                     type: 'error',
                     text1: response?.payload?.message,
-                    text2: 'Please try again!'
-                })
+                    text2: 'Please try again!',
+                });
             }
+        } catch (error) {
+            console.error('Error in hdSubmit:', error);
+            setLoader(false);
+            Toast.show({
+                type: 'error',
+                text1: 'An unexpected error occurred!',
+                text2: 'Please try again later.',
+            });
+        }
+    };
+
+    const hdEditproperty = async () => {
+        const propertyDetail = {
+            property_logo: image,
+            owner_name: ownerName,
+            owner_phone: phone,
+            property_name: propName,
+            address: address,
+            location: {
+                type: 'Point',
+                coordinates: [location?.lng, location?.lat],
+            },
+            availableFor: selectedOption,
+            building: building,
+            sharing: formatSharingData(),
+            availableAmenities: checkboxSelections?.selectedValues,
+            rooms_in_hostel: numberOfRooms,
+            hostel_transportation: hostelTransport,
+            lock_in_period: lockInPeriod,
+            warden_details: {
+                name: wardenName,
+                phone: wardenPhone,
+            },
+            food_menu: selectedFoodOption,
+            property_images: [propertyImage],
+            property_videos: [propertyVideo],
+            uploaded_documents: [selectedFile],
+            description: desc,
+            near_by_places: nearbyPlaces,
+        };
+        try {
+            const response = await dispatch(propertyUpdate({ propertyDetail, propertyId: propertyId }));
+            console.log('response in edit', JSON.stringify(response));
+            setLoader(false);
+            if (response?.payload?.status === 200) {
+                Toast.show({
+                    type: 'success',
+                    text1: response?.payload?.message,
+                });
+
+                navigation.navigate('HomeNavigator', {
+                    screen: 'ManageProperty',
+                    params: { refresh: true }
+                });
+                hdPropertyData();
+            } else {
+                console.error("inside error", response?.payload?.message);
+
+                Toast.show({
+                    type: 'error',
+                    text1: response?.payload?.message,
+                    text2: 'Please try again!',
+                });
+            }
+
+        } catch (error) {
+            console.log("inside error", JSON.stringify(error));
+
         }
 
     }
+
 
     const removePlace = (index: any) => {
         setNearbyPlaces((prevPlaces) => prevPlaces.filter((_, i) => i !== index));
@@ -743,12 +898,14 @@ const Createproperty = () => {
                     <View>
                         <Text style={styles.Owner}>Address</Text>
                         <GooglePlacesAutocomplete
+                            ref={ref}
                             placeholder='Enter Location'
                             onPress={(data, details = null) => {
                                 // 'details' is provided when fetchDetails = true
-                                // console.log(data);
-                                console.log('details', JSON.stringify(details?.geometry?.location));
-                                setLocation(details?.geometry?.location)
+                                // console.log(JSON.stringify(details), "datataa");
+                                // console.log('details', JSON.stringify(details?.geometry?.location));
+                                setLocation(details?.geometry?.location || '')
+                                setAddress(details?.formatted_address || '')
                             }}
                             query={{
                                 key: 'AIzaSyA8KBPjCEIBIU0ujqQ7bacaQ5-dK2bUi7E',
@@ -806,15 +963,7 @@ const Createproperty = () => {
                             multiline={true}
                         />
                     </View>
-                    <View>
-                        <Text style={styles.Owner}>Deposit</Text>
-                        <TInput
-                            placeholder='Enter Amount'
-                            marginTop={5}
-                            value={deposit}
-                            onChangeText={(text) => setdDeposit(text)}
-                        />
-                    </View>
+
                     <View>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
                             <Text style={styles.Owner}>Select Sharing</Text>
@@ -845,97 +994,124 @@ const Createproperty = () => {
                     <FlatList
                         ItemSeparatorComponent={() => <View style={{ marginBottom: 10 }} />}
                         data={sharingData}
-                        renderItem={({ item }) => (
-                            <View key={item.id}>
-                                <TouchableOpacity
-                                    style={styles.content}
-                                    onPress={() => toggleVisibility(item.id)}>
-                                    <Text style={styles.nonAc}>{item.type}</Text>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
-                                        <Image
-                                            source={Img.rytArrow}
-                                            style={[styles.rytArrow, { transform: [{ rotate: item.visible ? '90deg' : '270deg' }], marginRight: 20 }]}
-                                        />
-                                    </View>
-                                    {!item.visible && (
+                        renderItem={({ item }) => {
+                            // console.log("itemmm", JSON.stringify(item));
+                            const monthlyAC = item?.details?.find(d => d.roomType === "AC" && d?.periodType === "Monthly")?.amount || "";
+                            const monthlyNonAC = item?.details?.find(d => d.roomType === "Non AC" && d?.periodType === "Monthly")?.amount || "";
+                            const monthlyDeposit = item?.details?.find(d => d.periodType === "Monthly")?.depositAmount || "";
+
+                            const yearlyAC = item?.details?.find(d => d.roomType === "AC" && d?.periodType === "Yearly")?.amount || "";
+                            const yearlyNonAC = item?.details?.find(d => d.roomType === "Non AC" && d?.periodType === "Yearly")?.amount || "";
+                            return (
+                                <View key={item?.id}>
+                                    <TouchableOpacity
+                                        style={styles.content}
+                                        onPress={() => toggleVisibility(item.id)}>
+                                        <Text style={styles.nonAc}>{item?.sharingType || item.type}</Text>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
+                                            <Image
+                                                source={Img.rytArrow}
+                                                style={[styles.rytArrow, { transform: [{ rotate: item.visible ? '90deg' : '270deg' }], marginRight: 20 }]}
+                                            />
+                                        </View>
+                                        {!item.visible && (
+                                            <View>
+                                                <TouchableOpacity onPress={() => deleteSharingTab(item.id)}>
+                                                    <Image source={Img.dlt} style={styles.deleteImg} />
+                                                </TouchableOpacity>
+                                            </View>
+                                        )}
+                                    </TouchableOpacity>
+
+                                    {item.visible && (
                                         <View>
-                                            <TouchableOpacity onPress={() => deleteSharingTab(item.id)}>
-                                                <Image source={Img.dlt} style={styles.deleteImg} />
-                                            </TouchableOpacity>
+                                            <View style={{ paddingHorizontal: 10 }}>
+                                                <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Monthly</Text>
+                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                    <View>
+                                                        <Text style={styles.nonAc}>AC</Text>
+                                                    </View>
+                                                    <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
+                                                        <TextInput
+                                                            style={styles.input}
+                                                            keyboardType={'number-pad'}
+                                                            value={type === 'edit' ? monthlyAC : item?.monthly?.withAC}
+                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'withAC', text)}
+                                                        />
+                                                    </View>
+
+                                                </View>
+                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                    <View>
+                                                        <Text style={styles.nonAc}>Non-AC</Text>
+                                                    </View>
+                                                    <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
+                                                        <TextInput
+                                                            style={styles.input}
+                                                            keyboardType={'number-pad'}
+                                                            value={type === 'edit' ? monthlyNonAC : item?.monthly?.withoutAC}
+                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'withoutAC', text)}
+                                                        />
+                                                    </View>
+
+                                                </View>
+
+                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                    <View>
+                                                        <Text style={styles.nonAc}>Deposit</Text>
+                                                    </View>
+                                                    <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
+                                                        <TextInput
+                                                            style={styles.input}
+                                                            keyboardType={'number-pad'}
+                                                            value={type === 'edit' ? monthlyDeposit : item?.monthly?.deposit}
+                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'deposit', text)}
+                                                        />
+                                                    </View>
+
+                                                </View>
+                                            </View>
+                                            <View style={{ paddingHorizontal: 10 }}>
+                                                <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Yearly</Text>
+                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                    <View>
+                                                        <Text style={styles.nonAc}>AC</Text>
+                                                    </View>
+                                                    <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
+                                                        <TextInput
+                                                            style={styles.input}
+                                                            keyboardType={'number-pad'}
+                                                            value={type === 'edit' ? yearlyAC : item?.yearly?.withAC}
+                                                            onChangeText={(text) => handleInputChange(item?.id, 'yearly', 'withAC', text)}
+                                                        />
+                                                    </View>
+
+                                                </View>
+                                                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                                                    <View>
+                                                        <Text style={styles.nonAc}>Non-AC</Text>
+                                                    </View>
+                                                    <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
+                                                        <TextInput
+                                                            style={styles.input}
+                                                            keyboardType={'number-pad'}
+                                                            value={type === 'edit' ? yearlyNonAC : item?.yearly?.withoutAC}
+                                                            onChangeText={(text) => handleInputChange(item?.id, 'yearly', 'withoutAC', text)}
+                                                        />
+                                                    </View>
+
+                                                </View>
+                                            </View>
                                         </View>
                                     )}
-                                </TouchableOpacity>
+                                </View>
+                            );
 
-                                {item.visible && (
-                                    <View>
-                                        <View style={{ paddingHorizontal: 10 }}>
-                                            <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Monthly</Text>
-                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                <View>
-                                                    <Text style={styles.nonAc}>AC</Text>
-                                                </View>
-                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
-                                                    <TextInput
-                                                        style={styles.input}
-                                                        keyboardType={'number-pad'}
-                                                        value={item.monthly.withAC}
-                                                        onChangeText={(text) => handleInputChange(item.id, 'monthly', 'withAC', text)}
-                                                    />
-                                                </View>
-
-                                            </View>
-                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                <View>
-                                                    <Text style={styles.nonAc}>Non-AC</Text>
-                                                </View>
-                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
-                                                    <TextInput
-                                                        style={styles.input}
-                                                        keyboardType={'number-pad'}
-                                                        value={item.monthly.withoutAC}
-                                                        onChangeText={(text) => handleInputChange(item.id, 'monthly', 'withoutAC', text)}
-                                                    />
-                                                </View>
-
-                                            </View>
-                                        </View>
-                                        <View style={{ paddingHorizontal: 10 }}>
-                                            <Text style={[styles.nonActxt, { paddingTop: 10 }]}>Yearly</Text>
-                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                <View>
-                                                    <Text style={styles.nonAc}>AC</Text>
-                                                </View>
-                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%' }}>
-                                                    <TextInput
-                                                        style={styles.input}
-                                                        keyboardType={'number-pad'}
-                                                        value={item.yearly.withAC}
-                                                        onChangeText={(text) => handleInputChange(item.id, 'yearly', 'withAC', text)}
-                                                    />
-                                                </View>
-
-                                            </View>
-                                            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                                <View>
-                                                    <Text style={styles.nonAc}>Non-AC</Text>
-                                                </View>
-                                                <View style={{ marginLeft: 'auto', marginRight: 25, width: '20%', marginTop: 5 }}>
-                                                    <TextInput
-                                                        style={styles.input}
-                                                        keyboardType={'number-pad'}
-                                                        value={item.yearly.withoutAC}
-                                                        onChangeText={(text) => handleInputChange(item.id, 'yearly', 'withoutAC', text)}
-                                                    />
-                                                </View>
-
-                                            </View>
-                                        </View>
-                                    </View>
-                                )}
-                            </View>
-                        )}
-                        keyExtractor={(item) => item.id.toString()}
+                        }}
+                    // keyExtractor={(item) => item?.id.toString()}
                     />
+
+
 
                     <View>
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 5 }}>
@@ -956,7 +1132,9 @@ const Createproperty = () => {
                         />
                     )}
 
-                    <CustomCheckbox options={checkboxOptions} onChange={handleCheckboxChange} />
+                    <CustomCheckbox options={checkboxOptions} onChange={handleCheckboxChange}
+                        fliteredAminities={type === 'edit' ? propertyData?.availableAmenities : []} />
+
                     <View style={{ marginTop: 5 }}>
                         <Text style={styles.Owner}>Number of rooms in hostel</Text>
                         <TInput
@@ -1052,13 +1230,13 @@ const Createproperty = () => {
                         />
 
 
-                        {nearbyPlaces.length > 0 && (
+                        {nearbyPlaces?.length > 0 && (
                             <View style={{ marginTop: 20 }}>
                                 <FlatList
                                     data={nearbyPlaces}
                                     keyExtractor={(item, index) => index.toString()}
                                     renderItem={({ item, index }) => (
-                                        <View style={{ width: "100%", flexDirection: "row", alignItems: "center", justifyContent: 'space-between' }}>
+                                        <View style={{ width: deviceWidth * 0.92, flexDirection: "row", alignItems: "center", justifyContent: 'space-between', alignSelf: "center" }}>
                                             <View
                                                 style={{
                                                     paddingHorizontal: 10, paddingVertical: 8,
@@ -1109,44 +1287,22 @@ const Createproperty = () => {
                             marginTop={5}
                             value={wardenName}
                             onChangeText={(text) => setWardenName(text)}
+
                         />
                         <TInput
                             placeholder='Phone no.'
                             marginTop={10}
                             value={wardenPhone}
                             onChangeText={(text) => setWardenPhone(text)}
+                            keyboardType={'phone-pad'}
+                            maxLength={10}
                         />
                     </View>
                     <View>
                         <Text style={[styles.Owner, { paddingBottom: 8 }]}>Food menu</Text>
                         <VegNonVegRadioButton selectedFoodOption={selectedFoodOption} onSelect={handleFoodOptionChange} />
                     </View>
-                    {/* <Dropdown
-                            style={[styles.dropdown, isFocus && { borderColor: Color.primary }, { paddingHorizontal: 3 }]}
-                            placeholderStyle={styles.placeholderStyle}
-                            selectedTextStyle={styles.selectedTextStyle}
-                            inputSearchStyle={styles.inputSearchStyle}
-                            iconStyle={styles.iconStyle}
-                            data={foodMenu}
-                            search
-                            maxHeight={300}
-                            labelField="label"
-                            valueField="value"
-                            placeholder={!isFocus ? 'Veg' : '...'}
-                            searchPlaceholder="Search..."
-                            value={value}
-                            onFocus={() => setIsFocus(true)}
-                            onBlur={() => setIsFocus(false)}
-                            onChange={item => {
-                                setValue(item.value);
-                                setIsFocus(false);
-                            }}
 
-                        />
-               
-                    <View style={styles.nonVeg}>
-                        <Text style={styles.selectedTextStyle}>Non Veg</Text>
-                    </View> */}
                     <TouchableOpacity onPress={() => openModal('propertyImage')}>
                         <View style={{ marginTop: 10 }}>
                             <Text style={styles.logo}>Upload Property image </Text>
@@ -1154,18 +1310,22 @@ const Createproperty = () => {
 
                         <View style={[styles.logoContainer, { marginTop: 10 }]}>
                             <View style={{ marginVertical: propertyImage ? 0 : 15, alignSelf: "center" }}>
-                                {propertyImage ? <Image
-                                    style={styles.uploadImgNew}
-                                    source={{ uri: propertyImage }}
-                                /> : <>
+                                {propertyImage ?
                                     <Image
-                                        style={styles.uploadImg}
-                                        source={Img.upload}
+                                        style={styles.uploadImgNew}
+                                        source={{ uri: propertyImage }}
                                     />
-                                    <View style={{ marginVertical: 10 }}>
-                                        <Text style={styles.uploadTxt}>Upload Image</Text>
-                                    </View>
-                                </>}
+                                    :
+                                    <>
+                                        <Image
+                                            style={styles.uploadImg}
+                                            source={Img.upload}
+                                        />
+                                        <View style={{ marginVertical: 10 }}>
+                                            <Text style={styles.uploadTxt}>Upload Image</Text>
+                                        </View>
+                                    </>}
+                                {/* } */}
 
 
                             </View>
@@ -1219,11 +1379,7 @@ const Createproperty = () => {
 
                         </TouchableOpacity>
                     </View>
-                    <View
-                    // onPress={async () => {
-                    //     handleFileSelection()
-                    // }}
-                    >
+                    <View>
                         <View style={{ marginTop: 0 }}>
                             <Text style={styles.logo}>Upload Documents </Text>
                         </View>
@@ -1293,7 +1449,7 @@ const Createproperty = () => {
                     bgcolor={Color.primary}
                     mgnBtm={10}
                     mgntop={40}
-                    onPress={hdSubmit}
+                    onPress={type === 'edit' ? hdEditproperty : hdSubmit}
                     loading={loader}
                 />
             </ScrollView >
@@ -1304,7 +1460,7 @@ const Createproperty = () => {
                 chooseCamera={chooseCamera}
                 chooseImageFromGallery={chooseImageFromGallery}
             />
-        </View >
+        </View>
     )
 }
 

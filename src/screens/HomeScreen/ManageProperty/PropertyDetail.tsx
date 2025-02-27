@@ -7,17 +7,17 @@ import {
     Image,
     TouchableOpacity,
     Platform,
+    Alert,
 } from 'react-native';
 import React, { useEffect, useRef, useState, } from 'react';
 
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Wifi from 'react-native-vector-icons/FontAwesome5';
 import Pool from 'react-native-vector-icons/MaterialIcons';
 import PropertyInfoCard from '../../../components/PropertyInfoCard';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Video from '../../../components/Video';
 import Amenity from '../../../components/Amenity';
 import { Color } from '../../../utils/colors';
 import { Img } from '../../../utils/ImagePath';
@@ -29,34 +29,172 @@ import PrimaryBtn from '../../../components/PrimaryBtn';
 import { deviceHeight } from '../../../utils/utli';
 import RentedCard from '../../../components/RentedCard';
 import SubCard from '../../../components/SubCard';
-
-interface PropertyDetailProps { }
+import { useDispatch, useSelector } from 'react-redux';
+import { getNearByProperty, likeProperty, propertydelete, propertyDetails } from '../../../redux/CreateProperty.slice';
+import { AppDispatch, RootState } from '../../../redux/store';
+import Toast from 'react-native-toast-message';
+import VideoView from '../../../components/VideoView';
+import Video, { VideoRef } from 'react-native-video';
+import Geolocation from '@react-native-community/geolocation';
+import { check, request, PERMISSIONS, PermissionStatus } from 'react-native-permissions';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
-    const route = useRoute(); // Access route to retrieve params
-    const { propertyDetail } = route.params;
-    // console.log(JSON.stringify(propertyDetail?.availableAmenities), 'insode routeparamsm');
+
+    const route = useRoute();
+    console.log("route>>>", route?.params?.propertyDetail?._id);
+
+    const videoRef = useRef<VideoRef>(null);
+    const [lat, setLat] = useState(null);
+    const [long, setLong] = useState(null);
+    const [liked, setIsliked] = useState<boolean>(false);
+    const userTemp = useSelector((state: RootState) => state.profile.userProfile);
     const navigation = useNavigation();
+    const [PropertyData, setPropertyData] = useState();
+    const isFocus = useIsFocused();
+    
+    const getSubLandLord = useSelector(
+        (state: RootState) => state.user.subLandLord
+    );
 
-    const [isSubCardVisible, setSubCardVisible] = useState<boolean>(false); // Default to false
-    const bottomSheetRef = useRef<any>(null); // Reference for bottom sheet component
 
-    const toggleSubCardVisibility = () => {
-        setSubCardVisible(!isSubCardVisible);
-    };
+    const insets = useSafeAreaInsets();
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
-        if (route.params?.name) {
-            setSubCardVisible(true);
-        }
-    }, [route.params]);
+        viewPropdetails();
+    }, [liked])
 
-    const handleRequestSent = () => {
-        console.log('Button Pressed!');
-        bottomSheetRef.current?.open();
+    const viewPropdetails = async () => {
+        const response = await dispatch(propertyDetails({
+            propertyId: propertyDetail?._id,
+        })).unwrap();
+        setIsliked(response?.response?.data?.isLiked)
+        setPropertyData(response?.response?.data?.property[0])
+    }
+    const { propertyDetail } = route.params || PropertyData;
+    const videoUrl = propertyDetail?.property_videos?.[0] ?? '';
+    // console.log("propertyDetail", JSON.stringify(propertyDetail));
+
+
+    const landlordLikeProperty = async () => {
+        const response = await dispatch(likeProperty(
+            {
+                propertyId: propertyDetail?._id,
+                likedBy: userTemp?.data?._id
+            }
+
+        )).unwrap();
+        if (response?.status === 200) {
+            Toast.show({
+                type: 'success',
+                text1: response?.response?.message
+            })
+            setIsliked(response?.response?.data)
+        }
+
+    }
+    const handlePress = () => {
+        // navigation.navigate('PropertyNavigator', { screen: 'AddSubLandLord' });
+        navigation.navigate('PropertyNavigator', {
+            screen: 'AddSubLandLord',
+            params: {
+                propertyId: route?.params?.propertyDetail?._id,
+            }
+        });
+
+    }
+
+    React.useEffect(() => {
+
+        if (isFocus) {
+            requestLocationPermission();
+        }
+    }, [isFocus]);
+
+    const requestLocationPermission = async () => {
+        try {
+            // For Android - ACCESS_FINE_LOCATION
+            const permissionStatus = await check(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+
+            // For iOS - LOCATION_WHEN_IN_USE
+            // const permissionStatus = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+
+            if (permissionStatus === 'granted') {
+                // Permission already granted, get location
+                getCurrentPosition();
+            } else {
+                // Request permission
+                const result = await request(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+
+                // For iOS
+                // const result = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+
+                if (result === 'granted') {
+                    // Permission granted, get location
+                    getCurrentPosition();
+                } else {
+                    // Show an alert if permission is denied
+                    Alert.alert('Permission Denied', 'Please enable location permissions in settings.');
+                }
+            }
+        } catch (error) {
+            console.error('Permission request error', error);
+        }
     };
-    const insets = useSafeAreaInsets();
+    const [neraByData, setNearByData] = useState([]);
+
+    const getCurrentPosition = () => {
+        Geolocation.getCurrentPosition(
+            (pos) => {
+                const { latitude, longitude } = pos.coords;
+                getNBProperty({ latitude, longitude });
+                setLat(latitude)
+                setLong(longitude)
+            },
+            (error) => Alert.alert('GetCurrentPosition Error', JSON.stringify(error)),
+            { enableHighAccuracy: true }
+        );
+
+
+    };
+
+    const getNBProperty = async ({ latitude, longitude }: any) => {
+        try {
+            const res = await dispatch(getNearByProperty({
+                long: longitude,
+                // '77.37361'
+
+                lat: latitude
+                // '28.616995'
+
+            })).unwrap();
+
+            console.log("res inside 158", JSON.stringify(res));
+            setNearByData(res?.response?.data[0]?.data[0])
+        } catch (error) {
+            console.error('Error fetching nearby properties:', error);
+        }
+    };
+
+    const deleteSublanlrd = async () => {
+        try {
+            // Check if propertyAccess exists and is not empty
+            if (getSubLandLord?.propertyAccess && getSubLandLord.propertyAccess.length > 0) {
+                const response = await dispatch(propertydelete({
+                    subLandLordId: getSubLandLord.propertyAccess[0]?.subLandLordId
+                })).unwrap();
+                console.log("response >>", JSON.stringify(response));
+            } else {
+                console.log("No property access available for this subLandLord.");
+            }
+        } catch (error) {
+            console.log("Error deleting subLandLord: ", error);
+        }
+    }
+
+
     return (
         <View style={styles.container}>
             <LinearGradient colors={['#010101', '#484848']}
@@ -84,10 +222,18 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                             source={Img.share}
                             style={[styles.setting, { marginRight: 10 }]}
                         />
-                        <Image
-                            source={Img.heart}
-                            style={[styles.setting, { marginHorizontal: 10 }]}
-                        />
+                        <TouchableOpacity onPress={landlordLikeProperty}>
+                            {!liked ? <Image
+                                source={Img.heart}
+                                style={[styles.setting, { marginHorizontal: 10 }]}
+                            /> :
+                                <View style={{ marginHorizontal: 10 }}>
+                                    <Icon name="heart" size={25} color="red" />
+                                </View>
+
+                            }
+                        </TouchableOpacity>
+
                     </View>
                 </View>
             </LinearGradient>
@@ -114,28 +260,65 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         <View style={styles.line}></View>
                         <Text style={styles.dmgTxt}>{propertyDetail?.description}</Text>
                     </View>
-                    <Sharing sharingData={propertyDetail} />
-                    <Video />
-                    <Text style={styles.neaerbytxt}>Near by Property </Text>
-                    <NearLocationProperty />
+                    <View>
+                        <Sharing sharingData={propertyDetail} />
+                    </View>
 
-                    {isSubCardVisible && <View style={{ flexDirection: "row", alignItems: "center", width: "90%", alignSelf: "center", marginTop: 30, }}>
+                    <View>
+                        <Text style={styles.amenttxt}>Virtual Videos</Text>
+                        {videoUrl ? (
+                            <View style={styles.videoContainer}>
+                                <Video
+                                    source={{ uri: videoUrl }}
+                                    ref={videoRef}
+                                    // onBuffer={() => console.log("Video is buffering")}
+                                    onError={(error: any) => console.log("Video error:", error)}
+                                    style={styles.backgroundVideo}
+                                    controls={false}
+                                    repeat={false}
+                                // paused={}
+                                />
+                                <View style={styles.playIconContainer}>
+                                    <Image
+                                        source={Img.play}
+                                        style={styles.playIcon}
+                                    />
+                                </View>
+                            </View>
+
+                        ) : (
+                            <Text style={{ color: '#000', justifyContent: "center", alignItems: "center", fontFamily: FontText.light, fontSize: 16 }}>No video available</Text>
+                        )}
+                    </View>
+                    {/* <VideoView data={propertyDetail}/> */}
+
+                    {neraByData?.length > 0 &&
+                        <>
+                            <Text style={styles.neaerbytxt}>Near by Property </Text>
+                            <NearLocationProperty neraByData={neraByData} />
+                        </>
+                    }
+
+
+                    {getSubLandLord && <View style={{ flexDirection: "row", alignItems: "center", width: "100%", justifyContent: "space-between", alignSelf: "center", marginTop: 20 }}>
                         <View>
                             <Text style={styles.overView}>Sub Landlord Details</Text>
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}>
+                        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}
+                            onPress={deleteSublanlrd}
+                        >
 
                             <Image
                                 source={Img.deleteImg}
                                 style={styles.collapseImg}
                             />
-                        </View>
+                        </TouchableOpacity>
                     </View>}
-                    {isSubCardVisible && <SubCard />}
-
+                    {getSubLandLord && <SubCard getSubLandLord={getSubLandLord} />}
+                    {getSubLandLord && <View style={{ marginBottom: 20 }} />}
 
                 </View>
-                <View>
+                {!getSubLandLord && <View>
                     <PrimaryBtn
                         txt={'Add Sub Landlord'}
                         clr={Color.white}
@@ -144,10 +327,10 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         brdwdth={1.5}
                         mgntop={40}
                         mgnBtm={20}
-                        destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
-
+                        // destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
+                        onPress={handlePress}
                     />
-                </View>
+                </View>}
 
             </ScrollView>
         </View>
@@ -262,4 +445,27 @@ const styles = StyleSheet.create({
         resizeMode: "contain",
         tintColor: '000000'
     },
+    backgroundVideo: {
+        width: 160,
+        height: 100,
+        resizeMode: 'cover',
+        borderRadius: 30
+    },
+    videoContainer: {
+        // borderRadius:10,
+        // // width:'60%',
+        width: 160,
+        height: 100,
+        overflow: "hidden"
+    },
+    playIcon: {
+        width: 50,
+        height: 50,
+        resizeMode: "contain"
+    },
+    playIconContainer: {
+        position: "absolute",
+        right: 60,
+        top: 25
+    }
 });

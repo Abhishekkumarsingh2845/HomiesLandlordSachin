@@ -9,12 +9,13 @@ interface RadioButtonGroupProps {
 }
 
 const VegNonVegRadioButton: React.FC<RadioButtonGroupProps> = ({ selectedFoodOption, onSelect }) => {
+    // console.log("selectedFoodOption", selectedFoodOption);
 
     const handleSelect = (option: string) => {
 
         let updatedOptions: string[];
 
-        if (selectedFoodOption.includes(option)) {
+        if (selectedFoodOption?.includes(option)) {
             updatedOptions = selectedFoodOption.filter(item => item !== option);
         } else {
             updatedOptions = [...selectedFoodOption, option];
@@ -29,33 +30,33 @@ const VegNonVegRadioButton: React.FC<RadioButtonGroupProps> = ({ selectedFoodOpt
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedFoodOption.includes('Veg') && { backgroundColor: Color.primary },  // Apply primary background if selected
+                    selectedFoodOption?.includes('Veg') && { backgroundColor: Color.primary },  // Apply primary background if selected
                 ]}
                 onPress={() => handleSelect('Veg')}>
                 <View style={[styles.radioButton, {
                     borderColor: selectedFoodOption.includes('Veg') ? 'white' : 'gray'  // Change border color based on selection
                 }]}>
-                    {selectedFoodOption.includes('Veg') && (
+                    {selectedFoodOption?.includes('Veg') && (
                         <Image
                             source={Img.selectedradio}
                             style={[styles.boy, { tintColor: 'white' }]}  // Tint white when selected
                         />
                     )}
                 </View>
-                <Text style={[styles.text, selectedFoodOption.includes('Veg') && { color: 'white' }]}>Veg</Text>
+                <Text style={[styles.text, selectedFoodOption?.includes('Veg') && { color: 'white' }]}>Veg</Text>
             </TouchableOpacity>
 
             {/* Non-Veg Button */}
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedFoodOption.includes('Non-Veg') && { backgroundColor: Color.primary },  // Apply primary background if selected
+                    selectedFoodOption?.includes('Non-Veg') && { backgroundColor: Color.primary },  // Apply primary background if selected
                 ]}
                 onPress={() => handleSelect('Non-Veg')}>
                 <View style={[styles.radioButton, {
-                    borderColor: selectedFoodOption.includes('Non-Veg') ? 'white' : 'gray'  // Change border color based on selection
+                    borderColor: selectedFoodOption?.includes('Non-Veg') ? 'white' : 'gray'  // Change border color based on selection
                 }]}>
-                    {selectedFoodOption.includes('Non-Veg') ? (
+                    {selectedFoodOption?.includes('Non-Veg') ? (
                         <Image
                             source={Img.selectedradio}
                             style={[styles.boy, { tintColor: 'white' }]}  // Tint white when selected
@@ -67,7 +68,7 @@ const VegNonVegRadioButton: React.FC<RadioButtonGroupProps> = ({ selectedFoodOpt
                         />
                     )}
                 </View>
-                <Text style={[styles.text, selectedFoodOption.includes('Non-Veg') && { color: 'white' }]}>Non-Veg</Text>
+                <Text style={[styles.text, selectedFoodOption?.includes('Non-Veg') && { color: 'white' }]}>Non-Veg</Text>
             </TouchableOpacity>
         </View>
     );

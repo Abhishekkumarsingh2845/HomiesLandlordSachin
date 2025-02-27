@@ -45,6 +45,11 @@
 	 <key>NSPhotoLibraryUsageDescription</key>
 	<string>Homies Hostel wants to access your gallery</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need your location to show nearby content</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>We need your location to show nearby content even when the app is in the background</string>
+
+	<key>NSLocationWhenInUseUsageDescription</key>
 	<string/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

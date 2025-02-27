@@ -18,12 +18,12 @@ import { FontText } from '../utils/CustomFont';
 import Nearby from './Nearby';
 import { Img } from '../utils/ImagePath';
 import { Color } from '../utils/colors';
+import { deviceWidth } from '../utils/utli';
 
 interface PropertyInfoCardProps { }
 
 const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
   const navigation = useNavigation();
-  console.log('infooo', JSON.stringify(info));
 
 
   return (
@@ -32,10 +32,10 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
       onPress={() => navigation.navigate('PaymentHomeForm')}>
       <View style={styles.imgcontainer}>
         <View style={styles.largehosteimgstyle}>
-          <Image source={Img.hstdetail} style={styles.hstdetailstyle} />
+          <Image source={info?.property_images ? {uri : info?.property_images[0]} : Img.hstdetail} style={styles.hstdetailstyle} />
         </View>
 
-        <View style={styles.subimagecontainer}>
+        {/* <View style={styles.subimagecontainer}>
           <Image
             source={Img.morehostelicon}
             style={styles.morehosteliconstyle}
@@ -47,16 +47,16 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
               +5
             </Text>
           </ImageBackground>
-        </View>
+        </View> */}
       </View>
       <View style={styles.idcontainer}>
         <View style={styles.id}>
           <Text style={styles.idtxt}>ID : {info?.property_id}</Text>
-        {info?.address && <Text style={styles.hostelnametxt}>
+          {info?.address && <Text style={styles.hostelnametxt}>
             {info?.address}
           </Text>}
         </View>
-        <Image source={{uri : info?.property_logo}} style={styles.hostellogoiconstyle} />
+        <Image source={{ uri: info?.property_logo }} style={styles.hostellogoiconstyle} />
       </View>
       <View>
         <Text style={styles.wardendetailtxt}>Warden manager details</Text>
@@ -78,20 +78,8 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
         </View>
         <View style={styles.nearbyplacescontainer}>
           <View style={styles.nearbycontainer}>
-            <Location name="location-pin" size={18} color={'#000000'} />
-            <Text style={styles.nearbytxt}>Nearby</Text>
+            {info?.near_by_places && <Nearby nearbyplaces={info?.near_by_places} />}
           </View>
-          <Nearby
-            name={'Fortis Hospital'}
-            bgcolor={'#F3D5F9'}
-            imgSource={Img.buildingicon}
-          />
-          <Nearby
-            name={'Bus Stand'}
-            bgcolor={'#FFE3B1'}
-            imgSource={Img.busImg}
-            textColor={'#FFB83A'}
-          />
         </View>
         <View>
           <Text style={styles.overviewtxt}>Overview</Text>
@@ -106,7 +94,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
               <Text style={styles.hostelcab}>{info?.hostel_transportation || 'NA'}</Text>
             </View>
           </View>
-          <View style={[styles.overviewdetailcontainer, { width: '87%' }]}>
+          <View style={[styles.overviewdetailcontainer, { width: '86%' }]}>
             <View style={styles.propertytransporaty}>
               <Text style={styles.propertytypetxt}>Food facility</Text>
               <Text style={styles.properttnametxt}>{info?.food_menu}</Text>
@@ -152,11 +140,12 @@ const styles = StyleSheet.create({
   subcontainer: {
     paddingHorizontal: 20,
   },
-  largehosteimgstyle: {},
+  largehosteimgstyle: {marginBottom:10},
   hstdetailstyle: {
-    width: ScreenDimensions.screenWidth * 0.55,
-    height: ScreenDimensions.screenHeight * 0.25,
-    resizeMode: 'stretch',
+    width: deviceWidth * 0.8,
+    height: deviceWidth * 0.4,
+    resizeMode: 'cover',
+    borderRadius:10
   },
 
   morehosteliconstyle: {
@@ -186,7 +175,8 @@ const styles = StyleSheet.create({
   hostellogoiconstyle: {
     width: 50,
     height: 50,
-    resizeMode: 'contain',
+    resizeMode: 'cover',
+    borderRadius:10
   },
   persondetailcontainer: {
     flexDirection: 'row',

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Color } from '../../../utils/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import { Img } from '../../../utils/ImagePath';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { FontText } from '../../../utils/CustomFont';
 import FindProperty from '../../../components/FindProperty';
 import PrimaryBtn from '../../../components/PrimaryBtn';
@@ -16,6 +16,7 @@ import { deviceHeight, renderLoader } from '../../../utils/utli';
 const ManageProperty = () => {
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
+    const route = useRoute();
     const dispatch = useDispatch<AppDispatch>();
     const propData = useSelector(
         (state: RootState) => state.CreateProperty.propertyData
@@ -24,19 +25,28 @@ const ManageProperty = () => {
     const [propertyListData, setPropListData] = useState([])
     const [loading, setLoading] = React.useState<boolean>(false);
 
-    React.useEffect(() => {
-        const unsubscribe = navigation.addListener('focus', () => {
-            hdPropertyData();
-        });
+    const isFocus = useIsFocused()
 
-        return unsubscribe;
-    }, [navigation]);
+    const handleNavigation = () => {
+        navigation.navigate('PropertyNavigator', {
+            screen: 'Createproperty',
+        });
+    }
+
+    React.useEffect(() => {
+
+        if (isFocus) {
+            hdPropertyData();
+        }
+    }, [isFocus]);
+
+
 
     // Handle the API call, passing search term if available
     const hdPropertyData = async () => {
         setLoading(true)
         const response = await dispatch(landlordProperty({ search: searchTerm })).unwrap();
-        // console.log("response in 32", JSON.stringify(response));
+        console.log("response in 32", JSON.stringify(response));
         setLoading(false)
         setPropListData(response?.response?.data[0]?.data)
     }
@@ -45,18 +55,14 @@ const ManageProperty = () => {
         hdPropertyData();
     };
 
-    const clearSearch = () => {
-        setSearchTerm('');
-        hdPropertyData();
-    };
 
     const renderEmptyComp = () => {
         return (
-            <View style={{alignSelf: "center", justifyContent: "center",marginTop:deviceHeight * 0.3}}>
+            <View style={{ alignSelf: "center", justifyContent: "center", marginTop: deviceHeight * 0.3 }}>
                 <Text style={{
                     fontSize: 14,
                     fontFamily: FontText.light,
-                    fontWeight: '400',textAlign:"center"
+                    fontWeight: '400', textAlign: "center"
                 }}>No Property found!</Text>
             </View>
         );
@@ -109,17 +115,6 @@ const ManageProperty = () => {
                         />
                     </TouchableOpacity>
                 )}
-
-
-                <View style={styles.absView}>
-
-                </View>
-                {/* <View style={styles.filtView}>
-                    <Image
-                        source={Img.filter}
-                        style={{ width: 24, height: 24, resizeMode: "contain" }}
-                    />
-                </View> */}
             </View>
             {loading ? renderLoader() :
                 <FlatList
@@ -140,11 +135,11 @@ const ManageProperty = () => {
             <View>
                 <PrimaryBtn
                     txt={'+ Create Property'}
-                    destination={{ screen: 'PropertyNavigator', params: { screen: 'Createproperty' } }}
+                    // destination={{ screen: 'PropertyNavigator', params: { screen: 'Createproperty' } }}
                     clr={Color.white}
                     bgcolor={Color.primary}
                     mgnBtm={30}
-                    onPress={hdPropertyData}
+                    onPress={handleNavigation}
                 />
             </View>
         </View>

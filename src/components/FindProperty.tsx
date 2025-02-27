@@ -1,5 +1,5 @@
 import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Img } from '../utils/ImagePath'
 import { useNavigation } from '@react-navigation/native'
 import { FontText } from '../utils/CustomFont'
@@ -7,7 +7,7 @@ import { Color } from '../utils/colors'
 import { MenuProvider } from 'react-native-popup-menu';
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../redux/store'
-import { dellandlordProperty, landlordProperty } from '../redux/CreateProperty.slice'
+import { dellandlordProperty, landlordProperty, propertyFull } from '../redux/CreateProperty.slice'
 import Toast from 'react-native-toast-message'
 
 
@@ -37,29 +37,51 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
         </TouchableOpacity>
     );
 };
-const FindProperty = ({ item }) => {
-    // console.log('itemmmmm,mcd', JSON.stringify(item));
+const FindProperty = ({ item }: any) => {
+    // console.log("itemmmm",JSON.stringify(item));
 
     const dispatch = useDispatch<AppDispatch>();
 
-    const propData = useSelector(
-        (state: RootState) => state.CreateProperty.propertyData
-    );
-
     const navigation = useNavigation();
+    const [isFull, setIsFull] = useState<boolean>(false);
 
-    React.useEffect(() => {
-        const unsubscribe = navigation.addListener('focus', () => {
-            hdPropertyData();
-        });
+    // React.useEffect(() => {
+    //     // console.log("inside React.useEffect");
+    //     const unsubscribe = navigation.addListener('focus', () => {
+    //         hdPropertyData();
+    //     });
 
-        return unsubscribe;
-    }, [navigation]);
+    //     return unsubscribe;
+    // }, [navigation]);
 
     const hdPropertyData = async () => {
         const response = await dispatch(landlordProperty()).unwrap();
+        // console.log("response in 59", JSON.stringify(response));
 
     }
+
+    const hdFullproperty = async (propertyId: string, isFullChecked: boolean) => {
+        const response = await dispatch(propertyFull({
+            status: !isFullChecked,
+            propertyId: propertyId,
+        })).unwrap();
+        setIsFull(response?.response?.data?.isFull)
+        if (response?.status === 200) {
+            Toast.show({
+                type: 'success',
+                text1: response?.message
+            })
+            hdPropertyData();
+        }
+        else {
+            Toast.show({
+                type: 'danger',
+                text1: 'Something went wrong!'
+            })
+        }
+    }
+
+
     const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
     const [showOptions, setShowOptions] = useState(false);
     const [selectedOptions, setSelectedOptions] = useState<{ [key: string]: string | null }>({});
@@ -68,7 +90,17 @@ const FindProperty = ({ item }) => {
     const [itemToDelete, setItemToDelete] = useState<string | null>(null);
 
     const handleMenuOption = (itemId: string, option: string) => {
-        setSelectedOptions(prev => ({ ...prev, [itemId]: option }));
+
+        // setSelectedOptions(prev => ({ ...prev, [itemId]: option }));
+        setSelectedOptions(prev => {
+            const updatedOptions = { ...prev };
+            if (updatedOptions[itemId] === option) {
+                updatedOptions[itemId] = '';
+            } else {
+                updatedOptions[itemId] = option;
+            }
+            return updatedOptions;
+        });
         setShowOptions(false);
 
         if (option === 'Delete') {
@@ -76,18 +108,26 @@ const FindProperty = ({ item }) => {
             setIsModalVisible(!modalVisible);
 
         } else if (option === 'Edit') {
-            navigation.navigate('PropertyNavigator', { screen: 'EditProperty' });
+            navigation.navigate('PropertyNavigator', {
+                screen: 'Createproperty',
+                params: {
+                    propertyId: itemId,
+                    type: 'edit'
+                },
+            });
+
         } else if (option === 'Property Full') {
-            navigation.navigate('PropertyNavigator', { screen: 'PropertyDetail' });
+            const isFullChecked = selectedOptions[itemId] === 'Property Full';
+            hdFullproperty(itemId, isFullChecked);
         }
     };
 
     const handleDelete = async (id) => {
-        console.log('idididid', id);
+        // console.log('idididid', id);
         const res = await dispatch(dellandlordProperty({
             propertyId: id
         })).unwrap();
-        console.log('response inside handleDelete', JSON.stringify(res));
+        // console.log('response inside handleDelete', JSON.stringify(res));
         if (res?.status === 200) {
             Toast.show({
                 type: 'success',
@@ -105,18 +145,18 @@ const FindProperty = ({ item }) => {
         }
     };
 
-    const findMinRent = (sharingArr) => {
+    const findMinRent = (sharingArr: any) => {
         return sharingArr?.reduce((minRent, share) => {
-            const monthlyAC = parseFloat(share?.monthlyRent?.AC);
-            const monthlyNonAC = parseFloat(share?.monthlyRent?.nonAC);
-            const yearlyAC = parseFloat(share?.yearlyRent?.AC);
-            const yearlyNonAC = parseFloat(share?.yearlyRent?.nonAC);
+            const monthlyAC = parseFloat(share?.details?.find(detail => detail.roomType === "AC" && detail.periodType === "Monthly")?.amount || "Infinity");
+            const monthlyNonAC = parseFloat(share?.details?.find(detail => detail.roomType === "Non AC" && detail.periodType === "Monthly")?.amount || "Infinity");
+            const yearlyAC = parseFloat(share?.details?.find(detail => detail.roomType === "AC" && detail.periodType === "Yearly")?.amount || "Infinity");
+            const yearlyNonAC = parseFloat(share?.details?.find(detail => detail.roomType === "Non AC" && detail.periodType === "Yearly")?.amount || "Infinity");
 
             const currentMin = Math.min(monthlyAC, monthlyNonAC, yearlyAC, yearlyNonAC);
-
-            return currentMin < minRent ? currentMin : minRent;
-        }, 0);
+            return Math.min(minRent, currentMin);
+        }, Infinity);
     };
+
 
     const minRent = findMinRent(item?.sharing);
 
@@ -128,7 +168,7 @@ const FindProperty = ({ item }) => {
                     navigation.navigate('PropertyNavigator', {
                         screen: 'PropertyDetail',
                         params: {
-                            propertyDetail: item, 
+                            propertyDetail: item,
                         },
                     })
                 }
@@ -137,7 +177,7 @@ const FindProperty = ({ item }) => {
                 <View style={{ flexDirection: 'row', alignItems: "center" }}>
                     <View style={styles.imgContainer}>
                         <Image
-                            source={item?.img ? item?.img : require('../assets/images/hostel.png')}
+                            source={item?.property_logo ? { uri: item?.property_logo } : require('../assets/images/hostel.png')}
                             style={styles.img}
                         />
                     </View>
@@ -168,7 +208,7 @@ const FindProperty = ({ item }) => {
                                             />
                                             <CustomCheckbox
                                                 isChecked={selectedOptions[item._id] === 'Property Full'}
-                                                onToggle={() => handleMenuOption(item._id, 'Property Full')}
+                                                onToggle={() => handleMenuOption(item?._id, 'Property Full')}
                                                 label="Property Full"
                                             />
                                         </View>
@@ -176,7 +216,7 @@ const FindProperty = ({ item }) => {
                             </View>
                         </View>
 
-                        <View style={{ paddingVertical: 5 }}>
+                        <View style={{ paddingVertical: 5,width:"80%" }}>
                             <Text style={styles.phone}>{item?.address}</Text>
                         </View>
                         <View style={{ paddingBottom: 5 }}>
@@ -185,6 +225,9 @@ const FindProperty = ({ item }) => {
                         <View style={{}}>
                             <Text style={styles.sl}>{item?.owner_name}</Text>
                         </View>
+                        {isFull && <View style={{ marginTop: 8 }}>
+                            <Text style={[styles.sl, { color: "red" }]}>Property Full</Text>
+                        </View>}
                     </View>
                 </View>
             </TouchableOpacity>
@@ -285,7 +328,7 @@ const styles = StyleSheet.create({
     img: {
         width: 90,
         height: 76,
-        resizeMode: 'contain',
+        resizeMode: 'cover',
         borderRadius: 12
     },
     sl: {
@@ -314,11 +357,10 @@ const styles = StyleSheet.create({
         zIndex: 1,
         position: 'absolute',
         left: -100,
-        top: 15,
+        top: 10,
         backgroundColor: Color.white,
         borderRadius: 10,
         paddingHorizontal: 20,
-        // padding: 20,
         width: 130,
         elevation: 2
     },
@@ -328,7 +370,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     checkboxContainer: {
-        marginVertical: 10,
+        marginVertical: 0,
     },
     option: {
         flexDirection: 'row',

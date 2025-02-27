@@ -10,14 +10,14 @@ export type OccupationEnum = 'job' | 'business'
 
 
 export interface UserLoginParamsType {
-    phone:string,
-    name:string,
-    type:string,
-    email:string,
-    location:string
+    phone: string,
+    name: string,
+    type: string,
+    email: string,
+    location: string
 }
 
-export interface addDisputelandLord{
+export interface addDisputelandLord {
     propertyId: string,
     landLordName: string,
     propertyName: string
@@ -27,7 +27,7 @@ export interface addDisputelandLord{
 
 export interface userLoginResponseType {
     success: string,
-    token : string
+    token: string
 }
 
 export interface UserVerifyOtp {
@@ -35,7 +35,8 @@ export interface UserVerifyOtp {
 }
 export interface UserCreate {
     name: String,
-
+    phone?: string
+    propertyAccess?: {}
 }
 export interface ComplaintId {
     complaintId: string,
@@ -64,7 +65,7 @@ export interface ContactDetailProps {
     title: string;
     message: string;
     imageSource: any;
-    contactInfo?: string; 
+    contactInfo?: string;
 }
 
 export interface IUserProfile {
@@ -80,8 +81,8 @@ export interface IUserProfile {
     phone: string
     profileImage: string
     status: string
-  }
-  export interface IUserDispute {
+}
+export interface IUserDispute {
     propertyName: string
     _id: string
     active: boolean
@@ -94,8 +95,8 @@ export interface IUserProfile {
     updatedAt: string
     profileImage: string
     status: string
-  }
-  export interface Dispute {
+}
+export interface Dispute {
     _id: string;
     propertyId: string;
     landLordName: string;
@@ -109,9 +110,9 @@ export interface IUserProfile {
     createdAt: string;
     updatedAt: string;
     __v: number;
-  }
-  
-  export interface IFcmToken {
+}
+
+export interface IFcmToken {
     deviceToken: string
     deviceType: string
-  }
+}

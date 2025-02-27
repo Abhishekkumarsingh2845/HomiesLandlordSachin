@@ -3,10 +3,10 @@ import { userLoginResponseType } from "../../Interfaces/interface";
 import { ServiceResponse } from "../../utils/utli";
 
 export const createLandlordProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
-    console.log("body>>", JSON.stringify(body));
+    console.log("body inside createLandlordProperty>>", JSON.stringify(body));
 
     try {
-        const response = await Endpoint.post('/createProperty',body);
+        const response = await Endpoint.post('/createProperty', body);
         console.log('inside createLandlordProperty', JSON.stringify(response));
 
         return {
@@ -22,8 +22,8 @@ export const createLandlordProperty = async (body: any): Promise<ServiceResponse
 
 //get property list
 export const getLandlordProperty = async (body?: string): Promise<ServiceResponse<userLoginResponseType>> => {
-    console.log('searchsearch',body);
-    
+    // console.log('searchsearch',body);
+
     try {
         // Construct the URL with search query parameter if provided
         let url = '/getPropertyList';
@@ -46,11 +46,11 @@ export const getLandlordProperty = async (body?: string): Promise<ServiceRespons
 
 //delete property list
 export const deleteLandlordProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
-    console.log("body inside deleteLandlordProperty",body);
-    
+    // console.log("body inside deleteLandlordProperty",body);
+
     try {
         const response = await Endpoint.delete(`/deleteProperty?propertyId=${body?.propertyId}`);
-        console.log('inside deleteLandlordProperty', JSON.stringify(response));
+        // console.log('inside deleteLandlordProperty', JSON.stringify(response));
 
         return {
             status: response.status,
@@ -62,3 +62,118 @@ export const deleteLandlordProperty = async (body: any): Promise<ServiceResponse
         return catchHandling(error);
     }
 };
+
+//like property 
+export const likeLandlordProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("body inside likeLandlordProperty", body);
+
+    try {
+        const response = await Endpoint.post('/likeProperty', body);
+        console.log('inside deleteLandlordProperty', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in likeLandlordProperty');
+        return catchHandling(error);
+    }
+};
+
+
+//get NearBy property 
+export const getLandlordNearByProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    // console.log("body inside getLandlordNearByProperty",body);
+
+    try {
+        const response = await Endpoint.get(`/loandLordNearby?long=${body?.long}1&lat=${body?.lat}`);
+        // console.log('inside getLandlordNearByProperty', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in getLandlordNearByProperty');
+        return catchHandling(error);
+    }
+};
+
+//get NearBy property 
+export const getPropertyDetails = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    // console.log("body inside getPropertyDetails",body);
+
+    try {
+        const response = await Endpoint.get(`/viewPropertyDetails?propertyId=${body?.propertyId}`);
+        // console.log('inside getPropertyDetails', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in getPropertyDetails');
+        return catchHandling(error);
+    }
+}
+
+//property full 
+export const fullProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("body inside fullProperty", body);
+
+    try {
+        const response = await Endpoint.put(`updateStatusOfFULL?status=${body?.status}&propertyId=${body?.propertyId}`);
+        console.log('inside fullProperty', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in fullProperty');
+        return catchHandling(error);
+    }
+}
+
+//update property 
+export const updateLandLordProperty = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    // console.log("body inside updateLandLordProperty", JSON.stringify(body));
+
+    try {
+        const response = await Endpoint.put(`/updateProperty?propertyId=${body?.propertyId}`,{...body.propertyDetail});
+        console.log('inside fullProperty', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in updateLandLordProperty');
+        return catchHandling(error);
+    }
+}
+
+//delete subloanlord 
+export const deleteSubLandLord = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("body inside deleteSubLandLord", JSON.stringify(body?.subLandLordId));
+
+    try {
+        const response = await Endpoint.delete(`/deleteSubLandLord?subLandLordId=${body?.subLandLordId}`);
+        console.log('inside deleteSubLandLord', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in updateLandLordProperty');
+        return catchHandling(error);
+    }
+}

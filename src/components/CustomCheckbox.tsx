@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Color } from '../utils/colors';
 import { Img } from '../utils/ImagePath';
@@ -10,11 +10,21 @@ interface CheckboxOption {
 
 interface CustomCheckboxProps {
   options: CheckboxOption[];
+  selectedValues: string[];
   onChange: (selectedValues: string[]) => void;
+  type: string,
+  fliteredAminities: string[]
 }
 
-const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange }) => {
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, type, fliteredAminities }) => {
+  const [selectedValues, setSelectedValues] = useState<string[]>(fliteredAminities || []);
+
+  useEffect(() => {
+    if (fliteredAminities?.length > 0) {
+      setSelectedValues(fliteredAminities)
+    }
+  }, [fliteredAminities])
+
 
   const handleCheckboxChange = (value: string) => {
     const newSelectedValues = selectedValues.includes(value)
@@ -27,7 +37,7 @@ const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange }) =>
 
   return (
     <View style={styles.checkboxContainer}>
-      {options.map(option => (
+      {options?.map(option => (
         <TouchableOpacity
           key={option.value}
           style={styles.checkboxWrapper}
@@ -35,13 +45,13 @@ const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange }) =>
           <View
             style={[
               styles.checkbox,
-              
+
             ]}>
-            {selectedValues.includes(option.value) && (
-              <Image source={Img.check} style={styles.checkImg}/> 
+            {selectedValues?.includes(option?.value) && (
+              <Image source={Img.check} style={styles.checkImg} />
             )}
           </View>
-          <Text style={styles.checkboxLabel}>{option.label}</Text>
+          <Text style={styles.checkboxLabel}>{option?.label}</Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -94,10 +104,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.1,
     color: '#101010'
   },
-  checkImg:{
-    width:30,
-    height:30,
-    resizeMode:"contain"
+  checkImg: {
+    width: 30,
+    height: 30,
+    resizeMode: "contain"
   }
 });
 

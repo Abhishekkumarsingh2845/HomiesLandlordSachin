@@ -11,7 +11,6 @@ interface AmenityProps {
 }
 
 const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon }) => {
-  console.log('txtttt', txt);
 
   return (
     // <TouchableOpacity style={[styles.container, { marginLeft: mrgnleft }]}>

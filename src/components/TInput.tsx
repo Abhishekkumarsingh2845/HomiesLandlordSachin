@@ -11,7 +11,9 @@ interface TInputProps extends TextInputProps {
   showImage?: boolean;
   imageSource?: any;
   keyboardType?: string,
-  returnKeyType?: string
+  returnKeyType?: string,
+  onChangeText:(e : string) => void,
+  value: any
 }
 
 const TInput: React.FC<TInputProps> = ({
@@ -24,6 +26,8 @@ const TInput: React.FC<TInputProps> = ({
   imageSource,
   returnKeyType,
   maxLength,
+  value,
+  onChangeText,
   onSubmitEditing, ...rest }) => {
   return (
     <>
@@ -37,6 +41,8 @@ const TInput: React.FC<TInputProps> = ({
         returnKeyType={returnKeyType || 'done'} 
         onSubmitEditing={onSubmitEditing}
         maxLength={maxLength}
+        onChangeText={onChangeText}
+        value={value}
         {...rest}
       />
       {showImage && imageSource && (

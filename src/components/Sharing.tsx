@@ -1,304 +1,216 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useState } from 'react';
-import { Color } from '../utils/colors';
+
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { FontText } from '../utils/CustomFont';
-import { Background } from '@react-navigation/elements';
+import { Color } from '../utils/colors';
 
+type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing';
 
-type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing'; 
+interface SharingProps {
+  sharingData: any;
+}
 
-const Sharing: React.FC = ({sharingData} : any) => {
-  console.log("sharingData",JSON.stringify(sharingData));
-  
-  const [selectedSharing, setSelectedSharing] = useState<SharingType>('Double Sharing'); 
+const Sharing: React.FC<SharingProps> = ({ sharingData }) => {
+  const [selectedSharing, setSelectedSharing] = useState<SharingType>('Double Sharing');
+  const [sharingOptions, setSharingOptions] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Set the sharing options data from API response
+    setSharingOptions(sharingData?.sharing || []);
+  }, [sharingData]);
 
   const handleSharingSelection = (sharingType: SharingType): void => {
-    setSelectedSharing(sharingType); 
+    setSelectedSharing(sharingType);
+  };
+
+  const renderSharingDetails = (sharingType: SharingType) => {
+    const selectedOption = sharingOptions.find(
+      (option) => option.sharingType === sharingType
+    );
+    if (!selectedOption) return null;
+
+    // Extract rent details
+    const monthlyRent = {
+      AC: selectedOption.details?.find(d => d.roomType === 'AC' && d.periodType === 'Monthly')?.amount || 0,
+      nonAC: selectedOption.details?.find(d => d.roomType === 'Non AC' && d.periodType === 'Monthly')?.amount || 0,
+      deposit: selectedOption.details?.find(d => d.periodType === 'Monthly')?.depositAmount || 0
+    };
+
+    const yearlyRent = {
+      AC: selectedOption.details?.find(d => d.roomType === 'AC' && d.periodType === 'Yearly')?.amount || 0,
+      nonAC: selectedOption.details?.find(d => d.roomType === 'Non AC' && d.periodType === 'Yearly')?.amount || 0
+    };
+
+    return (
+      <View style={styles.rentcontainer}>
+        <View style={styles.rentpercontainer}>
+          <View style={styles.bedsharingcontainer}>
+            {sharingOptions?.map((option) => (
+              <TouchableOpacity
+                key={option._id}
+                style={[selectedSharing === option?.sharingType && styles.selectbtnstyle]}
+                onPress={() => handleSharingSelection(option?.sharingType as SharingType)}
+              >
+                <Text
+                  style={[
+                    styles.sharingtxtstyle,
+                    selectedSharing === option?.sharingType ? styles.selectedtxt : styles.unselectedTxt,
+                  ]}
+                >
+                  {option.sharingType}
+                </Text>
+                {selectedSharing === option?.sharingType && <View style={[styles.line, { borderBottomColor: "#D3485D" }]}></View>}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Monthly Rent Section */}
+        <View style={{ marginVertical: 10, paddingHorizontal: 8 }}>
+          <Text style={styles.rentperperson}>Rent per Person (Monthly)</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", width: "99%", justifyContent: 'space-between' }}>
+            <View>
+              <Text style={styles.rentperperson}>With AC</Text>
+              <Text style={styles.amounttxt}>₹{monthlyRent?.AC}</Text>
+            </View>
+            <View>
+              <Text style={styles.rentperperson}>Without AC</Text>
+              <Text style={styles.amounttxt}>₹{monthlyRent?.nonAC}</Text>
+            </View>
+          </View>
+          <View style={{ marginTop: 5 }}>
+            <Text style={styles.rentperperson}>Deposit</Text>
+            <Text style={styles.amounttxt}>₹{monthlyRent?.deposit}</Text>
+          </View>
+        </View>
+
+        {/* Yearly Rent Section */}
+        <View style={{ marginTop: 10 }}>
+          <Text style={styles.rentperperson}>Rent per Person (Yearly)</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", width: "99%", justifyContent: 'space-between' }}>
+            <View>
+              <Text style={styles.rentperperson}>With AC</Text>
+              <Text style={styles.amounttxt}>₹{yearlyRent?.AC}</Text>
+            </View>
+            <View>
+              <Text style={styles.rentperperson}>Without AC</Text>
+              <Text style={styles.amounttxt}>₹{yearlyRent?.nonAC}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.line}></View>
+        <View style={styles.timecontainer}>
+          <View>
+            <Text style={styles.rentperperson}>Lock-in Period</Text>
+            <Text>{sharingData?.lock_in_period} Months</Text>
+          </View>
+          <View>
+            <Text style={styles.rentperperson}>Number of Rooms</Text>
+            <Text>{sharingData?.rooms_in_hostel} Rooms</Text>
+          </View>
+        </View>
+      </View>
+    );
   };
 
   return (
     <View style={styles.container}>
-      <View style={styles.bedsharingcontainer}>
-        <TouchableOpacity
-          style={[selectedSharing === 'Double Sharing' && styles.selectbtnstyle]}
-          onPress={() => handleSharingSelection('Double Sharing')}>
-          <Text
-            style={[
-              styles.sharingtxtstyle,
-              selectedSharing === 'Double Sharing' && styles.selectedtxt,
-            ]}>
-            Double Sharing
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[selectedSharing === 'Three Sharing' && styles.selectbtnstyle]}
-          onPress={() => handleSharingSelection('Three Sharing')}>
-          <Text
-            style={[
-              styles.sharingtxtstyle,
-              selectedSharing === 'Three Sharing' && styles.selectedtxt,
-            ]}>
-            Three Sharing
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[selectedSharing === 'Five Sharing' && styles.selectbtnstyle]}
-          onPress={() => handleSharingSelection('Five Sharing')}>
-          <Text
-            style={[
-              styles.sharingtxtstyle,
-              selectedSharing === 'Five Sharing' && styles.selectedtxt,
-            ]}>
-            Five Sharing
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {/* <View style={styles.bedsharingcontainer}>
+        {sharingOptions.map((option) => (
+          <TouchableOpacity
+            key={option._id}
+            style={[selectedSharing === option.sharingType && styles.selectbtnstyle]}
+            onPress={() => handleSharingSelection(option.sharingType as SharingType)}
+          >
+            <Text
+              style={[
+                styles.sharingtxtstyle,
+                selectedSharing === option.sharingType && styles.selectedtxt,
+              ]}
+            >
+              {option.sharingType}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View> */}
 
-      {selectedSharing === 'Double Sharing' && (
-        <>
-          <View style={styles.rentcontainer}>
-            <View style={styles.rentpercontainer}>
-              <Text style={styles.rentperperson}>Rent per Person</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-            <View>
-              <Text style={styles.deposittxt}>Deposit</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-          </View>
-
-          <View style={styles.withaccontainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.line}></View>
-          <View style={styles.timecontainer}>
-            <View>
-              <Text style={styles.lockintxt}>Lock in Period</Text>
-              <Text>11 Months</Text>
-
-            </View>
-            <View>
-              <Text style={styles.lockintxt}>Numbers of Room</Text>
-              <Text>30 Rooms</Text>
-
-            </View>
-          </View>
-          <View style={{ marginVertical: 10 }} />
-        </>
-      )}
-
-      {selectedSharing === 'Three Sharing' && (
-        <>
-          <View style={styles.rentcontainer}>
-            <View style={styles.rentpercontainer}>
-              <Text style={styles.rentperperson}>Rent per Person</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-            <View>
-              <Text style={styles.deposittxt}>Deposit</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-          </View>
-
-          <View style={styles.withaccontainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.line}></View>
-          <View style={styles.timecontainer}>
-            <View>
-              <Text style={styles.lockintxt}>Lock in Period</Text>
-              <Text>11 Months</Text>
-            </View>
-          </View>
-          <View style={{ marginVertical: 10 }} />
-        </>
-      )}
-
-      {selectedSharing === 'Five Sharing' && (
-        <>
-          <View style={styles.rentcontainer}>
-            <View style={styles.rentpercontainer}>
-              <Text style={styles.rentperperson}>Rent per Person</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-            <View>
-              <Text style={styles.deposittxt}>Deposit</Text>
-              <Text style={styles.amounttxt}>₹8,500</Text>
-            </View>
-          </View>
-
-          <View style={styles.withaccontainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={styles.outercircle}>
-                <View style={styles.innercircle}></View>
-              </View>
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.withxtxt}>With AC</Text>
-                <Text style={styles.amounttxt}>₹9,500</Text>
-
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.line}></View>
-          <View style={styles.timecontainer}>
-            <View>
-              <Text style={styles.lockintxt}>Lock in Period</Text>
-              <Text>11 Months</Text>
-
-            </View>
-            
-            
-          </View>
-          <View style={{ marginVertical: 10 }} />
-        </>
-      )}
+      {renderSharingDetails(selectedSharing)}
     </View>
   );
 };
 
-export default Sharing;
-
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
-    marginTop: 20,
-    borderRadius: 10,
-    color: Color.black,
+    // flex: 1,
+    // padding: 16,
   },
   bedsharingcontainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginTop: 10,
-    paddingHorizontal: 10,
-    paddingBottom:10
+    width: '80%'
+  },
+  selectbtnstyle: {
+
+    // backgroundColor: 'lightgray',
+  },
+  sharingtxtstyle: {
+    fontSize: 16,
+  },
+  selectedtxt: {
+    fontWeight: '700',
+    fontSize: 12,
+    fontFamily: FontText.light,
+    lineHeight: 16,
+    color: '#101010',
+    letterSpacing: 0.5
   },
   rentcontainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginTop: 10,
-  },
-  outercircle: {
-    width: 20,
-    height: 20,
+    marginVertical: 10,
+    backgroundColor: Color.white,
     borderRadius: 10,
-    backgroundColor: '#FFB83A',
-    justifyContent: 'center',
-    alignItems: 'center',
+    elevation: 1,
+    padding: 10,
+
   },
-  innercircle: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: 'white',
-  },
-  withaccontainer: {
+  rentpercontainer: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
     justifyContent: 'space-between',
-    marginTop: 10,
+    alignItems: "center"
+  },
+  rentperperson: {
+    fontSize: 10,
+    fontWeight: "500",
+    fontFamily: FontText.light,
+    lineHeight: 16
+  },
+  amounttxt: {
+    fontSize: 16,
+  },
+  deposittxt: {
+    fontSize: 14,
+    color: 'gray',
   },
   line: {
-    borderWidth: 1,
-    borderColor: '#BEC1C4',
-    marginHorizontal: 20,
-    marginTop: 10,
+    borderBottomWidth: 0.2,
+    marginVertical: 10,
+    backgroundColor: '#BEC1C4'
   },
   timecontainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginTop: 10,
-  },
-  rentpercontainer: {},
-  sharingtxtstyle: {
-    fontSize: 12,
-    fontFamily: FontText.medium,
-    color: '#989898',
-  },
-  selectedtxt: {
-    fontSize: 12,
-    fontFamily: FontText.medium,
-    color: Color.black,
-  },
-  rentperperson: {
-    fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
-  },
-  deposittxt: {
-    fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
-  },
-  amounttxt: {
-    fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
-  },
-  withxtxt: {
-    fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
   },
   lockintxt: {
+    fontSize: 14,
+    color: 'gray',
+  },
+  unselectedTxt: {
+    fontFamily: FontText.regular,
     fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
-  },
-  noofroomtxt: {
-    fontSize: 12,
-    color: Color.black,
-    fontFamily: FontText.light,
-  },
-  selectbtnstyle: {
-    borderBottomWidth: 1,
-    borderColor: '#D3485D',
-  },
+    fontWeight: "400",
+    lineHeight: 16,
+    color: '#989898'
+  }
 });
+
+export default Sharing;
