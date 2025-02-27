@@ -216,7 +216,7 @@ export const getMyPropertyLeaveRequest = async (
       console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
   
       return {
-        status: response.status,
+        status: response.data.success,
         message: response.data.message,
         response: response.data.data,
       };

@@ -56,6 +56,7 @@ const intialState = {
   propertyes: '',
   nearbyPlaces: '',
   address: '',
+  landLordId:''
 };
 const foodMenu = [
   {label: 'Veg1', value: '1'},
@@ -87,6 +88,7 @@ const AddUserScreen = () => {
     propertyes,
     nearbyPlaces,
     address,
+    landLordId,
   } = iState;
   const [deopvisible, setDropIsVisible] = useState<number>(-1);
   const dispatch = useDispatch<AppDispatch>();
@@ -170,10 +172,9 @@ const AddUserScreen = () => {
     setLoading(true);
     try {
       const response = await viewPropertyDetails(selectedPropertyID);
-      if (response && response.response.length > 0) {
-        const properties = response.response[0];
+      if (response && response.status) {
+        const properties = response?.response?.property?.[0];
         setViewOneData(properties);
-        console.log('response.response.---->', JSON.stringify(properties));
         updateState(prev => ({
           ...prev,
           id:properties?._id,
@@ -188,6 +189,7 @@ const AddUserScreen = () => {
           propertyes: properties.property_id,
           // nearbyPlaces: property.near_by_places?.map((place) => place.place_name) || [],
           address: properties.address,
+          landLordId: properties?.landLordId
         }));
       }
     } catch (err) {
@@ -247,7 +249,7 @@ const AddUserScreen = () => {
         name: fullName,
         phone: phoneNumber,
         propertyId: value,
-        landlordId: id,
+        landlordId: landLordId,
         sharingTypeId: sharingId,
         selectedRoomDetailID: selectedId,
       });
@@ -371,7 +373,7 @@ const AddUserScreen = () => {
             },
             pressed && {opacity: 0.7},
           ]}>
-          {loadings ? (
+          {loading ? (
             <ActivityIndicator size={20} color={Color.primary} />
           ) : (
             <Text
@@ -509,7 +511,6 @@ const AddUserScreen = () => {
           {sharingType?.length > 0 ? (
             sharingType?.map((item: any, index: number) => {
               console.log('Inner object:', item);
-
               return (
                 <>
                   <TouchableOpacity
@@ -519,6 +520,8 @@ const AddUserScreen = () => {
                       setDropIsVisible(prev => (prev == index ? -1 : index))
                     }>
                     <Text style={[styles.sharing]}>{item?.sharingType}</Text>
+                  
+
                     <View
                       style={{
                         flexDirection: 'row',
