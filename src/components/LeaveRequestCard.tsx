@@ -131,7 +131,7 @@ const LeaveRequestCard = ({searchQuery}: {searchQuery: string}) => {
                       setSelectedItemId(item.id);
                       setShowOptions(!showOptions);
                     }}>
-                    <Image source={Img.dot} style={styles.image} />
+                    {/* <Image source={Img.dot} style={styles.image} /> */}
                   </TouchableOpacity>
                   {/* {(selectedItemId === item?.id && showOptions) &&
                     <View style={styles.optionsMenu}>

@@ -117,9 +117,9 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                       setSelectedItemId(item.id);
                       setShowOptions(!showOptions);
                     }}>
-                    <Image source={Img.dot} style={styles.image} />
+                    {/* <Image source={Img.dot} style={styles.image} /> */}
                   </TouchableOpacity>
-                  {selectedItemId === item?.id && showOptions && (
+                  {/* {selectedItemId === item?.id && showOptions && (
                     <View style={styles.optionsMenu}>
                       <View style={styles.checkboxContainer}>
                         <CustomCheckbox
@@ -134,7 +134,7 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                         />
                       </View>
                     </View>
-                  )}
+                  )} */}
                 </View>
               </View>
 
