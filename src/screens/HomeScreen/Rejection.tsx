@@ -29,19 +29,7 @@ const Rejection = ({ route }) => {
 
   console.log('LeaveRejection:', leaveId);
 
-  const handleAccept = async () => {
-    try {
-      const response = await updateUserLeaveRequest(leaveId, 'approved');
-
-      if (response.status === 200) {
-        console.log('Leave request approved successfully.');
-      } else {
-        console.log('Error in accepting leave request');
-      }
-    } catch (error) {
-      console.error('Error while accepting leave request:', error);
-    }
-  };
+  
 
   // Handle Rejection Function
   const handleReject = async () => {
