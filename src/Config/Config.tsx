@@ -7,12 +7,10 @@ const Base_url =''
 export const Endpoint = axios.create({
     baseURL: BASE_URL,
     timeout:  1000,
-
 })
 export const upload = axios.create({
   baseURL: BASE_URL,
-  timeout:  1000,
-
+  timeout:  1000
 })
 
 
