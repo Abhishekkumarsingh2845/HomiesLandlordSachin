@@ -53,13 +53,14 @@ const Createproperty = ({ route }: any) => {
     const [selectedOption, setSelectedOption] = useState<string>('Boys');
     const [selectedFoodOption, setSelectedFoodOption] = useState<string[]>([]);
     const [uploadType, setUploadType] = useState<string | null>(null);
-    const [propertyImage, setPropertyImage] = useState(null)
-    const [propertyVideo, setPropertyVideo] = useState(null)
+    const [propertyImage, setPropertyImage] = useState('')
+    const [propertyVideo, setPropertyVideo] = useState('')
     const videoRef = useRef<VideoRef>(null);
     const [videoLoading, setVideoLoading] = useState<boolean>(false);
     const [sharingData, setSharingData] = useState([]);
     const [newSharingType, setNewSharingType] = useState('');
     const [showInput, setShowInput] = useState(false);
+    console.log("propertyImage", propertyImage);
 
 
     const toggleVisibility = (id) => {
@@ -337,7 +338,7 @@ const Createproperty = ({ route }: any) => {
     };
 
 
-    const [selectedFile, setSelectedFile] = useState(null);
+    const [selectedFile, setSelectedFile] = useState([]);
     const [modalVisible, setModalVisible] = useState(false);
 
     const handleFileSelection = async () => {
@@ -406,15 +407,15 @@ const Createproperty = ({ route }: any) => {
                 const uploadResponse = await dispatch(getUpload(formData)).unwrap();
                 console.log('uploadResponse', JSON.stringify(uploadResponse));
 
-                // setImage(uploadResponse?.response);
+                setImage(uploadResponse?.response[0]);
                 if (uploadResponse?.status === 200) {
                     if (uploadType === 'propertyImage') {
-                        setPropertyImage(uploadResponse?.response);
+                        setPropertyImage(uploadResponse?.response?.[0]);
                     } else if (uploadType === 'propertyLogo') {
-                        setImage(uploadResponse?.response);
+                        setImage(uploadResponse?.response[0]);
                     }
                     else if (uploadType === 'propertyVideo') {
-                        setPropertyVideo(uploadResponse?.response);
+                        setPropertyVideo(uploadResponse?.response[0]);
                         setVideoLoading(false)
                     }
                     ToastAndroid.show(`${uploadType} uploaded successfully!`, ToastAndroid.SHORT);
@@ -448,27 +449,13 @@ const Createproperty = ({ route }: any) => {
             console.log('No image selected');
         }
     };
-
-
-    const dropDownData = [
-        { label: 'Three Sharing', value: '1' },
-        { label: 'Two Sharing', value: '2' },
-        { label: 'Five Sharing', value: '3' },
-
-    ];
-
-    const foodMenu = [
-        { label: 'Veg1', value: '1' },
-        { label: 'Ve2', value: '2' },
-        { label: 'Veg3', value: '3' },
-
-    ];
-
     const [checkboxOptions, setCheckboxOptions] = useState([
         { label: 'Wi-fi', value: 'Wi-fi' },
         { label: 'Parking', value: 'Parking' },
         { label: 'AC', value: 'AC' },
         { label: 'Non-AC', value: 'Non-AC' },
+        { label: 'Gym', value: 'Gym' },
+        { label: 'Pool', value: 'Pool' },
     ]);
 
     const [newAmenity, setNewAmenity] = useState('');
@@ -477,38 +464,42 @@ const Createproperty = ({ route }: any) => {
     const [showAmenitiesInput, setShowAmenitiesInput] = useState(false);
     const [selectedSharingTypes, setSelectedSharingTypes] = useState<string[]>([]);
 
-    const allAmenities = [
-        { amenity: 'Wi-fi', id: 1 },
-        { amenity: 'Parking', id: 2 },
-        { amenity: 'AC', id: 3 },
-        { amenity: 'Non-AC', id: 4 },
-    ]
+    // const [allAmenities] = [
+    //     { amenity: 'Wi-fi', id: 1 },
+    //     { amenity: 'Parking', id: 2 },
+    //     { amenity: 'AC', id: 3 },
+    //     { amenity: 'Non-AC', id: 4 },
+    // ]
 
-    useEffect(() => {
-        if (amenitiesList?.length === 0) {
-            setAmenitiesList(allAmenities);
-        }
-    }, []);
+    // useEffect(() => {
+    //     if (amenitiesList?.length === 0) {
+    //         setAmenitiesList(allAmenities);
+    //     }
+    // }, []);
 
 
     const handleAddOrToggleAmenity = () => {
         if (showAmenitiesInput && newAmenity.trim()) {
-            // Check if the new amenity already exists (case insensitive comparison)
-            const isDuplicate = amenitiesList.some(
-                (item) => item.amenity.toLowerCase() === newAmenity.toLowerCase()
+            const isDuplicate = amenitiesList?.some(
+                (item) => item?.amenity.toLowerCase() === newAmenity?.toLowerCase()
             );
             if (!isDuplicate) {
-                // Add the new amenity to the list with a unique ID
-                const newAmenityId = Date.now(); // Unique id based on timestamp
+                const newAmenityId = Date.now();
                 setAmenitiesList((prevList) => [
                     ...prevList,
                     { amenity: newAmenity, id: newAmenityId },
                 ]);
+                setCheckboxOptions((prevList) => [
+                    ...prevList,
+                    { label: newAmenity, value: newAmenityId },
+                ]);
+                console.log("insied if", newAmenity);
             }
-            setNewAmenity(''); // Reset the input field after adding
-            setShowAmenitiesInput(false); // Hide the input field after adding
+
+            setNewAmenity('');
+            setShowAmenitiesInput(false);
         } else {
-            setShowAmenitiesInput(true); // Show input field if it's not visible
+            setShowAmenitiesInput(true);
         }
     };
 
@@ -645,7 +636,7 @@ const Createproperty = ({ route }: any) => {
                     text1: 'Please upload property image!',
                 });
                 return;
-            } 
+            }
             // else if (!propertyVideo) {
             //     Toast.show({
             //         type: 'error',
@@ -672,9 +663,6 @@ const Createproperty = ({ route }: any) => {
                 });
                 return;
             }
-
-            console.log("locationnnnnnn", JSON.stringify(location));
-
 
             const propertyDetail = {
                 property_logo: image,
@@ -1144,10 +1132,10 @@ const Createproperty = ({ route }: any) => {
                     <View>
                         <View style={{ flexDirection: "row", alignItems: "center", marginTop: 5 }}>
                             <Text style={styles.Owner}>Add Amenities</Text>
-                            {/* <TouchableOpacity style={{ marginLeft: "auto", marginRight: 20 }}
+                            <TouchableOpacity style={{ marginLeft: "auto", marginRight: 20 }}
                                 onPress={handleAddOrToggleAmenity}>
                                 <Text style={[styles.add, { color: '#0094FD' }]}>{showAmenitiesInput ? "Add Amenity" : "+ Add More"}</Text>
-                            </TouchableOpacity> */}
+                            </TouchableOpacity>
                         </View>
                     </View>
 
@@ -1156,7 +1144,7 @@ const Createproperty = ({ route }: any) => {
                             value={newAmenity}
                             onChangeText={setNewAmenity}
                             placeholder="Enter new amenity"
-                            style={styles.input}
+                            style={{width:'80%',padding:10,borderColor:Color.black,borderWidth:0.8,borderRadius:10}}
                         />
                     )}
 
@@ -1185,7 +1173,7 @@ const Createproperty = ({ route }: any) => {
                     <View>
                         <Text style={styles.Owner}>Lock in Period</Text>
                         <TInput
-                            placeholder='Lock in Period'
+                            placeholder='Lock in Period (Months)'
                             marginTop={5}
                             value={lockInPeriod}
                             onChangeText={(text) => setLockInPeriod(text)}
@@ -1337,8 +1325,9 @@ const Createproperty = ({ route }: any) => {
                         </View>
 
                         <View style={[styles.logoContainer, { marginTop: 10 }]}>
-                            <View style={{ marginVertical: propertyImage ? 0 : 15, alignSelf: "center" }}>
+                            <View style={{ marginVertical: 15, alignSelf: "center" }}>
                                 {propertyImage ?
+
                                     <Image
                                         style={styles.uploadImgNew}
                                         source={{ uri: propertyImage }}
@@ -1352,9 +1341,8 @@ const Createproperty = ({ route }: any) => {
                                         <View style={{ marginVertical: 10 }}>
                                             <Text style={styles.uploadTxt}>Upload Image</Text>
                                         </View>
-                                    </>}
-                                {/* } */}
-
+                                    </>
+                                }
 
                             </View>
                         </View>
@@ -1369,13 +1357,13 @@ const Createproperty = ({ route }: any) => {
                         >
 
                             <View style={{ marginVertical: propertyVideo ? 0 : 15, alignSelf: "center" }}>
-                                {/* If video is still uploading */}
+
                                 {videoLoading ? (
                                     <View>
                                         <ActivityIndicator size={'large'} color={Color.primary} />
                                     </View>
                                 ) : propertyVideo ? (
-                                    // Once video is uploaded, show the video
+
                                     <View style={{ borderRadius: 10, overflow: "hidden" }}>
                                         <Video
                                             source={{ uri: propertyVideo }}
@@ -1435,7 +1423,6 @@ const Createproperty = ({ route }: any) => {
                                 ) : (
                                     <TouchableOpacity
                                         onPress={handleFileSelection}
-                                    // onPress={() => setModalVisible(!modalVisible)}
                                     > <Image
                                             style={styles.uploadImg}
                                             source={Img.upload}
