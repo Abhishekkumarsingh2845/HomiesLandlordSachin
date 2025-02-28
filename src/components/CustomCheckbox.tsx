@@ -16,9 +16,10 @@ interface CustomCheckboxProps {
   fliteredAminities: string[]
 }
 
-const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, type, fliteredAminities }) => {
+const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange,fliteredAminities }) => {
   const [selectedValues, setSelectedValues] = useState<string[]>(fliteredAminities || []);
 
+console.log("fliteredAminities",fliteredAminities);
 
   useEffect(() => {
     if (fliteredAminities?.length > 0) {

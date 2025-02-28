@@ -60,7 +60,6 @@ const Createproperty = ({ route }: any) => {
     const [sharingData, setSharingData] = useState([]);
     const [newSharingType, setNewSharingType] = useState('');
     const [showInput, setShowInput] = useState(false);
-    console.log("propertyImage", propertyImage);
 
 
     const toggleVisibility = (id) => {
@@ -72,11 +71,6 @@ const Createproperty = ({ route }: any) => {
     };
     const [loader, setLoader] = useState(false);
     console.log("propertyData", propertyData);
-    //location.coordinates[0]
-
-    console.log("sharingData", sharingData);
-
-
     useEffect(() => {
         // console.log("type::", type)
         if (type === 'edit') {
@@ -112,6 +106,11 @@ const Createproperty = ({ route }: any) => {
                 visible: false
             }));
             setSharingData(formattedSharingData);
+
+            // setCheckboxOptions((prevList) => [
+            //     ...prevList,
+            //     { label: newAmenity, value: propertyData?.availableAmenities},
+            // ]);
         } else {
             setImage('');
             setOwnerName('');
@@ -338,7 +337,7 @@ const Createproperty = ({ route }: any) => {
     };
 
 
-    const [selectedFile, setSelectedFile] = useState([]);
+    const [selectedFile, setSelectedFile] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
 
     const handleFileSelection = async () => {
@@ -480,20 +479,14 @@ const Createproperty = ({ route }: any) => {
 
     const handleAddOrToggleAmenity = () => {
         if (showAmenitiesInput && newAmenity.trim()) {
-            const isDuplicate = amenitiesList?.some(
-                (item) => item?.amenity.toLowerCase() === newAmenity?.toLowerCase()
+            const isDuplicate = checkboxOptions?.some(
+                (item) => item?.label?.toLowerCase() === newAmenity?.toLowerCase()
             );
             if (!isDuplicate) {
-                const newAmenityId = Date.now();
-                setAmenitiesList((prevList) => [
-                    ...prevList,
-                    { amenity: newAmenity, id: newAmenityId },
-                ]);
                 setCheckboxOptions((prevList) => [
                     ...prevList,
-                    { label: newAmenity, value: newAmenityId },
+                    { label: newAmenity, value: newAmenity },
                 ]);
-                console.log("insied if", newAmenity);
             }
 
             setNewAmenity('');
@@ -588,7 +581,7 @@ const Createproperty = ({ route }: any) => {
                     text1: 'Please enter building name!',
                 });
                 return;
-            } else if (amenitiesList.length === 0) {
+            } else if (checkboxSelections?.selectedValues?.length === 0) {
                 Toast.show({
                     type: 'error',
                     text1: 'Please select amenities!',
@@ -637,13 +630,6 @@ const Createproperty = ({ route }: any) => {
                 });
                 return;
             }
-            // else if (!propertyVideo) {
-            //     Toast.show({
-            //         type: 'error',
-            //         text1: 'Please upload property video!',
-            //     });
-            //     return;
-            // } 
             else if (!selectedFile) {
                 Toast.show({
                     type: 'error',
@@ -688,7 +674,7 @@ const Createproperty = ({ route }: any) => {
                 food_menu: selectedFoodOption,
                 property_images: [propertyImage],
                 property_videos: [propertyVideo],
-                uploaded_documents: [selectedFile],
+                uploaded_documents: selectedFile,
                 description: desc,
                 near_by_places: nearbyPlaces,
             };
@@ -789,7 +775,6 @@ const Createproperty = ({ route }: any) => {
         }
 
     }
-
 
     const removePlace = (index: any) => {
         setNearbyPlaces((prevPlaces) => prevPlaces.filter((_, i) => i !== index));
@@ -1016,7 +1001,7 @@ const Createproperty = ({ route }: any) => {
                         ItemSeparatorComponent={() => <View style={{ marginBottom: 10 }} />}
                         data={sharingData}
                         renderItem={({ item }) => {
-                            console.log("edit>>", item);
+                            // console.log("edit>>", item);
 
                             return (
                                 <View key={item?._id}>
@@ -1144,7 +1129,7 @@ const Createproperty = ({ route }: any) => {
                             value={newAmenity}
                             onChangeText={setNewAmenity}
                             placeholder="Enter new amenity"
-                            style={{width:'80%',padding:10,borderColor:Color.black,borderWidth:0.8,borderRadius:10}}
+                            style={{ width: '80%', padding: 10, borderColor: Color.black, borderWidth: 0.8, borderRadius: 10 }}
                         />
                     )}
 
