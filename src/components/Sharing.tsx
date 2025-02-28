@@ -4,28 +4,30 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { FontText } from '../utils/CustomFont';
 import { Color } from '../utils/colors';
 
-type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing';
+type SharingType = 'Double Sharing' | 'Three Sharing' | 'Five Sharing' | 'One Sharing' 
 
 interface SharingProps {
   sharingData: any;
 }
 
+
 const Sharing: React.FC<SharingProps> = ({ sharingData }) => {
-  const [selectedSharing, setSelectedSharing] = useState<SharingType>('Double Sharing');
+  const [selectedSharing, setSelectedSharing] = useState<SharingType>('');
   const [sharingOptions, setSharingOptions] = useState<any[]>([]);
 
   useEffect(() => {
     // Set the sharing options data from API response
     setSharingOptions(sharingData?.sharing || []);
   }, [sharingData]);
+  
 
   const handleSharingSelection = (sharingType: SharingType): void => {
     setSelectedSharing(sharingType);
   };
 
   const renderSharingDetails = (sharingType: SharingType) => {
-    const selectedOption = sharingOptions.find(
-      (option) => option.sharingType === sharingType
+    const selectedOption = selectedSharing?.length === 0 ? sharingOptions[0] : sharingOptions.find(
+      (option) => option.sharingType === selectedSharing
     );
     if (!selectedOption) return null;
 
@@ -38,10 +40,10 @@ const Sharing: React.FC<SharingProps> = ({ sharingData }) => {
 
     const yearlyRent = {
       AC: selectedOption.details?.find(d => d.roomType === 'AC' && d.periodType === 'Yearly')?.amount || 0,
-      nonAC: selectedOption.details?.find(d => d.roomType === 'Non AC' && d.periodType === 'Yearly')?.amount || 0
+    nonAC: selectedOption.details?.find(d => d.roomType === 'Non AC' && d.periodType === 'Yearly')?.amount || 0
     };
 
-    return (
+    return (  
       <View style={styles.rentcontainer}>
         <View style={styles.rentpercontainer}>
           <View style={styles.bedsharingcontainer}>
@@ -54,7 +56,7 @@ const Sharing: React.FC<SharingProps> = ({ sharingData }) => {
                 <Text
                   style={[
                     styles.sharingtxtstyle,
-                    selectedSharing === option?.sharingType ? styles.selectedtxt : styles.unselectedTxt,
+                    selectedOption.sharingType === option?.sharingType ? styles.selectedtxt : styles.unselectedTxt,
                   ]}
                 >
                   {option.sharingType}

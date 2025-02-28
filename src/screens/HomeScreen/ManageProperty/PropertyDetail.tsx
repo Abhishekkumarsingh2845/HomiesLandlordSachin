@@ -30,7 +30,7 @@ import { deviceHeight } from '../../../utils/utli';
 import RentedCard from '../../../components/RentedCard';
 import SubCard from '../../../components/SubCard';
 import { useDispatch, useSelector } from 'react-redux';
-import { getNearByProperty, likeProperty, propertydelete, propertyDetails } from '../../../redux/CreateProperty.slice';
+import { getNearByProperty, likeProperty, propertyDetails, propertySubLanlord } from '../../../redux/CreateProperty.slice';
 import { AppDispatch, RootState } from '../../../redux/store';
 import Toast from 'react-native-toast-message';
 import VideoView from '../../../components/VideoView';
@@ -53,11 +53,11 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     const navigation = useNavigation();
     const [PropertyData, setPropertyData] = useState();
     const isFocus = useIsFocused();
-    
+
     const getSubLandLord = useSelector(
         (state: RootState) => state.user.subLandLord
     );
-
+    const [sublanlord, setSublanlord] = useState([]);
 
     const insets = useSafeAreaInsets();
     const dispatch = useDispatch<AppDispatch>();
@@ -75,7 +75,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     }
     const { propertyDetail } = route.params || PropertyData;
     const videoUrl = propertyDetail?.property_videos?.[0] ?? '';
-    // console.log("propertyDetail", JSON.stringify(propertyDetail));
+    console.log("propertyDetail", propertyDetail);
 
 
     const landlordLikeProperty = async () => {
@@ -107,9 +107,9 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     }
 
     React.useEffect(() => {
-
         if (isFocus) {
             requestLocationPermission();
+            getpropertySublanlord();
         }
     }, [isFocus]);
 
@@ -156,8 +156,6 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
             (error) => Alert.alert('GetCurrentPosition Error', JSON.stringify(error)),
             { enableHighAccuracy: true }
         );
-
-
     };
 
     const getNBProperty = async ({ latitude, longitude }: any) => {
@@ -178,21 +176,15 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         }
     };
 
-    const deleteSublanlrd = async () => {
-        try {
-            // Check if propertyAccess exists and is not empty
-            if (getSubLandLord?.propertyAccess && getSubLandLord.propertyAccess.length > 0) {
-                const response = await dispatch(propertydelete({
-                    subLandLordId: getSubLandLord.propertyAccess[0]?.subLandLordId
-                })).unwrap();
-                console.log("response >>", JSON.stringify(response));
-            } else {
-                console.log("No property access available for this subLandLord.");
-            }
-        } catch (error) {
-            console.log("Error deleting subLandLord: ", error);
+    const getpropertySublanlord = async () => {
+        const res = await dispatch(propertySubLanlord({
+            propertyId: propertyDetail?._id,
         }
-    }
+
+        )).unwrap();
+        console.log("inside getpropertySublanlord", res);
+        setSublanlord(res?.response?.data)
+    };
 
 
     return (
@@ -300,25 +292,16 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                     }
 
 
-                    {getSubLandLord && <View style={{ flexDirection: "row", alignItems: "center", width: "100%", justifyContent: "space-between", alignSelf: "center", marginTop: 20 }}>
+                    {sublanlord?.length > 0 && <View style={{ flexDirection: "row", alignItems: "center", width: "100%", justifyContent: "space-between", alignSelf: "center", marginTop: 20 }}>
                         <View>
                             <Text style={styles.overView}>Sub Landlord Details</Text>
                         </View>
-                        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto" }}
-                            onPress={deleteSublanlrd}
-                        >
-
-                            <Image
-                                source={Img.deleteImg}
-                                style={styles.collapseImg}
-                            />
-                        </TouchableOpacity>
                     </View>}
-                    {getSubLandLord && <SubCard getSubLandLord={getSubLandLord} />}
-                    {getSubLandLord && <View style={{ marginBottom: 20 }} />}
+                    {sublanlord?.length > 0 && <SubCard getSubLandLord={sublanlord} propertyDetail={propertyDetail} />}
+                    {sublanlord?.length > 0 && <View style={{ marginBottom: 20 }} />}
 
                 </View>
-                {!getSubLandLord && <View>
+                <View>
                     <PrimaryBtn
                         txt={'Add Sub Landlord'}
                         clr={Color.white}
@@ -330,7 +313,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         // destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
                         onPress={handlePress}
                     />
-                </View>}
+                </View>
 
             </ScrollView>
         </View>

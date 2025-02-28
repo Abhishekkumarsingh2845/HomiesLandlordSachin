@@ -32,7 +32,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
       onPress={() => navigation.navigate('PaymentHomeForm')}>
       <View style={styles.imgcontainer}>
         <View style={styles.largehosteimgstyle}>
-          <Image source={info?.property_images ? {uri : info?.property_images[0]} : Img.hstdetail} style={styles.hstdetailstyle} />
+          <Image source={info?.property_images ? { uri: info?.property_images[0] } : Img.hstdetail} style={styles.hstdetailstyle} />
         </View>
 
         {/* <View style={styles.subimagecontainer}>
@@ -51,10 +51,13 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
       </View>
       <View style={styles.idcontainer}>
         <View style={styles.id}>
-          <Text style={styles.idtxt}>ID : {info?.property_id}</Text>
-          {info?.address && <Text style={styles.hostelnametxt}>
-            {info?.address}
-          </Text>}
+          <View style={{ width: "80%" }}>
+            <Text style={styles.idtxt}>ID : {info?.property_id}</Text>
+            {info?.address && <Text style={[styles.hostelnametxt]}>
+              {info?.address}
+            </Text>}
+          </View>
+
         </View>
         <Image source={{ uri: info?.property_logo }} style={styles.hostellogoiconstyle} />
       </View>
@@ -140,12 +143,12 @@ const styles = StyleSheet.create({
   subcontainer: {
     paddingHorizontal: 20,
   },
-  largehosteimgstyle: {marginBottom:10},
+  largehosteimgstyle: { marginBottom: 10 },
   hstdetailstyle: {
     width: deviceWidth * 0.8,
     height: deviceWidth * 0.4,
     resizeMode: 'cover',
-    borderRadius:10
+    borderRadius: 10
   },
 
   morehosteliconstyle: {
@@ -176,7 +179,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     resizeMode: 'cover',
-    borderRadius:10
+    borderRadius: 10
   },
   persondetailcontainer: {
     flexDirection: 'row',

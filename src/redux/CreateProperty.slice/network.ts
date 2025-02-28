@@ -177,3 +177,22 @@ export const deleteSubLandLord = async (body: any): Promise<ServiceResponse<user
         return catchHandling(error);
     }
 }
+
+//get sublanlord 
+export const getSubLandLord = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    // console.log("body inside deleteSubLandLord", JSON.stringify(body?.propertyId));
+
+    try {
+        const response = await Endpoint.get(`getMyPropertySubLandLord?propertyId=${body?.propertyId}`);
+        // console.log('inside deleteSubLandLord', JSON.stringify(response));
+
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in updateLandLordProperty');
+        return catchHandling(error);
+    }
+}

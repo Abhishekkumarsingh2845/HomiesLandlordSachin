@@ -65,13 +65,16 @@ const Createproperty = ({ route }: any) => {
     const toggleVisibility = (id) => {
         setSharingData(prevData =>
             prevData.map(item =>
-                item.id === id ? { ...item, visible: !item.visible } : item
+                item._id === id ? { ...item, visible: !item.visible } : item
             )
         );
     };
     const [loader, setLoader] = useState(false);
     console.log("propertyData", propertyData);
-//location.coordinates[0]
+    //location.coordinates[0]
+
+    console.log("sharingData", sharingData);
+
 
     useEffect(() => {
         // console.log("type::", type)
@@ -94,7 +97,7 @@ const Createproperty = ({ route }: any) => {
             setPropertyImage(propertyData?.property_images[0] || null);
             setPropertyVideo(propertyData?.property_videos[0] || null);
             setSelectedFile(propertyData?.uploaded_documents[0] || null);
-            setSharingData(propertyData?.sharing[0] || null);
+            // setSharingData(propertyData?.sharing[0] || null);
             setLocation({
                 type: 'Point',
                 coordinates: [
@@ -134,7 +137,6 @@ const Createproperty = ({ route }: any) => {
     }, [propertyData, type])
 
     const hdPropertyData = async () => {
-        console.log("inside 127");
         const response = await dispatch(landlordProperty()).unwrap();
         // console.log("response in 59", JSON.stringify(response));
 
@@ -152,8 +154,8 @@ const Createproperty = ({ route }: any) => {
     const addSharingTab = () => {
         if (newSharingType && !sharingData.some(item => item.type === newSharingType)) {
             const newSharing = {
-                id: Date.now(),
-                type: newSharingType,
+                _id: Date.now(),
+                sharingType: newSharingType,
                 visible: false,
                 monthly: { withAC: '', withoutAC: '', deposit: '' },
                 yearly: { withAC: '', withoutAC: '' },
@@ -192,7 +194,7 @@ const Createproperty = ({ route }: any) => {
     const handleInputChange = (id: number, period: string, type: string, value: string) => {
         setSharingData(prev =>
             prev.map(item =>
-                item.id === id
+                item._id === id
                     ? { ...item, [period]: { ...item[period], [type]: value } }
                     : item
             )
@@ -201,8 +203,10 @@ const Createproperty = ({ route }: any) => {
 
     const formatSharingData = () => {
         return sharingData.map(item => {
+            console.log("inside iteemm", item);
+
             return {
-                sharingType: item.type,
+                sharingType: item.sharingType,
                 details: [
                     {
                         roomType: 'AC',
@@ -234,7 +238,7 @@ const Createproperty = ({ route }: any) => {
 
 
     const deleteSharingTab = (id) => {
-        setSharingData(prevData => prevData.filter(item => item.id !== id));
+        setSharingData(prevData => prevData.filter(item => item._id !== id));
     };
 
     const handleOptionChange = (option: string) => {
@@ -530,7 +534,7 @@ const Createproperty = ({ route }: any) => {
             ref.current?.setAddressText(propertyData?.address);
         }
 
-    }, [type]);
+    }, [propertyData]);
 
     const openFile = async () => {
         const url = selectedFile;
@@ -550,7 +554,6 @@ const Createproperty = ({ route }: any) => {
 
 
     const hdSubmit = async () => {
-        console.log("inside hdsubmit");
         try {
             if (!image) {
                 Toast.show({
@@ -642,13 +645,15 @@ const Createproperty = ({ route }: any) => {
                     text1: 'Please upload property image!',
                 });
                 return;
-            } else if (!propertyVideo) {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Please upload property video!',
-                });
-                return;
-            } else if (!selectedFile) {
+            } 
+            // else if (!propertyVideo) {
+            //     Toast.show({
+            //         type: 'error',
+            //         text1: 'Please upload property video!',
+            //     });
+            //     return;
+            // } 
+            else if (!selectedFile) {
                 Toast.show({
                     type: 'error',
                     text1: 'Please upload property documents!',
@@ -744,7 +749,8 @@ const Createproperty = ({ route }: any) => {
             address: address,
             location: {
                 type: 'Point',
-                coordinates: [location?.lng, location?.lat],
+                coordinates: [location?.lng || propertyData?.location?.coordinates?.[0]
+                    , location?.lat || propertyData?.location?.coordinates?.[1]],
             },
             availableFor: selectedOption,
             building: building,
@@ -780,7 +786,7 @@ const Createproperty = ({ route }: any) => {
                 });
                 hdPropertyData();
             } else {
-                console.error("inside error", response?.payload?.message);
+                console.error("inside error", response?.payload);
 
                 Toast.show({
                     type: 'error',
@@ -800,6 +806,33 @@ const Createproperty = ({ route }: any) => {
     const removePlace = (index: any) => {
         setNearbyPlaces((prevPlaces) => prevPlaces.filter((_, i) => i !== index));
     }
+
+    useEffect(() => {
+        if (type === 'edit' && propertyData) {
+            const updatedSharingData = propertyData.sharing.map((item) => {
+                const monthlyAC = item.details?.find(d => d.roomType === "AC" && d.periodType === "Monthly")?.amount || '';
+                const monthlyNonAC = item.details?.find(d => d.roomType === "Non AC" && d.periodType === "Monthly")?.amount || '';
+                const monthlyDeposit = item.details?.find(d => d.periodType === "Monthly")?.depositAmount || '';
+
+                const yearlyAC = item.details?.find(d => d.roomType === "AC" && d.periodType === "Yearly")?.amount || '';
+                const yearlyNonAC = item.details?.find(d => d.roomType === "Non AC" && d.periodType === "Yearly")?.amount || '';
+
+                return {
+                    ...item,
+                    monthly: {
+                        withAC: monthlyAC,
+                        withoutAC: monthlyNonAC,
+                        deposit: monthlyDeposit
+                    },
+                    yearly: {
+                        withAC: yearlyAC,
+                        withoutAC: yearlyNonAC
+                    }
+                };
+            });
+            setSharingData(updatedSharingData);
+        }
+    }, [type, propertyData]);
 
     return (
         <View style={styles.container}>
@@ -995,28 +1028,23 @@ const Createproperty = ({ route }: any) => {
                         ItemSeparatorComponent={() => <View style={{ marginBottom: 10 }} />}
                         data={sharingData}
                         renderItem={({ item }) => {
-                            // console.log("itemmm", JSON.stringify(item));
-                            const monthlyAC = item?.details?.find(d => d.roomType === "AC" && d?.periodType === "Monthly")?.amount || "";
-                            const monthlyNonAC = item?.details?.find(d => d.roomType === "Non AC" && d?.periodType === "Monthly")?.amount || "";
-                            const monthlyDeposit = item?.details?.find(d => d.periodType === "Monthly")?.depositAmount || "";
+                            console.log("edit>>", item);
 
-                            const yearlyAC = item?.details?.find(d => d.roomType === "AC" && d?.periodType === "Yearly")?.amount || "";
-                            const yearlyNonAC = item?.details?.find(d => d.roomType === "Non AC" && d?.periodType === "Yearly")?.amount || "";
                             return (
-                                <View key={item?.id}>
+                                <View key={item?._id}>
                                     <TouchableOpacity
                                         style={styles.content}
-                                        onPress={() => toggleVisibility(item.id)}>
-                                        <Text style={styles.nonAc}>{item?.sharingType || item.type}</Text>
+                                        onPress={() => toggleVisibility(item._id)}>
+                                        <Text style={styles.nonAc}>{item.sharingType}</Text>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' }}>
                                             <Image
                                                 source={Img.rytArrow}
-                                                style={[styles.rytArrow, { transform: [{ rotate: item.visible ? '90deg' : '270deg' }], marginRight: 20 }]}
+                                                style={[styles.rytArrow, { transform: [{ rotate: item?.visible ? '90deg' : '270deg' }], marginRight: 20 }]}
                                             />
                                         </View>
                                         {!item.visible && (
                                             <View>
-                                                <TouchableOpacity onPress={() => deleteSharingTab(item.id)}>
+                                                <TouchableOpacity onPress={() => deleteSharingTab(item._id)}>
                                                     <Image source={Img.dlt} style={styles.deleteImg} />
                                                 </TouchableOpacity>
                                             </View>
@@ -1035,8 +1063,8 @@ const Createproperty = ({ route }: any) => {
                                                         <TextInput
                                                             style={styles.input}
                                                             keyboardType={'number-pad'}
-                                                            value={type === 'edit' ? monthlyAC : item?.monthly?.withAC}
-                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'withAC', text)}
+                                                            value={item?.monthly?.withAC}
+                                                            onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withAC', text)}
                                                         />
                                                     </View>
 
@@ -1049,8 +1077,8 @@ const Createproperty = ({ route }: any) => {
                                                         <TextInput
                                                             style={styles.input}
                                                             keyboardType={'number-pad'}
-                                                            value={type === 'edit' ? monthlyNonAC : item?.monthly?.withoutAC}
-                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'withoutAC', text)}
+                                                            value={item?.monthly?.withoutAC}
+                                                            onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withoutAC', text)}
                                                         />
                                                     </View>
 
@@ -1064,8 +1092,8 @@ const Createproperty = ({ route }: any) => {
                                                         <TextInput
                                                             style={styles.input}
                                                             keyboardType={'number-pad'}
-                                                            value={type === 'edit' ? monthlyDeposit : item?.monthly?.deposit}
-                                                            onChangeText={(text) => handleInputChange(item?.id, 'monthly', 'deposit', text)}
+                                                            value={item?.monthly?.deposit}
+                                                            onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'deposit', text)}
                                                         />
                                                     </View>
 
@@ -1081,8 +1109,8 @@ const Createproperty = ({ route }: any) => {
                                                         <TextInput
                                                             style={styles.input}
                                                             keyboardType={'number-pad'}
-                                                            value={type === 'edit' ? yearlyAC : item?.yearly?.withAC}
-                                                            onChangeText={(text) => handleInputChange(item?.id, 'yearly', 'withAC', text)}
+                                                            value={item?.yearly?.withAC}
+                                                            onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withAC', text)}
                                                         />
                                                     </View>
 
@@ -1095,8 +1123,8 @@ const Createproperty = ({ route }: any) => {
                                                         <TextInput
                                                             style={styles.input}
                                                             keyboardType={'number-pad'}
-                                                            value={type === 'edit' ? yearlyNonAC : item?.yearly?.withoutAC}
-                                                            onChangeText={(text) => handleInputChange(item?.id, 'yearly', 'withoutAC', text)}
+                                                            value={item?.yearly?.withoutAC}
+                                                            onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withoutAC', text)}
                                                         />
                                                     </View>
 

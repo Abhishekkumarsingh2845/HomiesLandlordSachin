@@ -21,6 +21,7 @@ import { AppDispatch, RootState } from '../redux/store';
 import { getProfile } from '../redux/profile.slice';
 import { deviceWidth } from '../utils/utli';
 import { resetUploadedImageUrl } from '../redux/complaint.slice';
+import { FocusAwareStatusBar } from '../utils/FocusAwareStatusBar';
 
 const DrawerContent = () => {
   const navigation = useNavigation();

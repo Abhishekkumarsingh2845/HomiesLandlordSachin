@@ -65,6 +65,7 @@ const UserManagement = () => {
           navigation.navigate('HomeNavigator', {
             screen: 'PropertyUser',
             params: {
+              isFromUserManagement : true,
               propertyId: item?._id,
               ownerName: item?.owner_name,
               ownerEmail: item?.owner_email,

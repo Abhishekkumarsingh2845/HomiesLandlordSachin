@@ -128,32 +128,6 @@ const MyProfile = () => {
 
   };
 
-  // const chooseImageFromGallery = async () => {
-  //   const result = await launchImageLibrary({ mediaType: 'photo' }); // 'photo' ensures we pick images, not videos
-
-  //   // Check if the user picked an image
-  //   if (result.didCancel) {
-  //     console.log('User cancelled image picker');
-  //     return;
-  //   }
-
-  //   // Check for any error
-  //   if (result.errorCode) {
-  //     console.log('Image Picker Error: ', result.errorMessage);
-  //     return;
-  //   }
-
-  //   // If an image is selected, handle it
-  //   if (result.assets && result.assets.length > 0) {
-  //     const selectedImage = result.assets[0];
-  //     setImage(selectedImage); // update the state with the image
-  //     console.log('Gallery Image: ', selectedImage.uri);
-
-  //     // Upload the selected image if necessary
-  //     handleImageUpload(selectedImage);
-  //   }
-  // };
-
 
   const handleImageUpload = async (image: any) => {
 

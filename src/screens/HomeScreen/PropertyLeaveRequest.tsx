@@ -68,7 +68,7 @@ const PropertyLeaveRequest = ({route}) => {
 
   const handleAccept = async () => {
     try {
-      const response = await updateUserLeaveRequest(leaveId, 'approved');
+      const response = await updateUserLeaveRequest(leaveId, 'accepted');
 
       if (response.status === 200) {
         navigation.navigate('HomeNavigator', {

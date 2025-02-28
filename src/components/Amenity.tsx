@@ -8,11 +8,13 @@ interface AmenityProps {
   txt: string[];
   mrgnleft?: number;
   icon: React.ReactElement;
+  isFromUserManagement: boolean
 }
 
-const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon }) => {
-
+const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserManagement }) => {
+  const amenityList = Array.isArray(txt) ? txt : [];
   return (
+
     // <TouchableOpacity style={[styles.container, { marginLeft: mrgnleft }]}>
     //   {icon}
     //   <Text style={styles.amenitytxt}>{txt}</Text>
@@ -20,27 +22,32 @@ const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon }) => {
 
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={styles.container}>
-        {txt.map((amenity, index) => {
-          // Default icon
-          let amenityIcon = <Icon name="check-circle" size={20} color="#0080ff" />;
+        {amenityList.length > 0 ? (
+          amenityList.map((amenity, index) => {
+            // Default icon
+            let amenityIcon = <Icon name="check-circle" size={20} color="#0080ff" />;
 
-          // Customize icon based on the amenity
-          if (amenity === "Wi-fi") {
-            amenityIcon = <Icon name="wifi" size={20} color="#000" />;
-          } else if (amenity === "Parking") {
-            amenityIcon = <Icon name="car" size={20} color="#000" />;
-          }
+            // Customize icon based on the amenity
+            if (amenity === "Wi-fi") {
+              amenityIcon = <Icon name="wifi" size={20} color="#000" />;
+            } else if (amenity === "Parking") {
+              amenityIcon = <Icon name="car" size={20} color="#000" />;
+            }
 
-          return (
-            // Individual card for each amenity
-            <View key={index} style={[styles.card, { marginLeft: index === 0 ? 10 : 15 }]}>
-              {amenityIcon}
-              <Text style={styles.amenitytxt}>{amenity}</Text>
-            </View>
-          );
-        })}
+            return (
+              <View key={index} style={[styles.card, { marginLeft: index === 0 ? 10 : 15 }]}>
+                {amenityIcon}
+                <Text style={styles.amenitytxt}>{amenity}</Text>
+              </View>
+            );
+          })
+        ) : (
+          // Fallback content if 'txt' is not an array or empty
+          <Text style={styles.amenitytxt}>No amenities available</Text>
+        )}
       </View>
     </ScrollView>
+
   );
 };
 
@@ -48,8 +55,8 @@ export default Amenity;
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row", 
-    marginBottom:5
+    flexDirection: "row",
+    marginBottom: 5
   },
   card: {
     // flexDirection: "row",

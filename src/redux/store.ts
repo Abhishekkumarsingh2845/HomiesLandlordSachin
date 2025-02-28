@@ -8,7 +8,7 @@ import ProfileSlice from "../redux/profile.slice/index"
 import staticContent from '../redux/static.slice'
 import complaintSlice from '../redux/complaint.slice';
 import foodSlice from '../redux/food.slice';  
-
+import CreatePropertySlice from '../redux/CreateProperty.slice'
 
 const RootReducers = combineReducers({
   user: UserSlice,

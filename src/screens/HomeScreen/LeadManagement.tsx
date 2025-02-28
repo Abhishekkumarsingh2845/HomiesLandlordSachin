@@ -65,7 +65,7 @@ const LeadManagement = () => {
                   <Text style={styles.name}>{item?.userDetails?.name}</Text>
                 </View>
                 <View style={{marginLeft: 'auto'}}>
-                  {/* <Image source={Img.heart} style={styles.image} /> */}
+                  <Image source={Img.heart} style={styles.image} />
                 </View>
               </View>
               <View
@@ -154,6 +154,10 @@ const LeadManagement = () => {
         <Text>Loading...</Text>
       ) : error ? (
         <Text>{error}</Text>
+      ) : leadRequests.length === 0 ? (
+        <View style={styles.noDataContainer}>
+          <Text style={styles.noDataText}>No Data Found</Text>
+        </View>
       ) : (
         <FlatList
           contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
@@ -250,5 +254,16 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontFamily: FontText.medium,
     color: Color.plctxtinpt,
+  },
+  noDataContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  noDataText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: Color.black,
   },
 });

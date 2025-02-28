@@ -40,7 +40,7 @@ import {Dropdown} from 'react-native-element-dropdown';
 import Animated, {SlideInLeft} from 'react-native-reanimated';
 
 const intialState = {
-  id:'',
+  id: '',
   fullName: '',
   phoneNumber: '',
   email: '',
@@ -56,12 +56,41 @@ const intialState = {
   propertyes: '',
   nearbyPlaces: '',
   address: '',
-  landLordId:''
+  landLordId: '',
+  property_images: '',
+  amenities:''
 };
-const foodMenu = [
-  {label: 'Veg1', value: '1'},
-  {label: 'Ve2', value: '2'},
-  {label: 'Veg3', value: '3'},
+const allAmenities = [
+  {
+    name: 'Wi-fi',
+    txt: 'Wifi',
+    icon: <Wifi name="wifi" size={16} color={'black'} />,
+  },
+  {
+    name: 'Parking',
+    txt: 'Parking',
+    icon: (
+      <Image
+        source={Img.parkingicon}
+        style={{ width: 25, height: 20, resizeMode: 'contain' }}
+      />
+    ),
+  },
+  {
+    name: 'Gym',
+    txt: 'Gym',
+    icon: (
+      <Image
+        source={Img.gymicon}
+        style={{ width: 25, height: 20, resizeMode: 'contain' }}
+      />
+    ),
+  },
+  {
+    name: 'Pool',
+    txt: 'Pool',
+    icon: <Pool name="pool" size={19} color={'black'} />,
+  },
 ];
 
 const AddUserScreen = () => {
@@ -89,6 +118,8 @@ const AddUserScreen = () => {
     nearbyPlaces,
     address,
     landLordId,
+    property_images,
+    amenities,
   } = iState;
   const [deopvisible, setDropIsVisible] = useState<number>(-1);
   const dispatch = useDispatch<AppDispatch>();
@@ -101,18 +132,13 @@ const AddUserScreen = () => {
   const [sharingId, setSharingId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-
-  const handleRadioButtonChange = (id: number,sharingId:number) => {
+  const handleRadioButtonChange = (id: number, sharingId: number) => {
     setSelectedId(id);
-    setSharingId(sharingId)
-    console.log('Selected ID:', id ,"==============",sharingId);
-
+    setSharingId(sharingId);
+    console.log('Selected ID:', id, '==============', sharingId);
   };
-  const propertyImages = [
-    {id: 1, image: Img.up},
-    {id: 2, image: Img.up},
-    {id: 3, image: Img.up},
-  ];
+  
+
 
 
   const handleSharingChange = item => {
@@ -174,10 +200,11 @@ const AddUserScreen = () => {
       const response = await viewPropertyDetails(selectedPropertyID);
       if (response && response.status) {
         const properties = response?.response?.property?.[0];
+        console.log('ImgeCheck', properties?.availableAmenities);
         setViewOneData(properties);
         updateState(prev => ({
           ...prev,
-          id:properties?._id,
+          id: properties?._id,
           propertyName: properties?.address,
           propertyId: properties.property_id,
           lockPeriods: properties.lock_in_period,
@@ -189,7 +216,10 @@ const AddUserScreen = () => {
           propertyes: properties.property_id,
           // nearbyPlaces: property.near_by_places?.map((place) => place.place_name) || [],
           address: properties.address,
-          landLordId: properties?.landLordId
+          landLordId: properties?.landLordId,
+          property_images: properties?.property_images  || [],
+          amenities: properties?.availableAmenities 
+
         }));
       }
     } catch (err) {
@@ -217,7 +247,7 @@ const AddUserScreen = () => {
 
     try {
       setLoadings(true);
-      const response = await searchUser({phone:phoneNumber});
+      const response = await searchUser({phone: phoneNumber});
       if (response && response?.status) {
         updateState(prev => ({
           ...prev,
@@ -240,7 +270,7 @@ const AddUserScreen = () => {
     const locRegex = /^[a-zA-Z\s'-]{2,50}$/;
     const nameRegex = /^[a-zA-Z]+(?: [a-zA-Z]+)*$/;
 
-  
+    const regexs = /^\d{10}$/;
 
     try {
       setLoading(true);
@@ -289,9 +319,12 @@ const AddUserScreen = () => {
     onPress: () => void;
   }) => {
     return (
-      <TouchableOpacity activeOpacity={1} style={styles.radioContainer} onPress={onPress}>
+      <TouchableOpacity
+        activeOpacity={1}
+        style={styles.radioContainer}
+        onPress={onPress}>
         <View style={styles.radioCircle}>
-          {selected &&  <View style={styles.radioCircle2}></View>}
+          {selected && <View style={styles.radioCircle2}></View>}
         </View>
         <Text style={styles.radioLabel}>{label}</Text>
       </TouchableOpacity>
@@ -305,6 +338,10 @@ const AddUserScreen = () => {
     }));
   };
   console.log('-----sharing------', sharingType);
+  const filteredAmenities = allAmenities.filter(amenity =>
+    amenities.includes(amenity.name) // Case-sensitive match
+  );
+  
 
   return (
     <View style={styles.container}>
@@ -366,10 +403,10 @@ const AddUserScreen = () => {
               alignItems: 'center',
               marginBottom: 15,
               borderWidth: 2,
-              justifyContent:"center",
+              justifyContent: 'center',
               borderColor: Color.primary,
-              minWidth:130,
-              minHeight:40
+              minWidth: 130,
+              minHeight: 40,
             },
             pressed && {opacity: 0.7},
           ]}>
@@ -411,6 +448,7 @@ const AddUserScreen = () => {
             style={[
               styles.dropdown,
               {
+                width:"100%",
                 borderWidth: 2,
                 borderColor: Color.blacklow,
                 paddingHorizontal: 3,
@@ -520,7 +558,6 @@ const AddUserScreen = () => {
                       setDropIsVisible(prev => (prev == index ? -1 : index))
                     }>
                     <Text style={[styles.sharing]}>{item?.sharingType}</Text>
-                  
 
                     <View
                       style={{
@@ -635,13 +672,13 @@ const AddUserScreen = () => {
 
           <FlatList
             horizontal
-            data={propertyImages}
+            data={property_images}
             renderItem={({item}) => (
               <View style={styles.imageContainer}>
-                <Image source={item.image} style={styles.image} />
+                <Image source={{uri: item}} style={styles.image} />
               </View>
             )}
-            keyExtractor={(item, index) => item.id.toString()}
+            keyExtractor={(item, index) => index.toString()} // Use index since URLs don't have an `id`
           />
         </View>
         <View>
@@ -655,39 +692,17 @@ const AddUserScreen = () => {
         </View>
         <View>
           <Text style={styles.name}>Amenities</Text>
+          
           <View style={styles.amenitycontainer}>
-            <Amenity
-              iconName="Wifi"
-              txt={'Wifi'}
-              iconType={FontAwesome5}
-              icon={<Wifi name="wifi" size={16} color={'black'} />}
-            />
-            <Amenity
-              txt={'Parking'}
-              mrgnleft={5}
-              icon={
-                <Image
-                  source={Img.parkingicon}
-                  style={{width: 25, height: 20, resizeMode: 'contain'}}
-                />
-              }
-            />
-            <Amenity
-              txt={'Gym'}
-              mrgnleft={5}
-              icon={
-                <Image
-                  source={Img.gymicon}
-                  style={{width: 25, height: 20, resizeMode: 'contain'}}
-                />
-              }
-            />
-            <Amenity
-              txt={'Pool'}
-              mrgnleft={5}
-              icon={<Pool name="pool" size={19} color={'black'} />}
-            />
-          </View>
+    {filteredAmenities.map((amenity, index) => (
+      <Amenity
+        key={index}
+        txt={amenity.txt}
+        mrgnleft={index > 0 ? 5 : 0}
+        icon={amenity.icon}
+      />
+    ))}
+  </View>
           {/* <FlatList
                         horizontal
                         data={property}
@@ -1042,17 +1057,17 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    borderWidth:1.5,
-    borderColor:Color.primary,
+    borderWidth: 1.5,
+    borderColor: Color.primary,
     marginRight: 10,
-    justifyContent:"center",
-    alignItems:"center"
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   radioCircle2: {
-    width:12,
-    height:12,
-    borderRadius:6,
-    backgroundColor:Color.primary
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: Color.primary,
   },
   radioSelected: {backgroundColor: '#007bff'},
   radioLabel: {fontSize: 16, color: '#000'},
