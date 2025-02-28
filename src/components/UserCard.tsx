@@ -12,7 +12,7 @@ import {Color} from '../utils/colors';
 import {Img} from '../utils/ImagePath';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 
 const UserCard = ({userData}: {userData: any[]}) => {
   const insets = useSafeAreaInsets();
@@ -29,28 +29,28 @@ const UserCard = ({userData}: {userData: any[]}) => {
     navigation.navigate('HomeNavigator', {
       screen: 'UserDetails',
       params: {
-        userId: item._id, 
-        name: item.name || 'No Name', 
-        email: item.email || 'No Email', 
-        phone: item.phone || 'No Phone'
+        userId: item._id,
+        name: item.name || 'No Name',
+        email: item.email || 'No Email',
+        phone: item.phone || 'No Phone',
+        profileImage: item.profileImage || 'https://via.placeholder.com/150', // Fallback image
         
       },
     });
   };
-  
 
   const renderItem = ({item}: {item: any}) => {
     return (
-      <TouchableOpacity style={styles.itemContainer}
-      onPress={() => handleCardPress(item)}> 
->
+      <TouchableOpacity
+        style={styles.itemContainer}
+        onPress={() => handleCardPress(item)}>
         <View style={{columnGap: 10}}>
           <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
             <Image
               source={
-                item?.userDetails?.profileImage
-                  ? {uri: item?.userDetails?.profileImage}
-                  : Img.newProfile
+                item?.profileImage && item?.profileImage !== ''
+                  ? {uri: item.profileImage}
+                  : Img.image
               }
               style={styles.img}
             />
@@ -86,6 +86,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
                     </View>} */}
                 </View>
               </View>
+
               <View
                 style={{
                   flexDirection: 'row',

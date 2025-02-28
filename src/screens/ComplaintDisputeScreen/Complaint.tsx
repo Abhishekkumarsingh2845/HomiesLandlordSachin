@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Color.white
     },
-    bgImage: {
+bgImage: {
         width: '100%',
         height: 151,
         alignSelf: "center"
