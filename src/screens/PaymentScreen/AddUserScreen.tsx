@@ -616,8 +616,8 @@ const chooseImageFromGallery = () => {
             onBlur={() => setIsFocus(false)}
             onChange={item => {
 
-              // setValue(item.value);
-              // setLandLordId(item.landId); 
+              setValue(item.value);
+              setLandLordId(item.landId); 
               console.log("Selected Item:", item.landId);  // Debugging output
 
               // setIsFocus(false);

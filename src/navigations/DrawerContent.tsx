@@ -70,15 +70,15 @@ const DrawerContent = () => {
               Platform.OS === 'ios' ? insets.top + 5 : insets.top + 10,
           },
         ]}>
-        {/* <Image
-          source={userTemp?.data?.profileImage !== "" ? { uri: userTemp.data.profileImage } : require('../assets/Icons/homieLogo.png')}
-          style={styles.headerImage}
-        /> */}
-
         <Image
-          source={profileImg ? { uri: profileImg } : Img.newProfile}
+          source={userTemp?.data?.profileImage !== "" ? { uri: userTemp?.data?.profileImage } : require('../assets/Icons/homieLogo.png')}
           style={styles.headerImage}
         />
+
+        {/* <Image
+          source={profileImg ? { uri: profileImg } : Img.newProfile}
+          style={styles.headerImage}
+        /> */}
 
 
         {/* <Image source={Img.profileImg} style={styles.headerImage} /> */}

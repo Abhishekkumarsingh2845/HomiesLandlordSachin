@@ -21,7 +21,7 @@ export const getmLeadRequests = createAsyncThunk('/myLeadRequests',myLeadRequest
 
 type intialStateProp = {
   userComplaint: IUserProfile | null;
-  uploadedImageUrl: string | null;
+  uploadedImageUrl: string[];
   userDispute: IUserDispute | null;
   oneComplaintDetail: IUserDispute | null;
   filterComplaint: IUserDispute | null;
@@ -30,7 +30,7 @@ type intialStateProp = {
 const intialState: intialStateProp = {
   userComplaint: null,
   userDispute: null,
-  uploadedImageUrl: null,
+  uploadedImageUrl: [],
   oneComplaintDetail: null,
   filterComplaint: null
 
@@ -41,7 +41,7 @@ const ComplaintSlice = createSlice({
   initialState: intialState,
   reducers: {
     resetUploadedImageUrl(state) {
-      state.uploadedImageUrl = null;
+      state.uploadedImageUrl = [];
     },
   },
   extraReducers(builder) {

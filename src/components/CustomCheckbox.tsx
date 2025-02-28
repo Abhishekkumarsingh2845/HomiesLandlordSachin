@@ -19,6 +19,7 @@ interface CustomCheckboxProps {
 const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, type, fliteredAminities }) => {
   const [selectedValues, setSelectedValues] = useState<string[]>(fliteredAminities || []);
 
+
   useEffect(() => {
     if (fliteredAminities?.length > 0) {
       setSelectedValues(fliteredAminities)
@@ -68,13 +69,16 @@ const styles = StyleSheet.create({
   },
   checkboxContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems:"center",
+    // justifyContent: 'center',
     width: '90%',
+    flexWrap:"wrap",
     // paddingHorizontal: 10,
   },
   checkboxWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent:"space-around"
   },
   checkbox: {
     width: 24,

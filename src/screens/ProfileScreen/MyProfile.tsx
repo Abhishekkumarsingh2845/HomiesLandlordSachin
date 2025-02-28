@@ -46,6 +46,8 @@ const MyProfile = () => {
   //  const profiles = useSelector((state: RootState) => state.profile.Profile);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const profileImg = useSelector((state: RootState) => state.Complaint.uploadedImageUrl);
+  console.log("usertempppp", userTemp);
+
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -68,7 +70,7 @@ const MyProfile = () => {
       const response = await dispatch(
         userCreates({
           name,
-          profileImage: profileImg
+          profileImage: image
         }),
       ).unwrap();
       console.log("res inside 76", JSON.stringify(response));
@@ -88,6 +90,9 @@ const MyProfile = () => {
       console.log('error insode 70', error);
     }
   };
+
+  console.log("image,image", image);
+
 
   const deleteAccount = async () => {
     try {
@@ -130,8 +135,6 @@ const MyProfile = () => {
 
 
   const handleImageUpload = async (image: any) => {
-
-
     if (image) {
       try {
 
@@ -143,9 +146,9 @@ const MyProfile = () => {
         });
 
         const uploadResponse = await dispatch(getUpload(formData)).unwrap();
-        // console.log('uploadResponse', JSON.stringify(uploadResponse));
+        console.log('uploadResponse', uploadResponse);
 
-        setImage(uploadResponse?.response);
+        setImage(uploadResponse?.response[0]);
         if (uploadResponse?.status === 200) {
           Toast.show({
             type: 'success',
@@ -207,7 +210,11 @@ const MyProfile = () => {
         </View>
       </LinearGradient>
       <View style={styles.userDetail}>
-        <Image source={profileImg ? { uri: profileImg } : Img.newProfile} style={styles.user} />
+        <Image
+          source={image || userTemp?.data?.profileImage ? { uri: image || userTemp?.data?.profileImage } : Img.newProfile}
+          style={styles.user}
+        />
+
         {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
         <TouchableOpacity
           style={styles.editContainer}
