@@ -312,7 +312,7 @@ const AddUserScreen = () => {
             name: fileName
         });
 
-        console.log("Uploading File:", formData);
+        console.log("Uploading File:", JSON.stringify(formData, null, 2));
 
         // Upload file
         const response = await dispatch(getUpload(formData)).unwrap();
@@ -324,11 +324,10 @@ const AddUserScreen = () => {
                 text1: 'File uploaded successfully!',
             });
 
-            setSelectedFile(response.response); // Store the uploaded file URL
+            setSelectedFile(response.response?.[0]);
 
-            // Log the value after state update
             setTimeout(() => {
-                console.log("Updated selectedFile:", response.response);
+                console.log("Updated selectedFile:", response.response?.[0]);
             }, 500); // Adding a small delay to ensure state update
 
             setModalVisible(false);

@@ -33,7 +33,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
         name: item.name || 'No Name',
         email: item.email || 'No Email',
         phone: item.phone || 'No Phone',
-        profileImage: item.profileImage || 'https://via.placeholder.com/150', // Fallback image
+        profileImage: typeof item.profileImage === 'string' ? item.profileImage : 'https://via.placeholder.com/150',
         
       },
     });
