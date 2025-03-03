@@ -14,7 +14,7 @@ const UserDetails = () => {
   const {params} = useRoute();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  // const { userId, name, email, phone , profileImg} = params || {};
+  const { userId, name, email, phone , profileImage} = params || {};
 
 
   console.log("profileImgprofileImg",params)
@@ -36,8 +36,13 @@ const UserDetails = () => {
           </View>
         </View>
       </LinearGradient>
-     
+           <View></View>
+           <View style={styles.userDetail}>
+  <Image source={{ uri: profileImage }} style={styles.user} />
+</View>
+
       <View>
+
         <Text style={styles.Daniela}>{name || 'NA'}</Text>
 
       </View>

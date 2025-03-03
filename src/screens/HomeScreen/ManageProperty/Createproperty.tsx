@@ -106,11 +106,15 @@ const Createproperty = ({ route }: any) => {
                 visible: false
             }));
             setSharingData(formattedSharingData);
+            const existingAmenities = new Set(checkboxOptions.map(option => option.value));
+            const newAmenities = propertyData?.availableAmenities
+                .filter(amenity => !existingAmenities.has(amenity))
+                .map(amenity => ({ label: amenity, value: amenity }));
 
-            // setCheckboxOptions((prevList) => [
-            //     ...prevList,
-            //     { label: newAmenity, value: propertyData?.availableAmenities},
-            // ]);
+            if (newAmenities?.length > 0) {
+                setCheckboxOptions(prevOptions => [...prevOptions, ...newAmenities]);
+            }
+
         } else {
             setImage('');
             setOwnerName('');
@@ -131,7 +135,15 @@ const Createproperty = ({ route }: any) => {
             setPropertyImage('');
             setPropertyVideo('');
             setSelectedFile('');
-            setSharingData([])
+            setSharingData([]);
+            setCheckboxOptions([
+                { label: 'Wi-fi', value: 'Wi-fi' },
+                { label: 'Parking', value: 'Parking' },
+                { label: 'AC', value: 'AC' },
+                { label: 'Non-AC', value: 'Non-AC' },
+                { label: 'Gym', value: 'Gym' },
+                { label: 'Pool', value: 'Pool' },
+            ]);
         }
 
     }, [propertyData, type])
@@ -534,7 +546,7 @@ const Createproperty = ({ route }: any) => {
     };
 
     const [desc, setDesc] = useState<string>('')
-    // console.log("sharingData", JSON.stringify(sharingData));
+    console.log("checkboxOptions", checkboxOptions);
 
 
     const hdSubmit = async () => {

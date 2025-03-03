@@ -12,6 +12,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Pressable,
+  Linking,
 } from 'react-native';
 import {Color} from '../../utils/colors';
 import {Img} from '../../utils/ImagePath';
@@ -27,6 +28,10 @@ import Pool from 'react-native-vector-icons/MaterialIcons';
 import Toast from 'react-native-toast-message';
 import {useDispatch, useSelector} from 'react-redux';
 import {AppDispatch, RootState} from '../../redux/store';
+import ImagePicker from 'react-native-image-crop-picker';
+import DocumentPicker from 'react-native-document-picker';
+
+
 import {
   assignPropertys,
   getPropertyList,
@@ -38,6 +43,8 @@ import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import {Dropdown} from 'react-native-element-dropdown';
 import Animated, {SlideInLeft} from 'react-native-reanimated';
+import ImageSelectModal from '../../components/ImageSelectModal';
+import { getUpload } from '../../redux/complaint.slice';
 
 const intialState = {
   id: '',
@@ -58,7 +65,7 @@ const intialState = {
   address: '',
   landLordId: '',
   property_images: '',
-  amenities:''
+  amenities: '',
 };
 const allAmenities = [
   {
@@ -72,7 +79,7 @@ const allAmenities = [
     icon: (
       <Image
         source={Img.parkingicon}
-        style={{ width: 25, height: 20, resizeMode: 'contain' }}
+        style={{width: 25, height: 20, resizeMode: 'contain'}}
       />
     ),
   },
@@ -82,7 +89,7 @@ const allAmenities = [
     icon: (
       <Image
         source={Img.gymicon}
-        style={{ width: 25, height: 20, resizeMode: 'contain' }}
+        style={{width: 25, height: 20, resizeMode: 'contain'}}
       />
     ),
   },
@@ -101,6 +108,12 @@ const AddUserScreen = () => {
   const [foodMenu, setFoodMenu] = useState([]);
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
+      const [selectedFile, setSelectedFile] = useState(null);
+          const [modalVisible, setModalVisible] = useState(false);
+          const [uploadedFileUrl, setUploadedFileUrl] = useState(null); // Store the uploaded file URL
+          const [landLordIds, setLandLordId] = useState('');
+
+  
   const {
     id,
     fullName,
@@ -131,15 +144,16 @@ const AddUserScreen = () => {
   const [leadRequests, setLeadRequests] = useState([]);
   const [sharingId, setSharingId] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [uploadType, setUploadType] = useState<string | null>(null);
+        const [isModalVisible, setIsModalVisible] = useState(false);
+
+    
 
   const handleRadioButtonChange = (id: number, sharingId: number) => {
     setSelectedId(id);
     setSharingId(sharingId);
     console.log('Selected ID:', id, '==============', sharingId);
   };
-  
-
-
 
   const handleSharingChange = item => {
     setSharingMenu(item.value);
@@ -166,9 +180,11 @@ const AddUserScreen = () => {
           let tempProperty = response.response.map((item: any) => ({
             label: item?.property_name,
             value: item?._id,
+            landId: item?.landLordId
           }));
 
           setFoodMenu(tempProperty);
+          console.log("checkproperty",tempProperty)
         } else {
           setError('Invalid response structure');
         }
@@ -217,9 +233,8 @@ const AddUserScreen = () => {
           // nearbyPlaces: property.near_by_places?.map((place) => place.place_name) || [],
           address: properties.address,
           landLordId: properties?.landLordId,
-          property_images: properties?.property_images  || [],
-          amenities: properties?.availableAmenities 
-
+          property_images: properties?.property_images || [],
+          amenities: properties?.availableAmenities,
         }));
       }
     } catch (err) {
@@ -229,6 +244,21 @@ const AddUserScreen = () => {
       setLoading(false);
     }
   };
+
+
+      const openFile = async () => {
+          const url = selectedFile;
+  
+          console.log("URL to open:", url);
+  
+          try {
+              await Linking.openURL(url);
+              console.log('URL opened successfully!');
+          } catch (error) {
+              console.error('Error opening URL:', error);
+          }
+      };
+  
 
   const hdCheck = async () => {
     console.log('hdCheck triggered');
@@ -264,6 +294,111 @@ const AddUserScreen = () => {
     }
   };
 
+  const handleFileSelection = async () => {
+    try {
+        const media = await DocumentPicker.pick({
+            type: [DocumentPicker.types.pdf, DocumentPicker.types.plainText, DocumentPicker.types.doc, DocumentPicker.types.docx, DocumentPicker.types.allFiles],
+        });
+
+        console.log("Selected Media:", media);
+        const filePath = media[0].uri;
+        const fileName = media[0].name;
+        const fileType = media[0].type;
+
+        const formData = new FormData();
+        formData.append('file', {
+            uri: filePath,
+            type: fileType,
+            name: fileName
+        });
+
+        console.log("Uploading File:", JSON.stringify(formData, null, 2));
+
+        // Upload file
+        const response = await dispatch(getUpload(formData)).unwrap();
+        console.log("Response in handleFileSelection", response);
+
+        if (response && response.status === 200) {
+            Toast.show({
+                type: 'success',
+                text1: 'File uploaded successfully!',
+            });
+
+            setSelectedFile(response.response?.[0]);
+
+            setTimeout(() => {
+                console.log("Updated selectedFile:", response.response?.[0]);
+            }, 500); // Adding a small delay to ensure state update
+
+            setModalVisible(false);
+        } else {
+            Toast.show({
+                type: 'error',
+                text1: 'Please try again!',
+            });
+            setModalVisible(false);
+        }
+    } catch (error) {
+        if (DocumentPicker.isCancel(error)) {
+            console.log("User canceled file picker");
+        } else {
+            console.error("File selection error:", error);
+            Toast.show({
+                type: 'error',
+                text1: 'File selection failed. Please try again.',
+            });
+        }
+    }
+};
+
+
+
+const openModal = (type: string) => {
+  setUploadType(type);
+  setIsModalVisible(true);
+};
+
+const closeModal = () => {
+  setIsModalVisible(false);
+};
+
+const chooseCamera = () => {
+  ImagePicker.openCamera({
+      mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
+      width: 300,
+      height: 400,
+      cropping: uploadType === 'propertyVideo' ? false : true,
+  }).then(image => {
+      console.log('image inside Camera', image);
+      // handleImageUpload(image);
+      closeModal();
+  })
+}
+  
+
+
+
+const chooseImageFromGallery = () => {
+  ImagePicker.openPicker({
+      mediaType: uploadType === 'propertyVideo' ? 'video' : 'photo',
+      width: 300,
+      height: 400,
+      cropping: uploadType === 'propertyVideo' ? false : true,
+      // multiple: uploadType === 'propertyImage' ? true : false
+  }).then(image => {
+      console.log('image inside gallery', image);
+      // handleImageUpload(image);
+      // if (uploadType === 'propertyImage' && Array.isArray(image)) {
+      //     // Handle multiple images
+      //     handleMultipleImageUpload(image);
+      // } else {
+      //     // Handle single image or video
+      //     handleImageUpload(image);
+      // }
+      closeModal();
+  })
+}
+
   const hdAssigin = async () => {
     const regex =
       /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/;
@@ -279,10 +414,15 @@ const AddUserScreen = () => {
         name: fullName,
         phone: phoneNumber,
         propertyId: value,
-        landlordId: landLordId,
+        landlordId: landLordIds,
         sharingTypeId: sharingId,
         selectedRoomDetailID: selectedId,
+        documents: {
+          studentAadhar: selectedFile, 
+      }
       });
+
+
 
       setLoading(false);
 
@@ -338,9 +478,11 @@ const AddUserScreen = () => {
     }));
   };
   console.log('-----sharing------', sharingType);
-  const filteredAmenities = allAmenities.filter(amenity =>
-    amenities.includes(amenity.name) // Case-sensitive match
+  const filteredAmenities = allAmenities.filter(
+    amenity => amenities.includes(amenity.name), // Case-sensitive match
   );
+
+  console.log("checkproperty--->", foodMenu);
   
 
   return (
@@ -448,7 +590,7 @@ const AddUserScreen = () => {
             style={[
               styles.dropdown,
               {
-                width:"100%",
+                width: '100%',
                 borderWidth: 2,
                 borderColor: Color.blacklow,
                 paddingHorizontal: 3,
@@ -473,8 +615,12 @@ const AddUserScreen = () => {
             onFocus={() => setIsFocus(true)}
             onBlur={() => setIsFocus(false)}
             onChange={item => {
+
               setValue(item.value);
-              setIsFocus(false);
+              setLandLordId(item.landId); 
+              console.log("Selected Item:", item.landId);  // Debugging output
+
+              // setIsFocus(false);
             }}
           />
         </View>
@@ -692,17 +838,17 @@ const AddUserScreen = () => {
         </View>
         <View>
           <Text style={styles.name}>Amenities</Text>
-          
+
           <View style={styles.amenitycontainer}>
-    {filteredAmenities.map((amenity, index) => (
-      <Amenity
-        key={index}
-        txt={amenity.txt}
-        mrgnleft={index > 0 ? 5 : 0}
-        icon={amenity.icon}
-      />
-    ))}
-  </View>
+            {filteredAmenities.map((amenity, index) => (
+              <Amenity
+                key={index}
+                txt={amenity.txt}
+                mrgnleft={index > 0 ? 5 : 0}
+                icon={amenity.icon}
+              />
+            ))}
+          </View>
           {/* <FlatList
                         horizontal
                         data={property}
@@ -723,22 +869,74 @@ const AddUserScreen = () => {
             placeholder="RAMYA NAGARI , BAKULNAGAR , BIBWEWADI"
           />
         </View>
+    
+
+
+
         <View>
-          <Text style={styles.name}>Adhar Card Upload</Text>
-          <View style={styles.dottedBorderContainer}>
-            <Image source={Img.upload} style={styles.iconImage} />
-            <Text style={styles.logo}>Upload Documents</Text>
-          </View>
+    <View>
+        <View style={{ marginTop: 0 }}>
+            <Text style={styles.logo}>Adhar Card Upload</Text>
         </View>
-        <TouchableOpacity style={styles.btn}>
-          <View style={styles.sunContent}>
-            <Text style={styles.doc}>Document.jpg</Text>
-            <View style={styles.delContainer}>
-              <Image source={Img.eye} style={styles.eyeImg} />
-              <Image source={Img.dlt} style={styles.eyeImg} />
+
+        <View style={[styles.logoContainer, { marginVertical: 10 }]}>
+            <View style={{ marginVertical: 15, alignSelf: "center" }}>
+                {selectedFile ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 10, marginHorizontal: 20 }}>
+                        <Image
+                            source={Img.doc}
+                            style={{ width: 90, height: 90, marginRight: 8, borderRadius: 10 }}
+                        />
+
+                        <TouchableOpacity 
+                            onPress={() => setSelectedFile(null)} 
+                            style={{
+                                position: "absolute", 
+                                top: -10, 
+                                left: -5, 
+                                backgroundColor: Color.white, 
+                                padding: 5, 
+                                borderRadius: 50, 
+                                width: 25, 
+                                height: 25
+                            }}>
+                            <Image 
+                                source={Img.cancel} 
+                                style={{ width: 15, height: 15, tintColor: Color.black }} 
+                            />
+                        </TouchableOpacity>
+                    </View>
+                ) : (
+                    <TouchableOpacity onPress={handleFileSelection}>
+                        <Image style={styles.uploadImg} source={Img.upload} />
+                        <View style={{ marginVertical: 10 }}>
+                            <Text style={styles.uploadTxt}>Upload Documents</Text>
+                        </View>
+                    </TouchableOpacity>
+                )}
             </View>
-          </View>
-        </TouchableOpacity>
+        </View>
+    </View>
+
+    {selectedFile && (
+        <View style={styles.btn}>
+            <View style={styles.sunContent}>
+                <Text style={styles.doc}>Document.jpg</Text>
+                <View style={styles.delContainer}>
+                    <TouchableOpacity onPress={openFile}>
+                        <Image source={Img.eye} style={styles.eyeImg} />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => setSelectedFile(null)}>
+                        <Image source={Img.dlt} style={styles.eyeImg} />
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </View>
+    )}
+</View>
+
+        
         <View style={{marginTop: 20}}>
           <PrimaryBtn
             txt="Assign"
@@ -748,7 +946,16 @@ const AddUserScreen = () => {
             onPress={() => hdAssigin()}
           />
         </View>
+        <ImageSelectModal
+                isVisible={isModalVisible}
+                closeModal={closeModal}
+                chooseCamera={chooseCamera}
+                chooseImageFromGallery={chooseImageFromGallery}
+            />
       </ScrollView>
+
+    
+
     </View>
   );
 };
@@ -765,6 +972,20 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     marginVertical: 5,
   },
+  uploadImg: {
+    width: 24,
+    height: 24,
+    resizeMode: "contain",
+    alignSelf: "center"
+},
+uploadTxt: {
+    fontSize: 14,
+    fontWeight: '500',
+    fontFamily: FontText.medium,
+    lineHeight: 20,
+    color: '#7D7D7D',
+    textAlign: "center"
+},
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1109,4 +1330,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     backgroundColor: '#eee',
   },
+  logoContainer: {
+    backgroundColor: Color.white,
+    borderColor: '#E6E6E6',
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    width: '95%',
+    borderRadius: 12,
+},
 });
