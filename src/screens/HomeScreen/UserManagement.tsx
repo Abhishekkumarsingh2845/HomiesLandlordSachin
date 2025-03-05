@@ -108,7 +108,7 @@ const UserManagement = () => {
                   style={[styles.emailImg, {tintColor: Color.black}]}
                 />
 
-                <Text style={styles.phone}>{item?.owner_name}</Text>
+                <Text style={styles.phone}>{item?.owner_email}</Text>
               </View>
             </View>
             {/* Second Row - Phone and Location */}

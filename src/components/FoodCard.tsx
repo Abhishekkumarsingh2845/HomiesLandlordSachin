@@ -308,7 +308,7 @@ const FoodCard = ({
               marginVertical: 10,
 
             }}>
-            <View style={{flex: 1}}>
+            <View style={{flex: 1,marginEnd:10}}>
               <Text style={styles.label}>From</Text>
               <View style={{position: 'relative'}}>
                 <TextInput
