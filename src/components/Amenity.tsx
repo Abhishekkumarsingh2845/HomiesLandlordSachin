@@ -12,6 +12,8 @@ interface AmenityProps {
 }
 
 const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserManagement }) => {
+
+
   const amenityList = Array.isArray(txt) ? txt : [];
   return (
 
@@ -22,10 +24,11 @@ const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserMa
 
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <View style={styles.container}>
+
         {amenityList.length > 0 ? (
           amenityList.map((amenity, index) => {
             // Default icon
-            let amenityIcon = <Icon name="check-circle" size={20} color="#0080ff" />;
+            let amenityIcon = <Icon name="check-circle" size={20} color="#000" />;
 
             // Customize icon based on the amenity
             if (amenity === "Wi-fi") {
@@ -35,7 +38,7 @@ const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserMa
             }
 
             return (
-              <View key={index} style={[styles.card, { marginLeft: index === 0 ? 10 : 15 }]}>
+              <View key={index} style={[styles.card, { marginHorizontal:8,marginBottom:10}]}>
                 {amenityIcon}
                 <Text style={styles.amenitytxt}>{amenity}</Text>
               </View>
@@ -55,8 +58,12 @@ export default Amenity;
 
 const styles = StyleSheet.create({
   container: {
+    width: "90%",
     flexDirection: "row",
-    marginBottom: 5
+    marginBottom: 5,
+    alignItems: "center",
+    // flexWrap: "wrap",
+
   },
   card: {
     // flexDirection: "row",

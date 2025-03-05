@@ -30,7 +30,7 @@ const App = () => {
   }, []);
   return (
     <Provider store={Store}>
-      <ErrorBoundary>
+      {/* <ErrorBoundary> */}
         <NavigationContainer>
           <MainNavigation />
           <FocusAwareStatusBar
@@ -39,7 +39,7 @@ const App = () => {
             translucent={true}
           />
         </NavigationContainer>
-      </ErrorBoundary>
+      {/* </ErrorBoundary> */}
       <Toast />
     </Provider>
   );

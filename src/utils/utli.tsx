@@ -71,3 +71,17 @@ export const useCountdownTimer = (initialTime: number, onFinish: () => void) => 
 
   return timeLeft;
 };
+
+export const logFormData = (formData) => {
+  for (const [key, value] of formData.entries()) {
+    if (value instanceof Object) {
+      console.log(key, {
+        uri: value.uri,
+        type: value.type,
+        name: value.name,
+      });
+    } else {
+      console.log(key, value);
+    }
+  }
+};

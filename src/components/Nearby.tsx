@@ -32,7 +32,7 @@ const Nearby: React.FC<NearbyProps> = ({ nearbyplaces, bgcolor, imgSource, textC
                 return (
                     <TouchableOpacity
                         key={place._id}
-                        style={{ backgroundColor: bgcolor,marginHorizontal:5}}
+                        style={{ backgroundColor: bgcolor,marginHorizontal:5,flexWrap:"wrap"}}
                     >
                         {/* <View style={styles.circlecontianer}>
                             <Image source={imgSource} style={styles.circle} />

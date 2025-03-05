@@ -15,6 +15,8 @@ import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
 
 const UserCard = ({userData}: {userData: any[]}) => {
+  console.log("userData",userData);
+  
   const insets = useSafeAreaInsets();
   const [userList, setUserList] = useState(userData || []);
   const navigation = useNavigation();
@@ -40,6 +42,8 @@ const UserCard = ({userData}: {userData: any[]}) => {
   };
 
   const renderItem = ({item}: {item: any}) => {
+    console.log('inside itemm',item);
+    
     return (
       <TouchableOpacity
         style={styles.itemContainer}

@@ -46,18 +46,14 @@ const Message = ({ route }: any) => {
       roomId,
       userId
     })).unwrap();
-    console.log("res in getMessages", JSON.stringify(response?.response));
     setMessages(response?.response?.data?.messages)
   }
 
   useEffect(() => {
-    if(isFocus){
+    if (isFocus) {
       getMessages();
     }
   }, [isFocus])
-
- 
-
 
   useEffect(() => {
     if (roomId && userId) {
@@ -78,7 +74,7 @@ const Message = ({ route }: any) => {
 
     return () => {
       // socket.off("disconnect");
-      socket.emit('leaveRoom', { roomId, userId });
+      // socket.emit('leaveRoom', { roomId, userId });
       // socket.off('receiveMessage');
 
     };
@@ -101,9 +97,28 @@ const Message = ({ route }: any) => {
     }
   };
 
+  // Group messages by date
+  const groupMessagesByDate = (messages: Message[]) => {
+    const groupedMessages: { [key: string]: Message[] } = {};
+
+    messages.forEach((message) => {
+      const date = new Date(message.timestamp);
+      const formattedDate = date.toLocaleDateString(); // Format as "MM/DD/YYYY"
+      if (!groupedMessages[formattedDate]) {
+        groupedMessages[formattedDate] = [];
+      }
+      groupedMessages[formattedDate].push(message);
+    });
+
+    return groupedMessages;
+  };
+
 
   const renderItem = ({ item }: { item: Message }) => {
-    console.log("inside itememm", item);
+    const timestamp = item?.timestamp;
+    const date = new Date(timestamp);
+    const options = { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' };
+    const timeInIST = date.toLocaleTimeString('en-IN', options);
 
     return (
       <View>
@@ -114,7 +129,7 @@ const Message = ({ route }: any) => {
           ]}
         >
           <Text style={styles.sentText}>
-            {item.message}
+            {item?.message}
           </Text>
         </View>
 
@@ -124,12 +139,53 @@ const Message = ({ route }: any) => {
             styles.timeRight
           ]}
         >
-          <Text style={styles.timestamp}>{item.time}</Text>
+          <Text style={styles.timestamp}>{timeInIST}</Text>
         </View>
       </View>
     );
 
   };
+
+  const renderDateHeader = (date: string) => {
+    console.log("inside ", date);
+  
+    // Assuming the date is in dd/mm/yyyy format like "3/3/2025"
+    const [day, month, year] = date.split('/'); // Split by '/'
+  
+    // Convert it to yyyy-mm-dd format
+    const formattedDateString = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  
+    // Create a new Date object using the formatted date string (yyyy-mm-dd)
+    const formattedDate = new Date(formattedDateString);
+  
+    if (isNaN(formattedDate.getTime())) {
+      console.log("Invalid date:", date);
+      return null;
+    }
+  
+    // Format the date to the desired format: "03 Mar 2025"
+    const options = { day: '2-digit', month: 'short', year: 'numeric' };
+    let resultDateString = formattedDate.toLocaleDateString('en-IN', options);
+  
+    // Clean up the date string to remove the comma between the parts (e.g., "03 Mar 2025," becomes "03 Mar 2025")
+    resultDateString = resultDateString.replace(/,/g, '').trim();
+  
+    return (
+      <View style={styles.dateHeader}>
+        <Text style={styles.dateText}>{date}</Text>
+      </View>
+    );
+  };
+  
+
+
+
+
+  const groupedMessages = groupMessagesByDate(messages);
+  const messageSections = Object.keys(groupedMessages).map(date => ({
+    date,
+    messages: groupedMessages[date]
+  }));
 
 
   return (
@@ -151,13 +207,26 @@ const Message = ({ route }: any) => {
           </View>
         </View>
       </LinearGradient >
-      <FlatList
+      {/* <FlatList
         data={messages}
         renderItem={renderItem}
         keyExtractor={(item) => item._id}
         style={styles.chatArea}
-        // initialNumToRender={10}
+      // initialNumToRender={10}
+      /> */}
+
+      <FlatList
+        data={messageSections}
+        renderItem={({ item }) => (
+          <View>
+            {renderDateHeader(item.date)}
+            {item.messages.map((message, index) => renderItem({ item: message }))}
+          </View>
+        )}
+        keyExtractor={(item) => item._id}
+        style={styles.chatArea}
       />
+
       <View style={styles.inputArea}>
         <TouchableOpacity>
           <Image source={Img.emjo} style={[styles.menu, { tintColor: Color.primary }]} />
@@ -294,19 +363,27 @@ const styles = StyleSheet.create({
     color: "#000",
   },
   timeContainer: {
-    marginTop: 4,
+    marginBottom: 5,
+    marginTop: -5
   },
   timeRight: {
     alignSelf: 'flex-end',
 
   },
-  timeLeft: {
-    alignSelf: 'flex-start',
-  },
   timestamp: {
     fontSize: 10,
-    color: '#888',
+    color: '#000',
+    paddingRight: 5
   },
-
+  dateHeader: {
+    alignItems: "center",
+    marginBottom: 8
+  },
+  dateText: {
+    textAlign: "center",
+    fontSize: 14,
+    color: '#000',
+    fontFamily: FontText.bold
+  }
 });
 

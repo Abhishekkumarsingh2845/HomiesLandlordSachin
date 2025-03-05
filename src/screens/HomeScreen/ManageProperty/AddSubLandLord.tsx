@@ -35,7 +35,7 @@ const AddSubLandLord = () => {
   const [name, setName] = useState<string>('')
   const [email, setEmail] = useState<string>('')
   const [phone, setPhone] = useState<string>('')
-    const [image, setImage] = useState<Partial<Asset>>()
+  const [image, setImage] = useState<Partial<Asset>>()
 
   const handleNavigation = (data: any) => {
     navigation.navigate('PropertyNavigator', {
@@ -58,6 +58,7 @@ const AddSubLandLord = () => {
         name: name,
         phone: phone,
         email: email,
+        profileImage: image[0],
         propertyAccess: [
           {
             propertyId: propId
@@ -124,7 +125,7 @@ const AddSubLandLord = () => {
         });
 
         const uploadResponse = await dispatch(getUpload(formData)).unwrap();
-        // console.log('uploadResponse', JSON.stringify(uploadResponse));
+        console.log('uploadResponse', JSON.stringify(uploadResponse?.response));
 
         setImage(uploadResponse?.response);
         if (uploadResponse?.status === 200) {
@@ -152,6 +153,9 @@ const AddSubLandLord = () => {
     }
   };
 
+  console.log("image>>>>",image);
+  
+
   return (
     <View style={{ flex: 1 }}>
       <LinearGradient
@@ -177,7 +181,7 @@ const AddSubLandLord = () => {
       </LinearGradient>
       <View style={{ paddingLeft: '5%', paddingTop: '5%', rowGap: 15 }}>
         <View style={styles.userDetail}>
-          <Image source={image ? {uri : image} : Img.newProfile} style={styles.user} />
+          <Image source={image ? { uri: image[0] } : Img.newProfile} style={styles.user} />
           {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
           <TouchableOpacity
             style={styles.editContainer}

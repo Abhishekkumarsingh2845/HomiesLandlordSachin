@@ -53,13 +53,14 @@ const Createproperty = ({ route }: any) => {
     const [selectedOption, setSelectedOption] = useState<string>('Boys');
     const [selectedFoodOption, setSelectedFoodOption] = useState<string[]>([]);
     const [uploadType, setUploadType] = useState<string | null>(null);
-    const [propertyImage, setPropertyImage] = useState('')
+    const [propertyImage, setPropertyImage] = useState([])
     const [propertyVideo, setPropertyVideo] = useState('')
     const videoRef = useRef<VideoRef>(null);
     const [videoLoading, setVideoLoading] = useState<boolean>(false);
     const [sharingData, setSharingData] = useState([]);
     const [newSharingType, setNewSharingType] = useState('');
     const [showInput, setShowInput] = useState(false);
+    const [propImgLoader, setPropImgLoader] = useState(false)
 
 
     const toggleVisibility = (id) => {
@@ -89,7 +90,7 @@ const Createproperty = ({ route }: any) => {
             setWardenName(propertyData?.warden_details?.name);
             setWardenPhone(propertyData?.warden_details?.phone);
             setSelectedFoodOption(propertyData?.food_menu || []);
-            setPropertyImage(propertyData?.property_images[0] || null);
+            setPropertyImage(propertyData?.property_images || null);
             setPropertyVideo(propertyData?.property_videos[0] || null);
             setSelectedFile(propertyData?.uploaded_documents[0] || null);
             // setSharingData(propertyData?.sharing[0] || null);
@@ -291,63 +292,59 @@ const Createproperty = ({ route }: any) => {
             width: 300,
             height: 400,
             cropping: uploadType === 'propertyVideo' ? false : true,
-            // multiple: uploadType === 'propertyImage' ? true : false
+            multiple: uploadType === 'propertyImage' ? true : false
         }).then(image => {
             console.log('image inside gallery', image);
-            handleImageUpload(image);
-            // if (uploadType === 'propertyImage' && Array.isArray(image)) {
-            //     // Handle multiple images
-            //     handleMultipleImageUpload(image);
-            // } else {
-            //     // Handle single image or video
-            //     handleImageUpload(image);
-            // }
+            // handleImageUpload(image);
+            if (uploadType === 'propertyImage' && Array.isArray(image)) {
+                // Handle multiple images
+                handleMultipleImageUpload(image);
+            } else {
+                // Handle single image or video
+                handleImageUpload(image);
+            }
             closeModal();
         })
     }
 
     const handleMultipleImageUpload = async (images) => {
-        setVideoLoading(true);
-
+        console.log("inside handleMultipleImageUpload",images);
+        
+       
+        // console.log("images in 310", images);
         try {
-            const uploadedImages = []; // To store the URLs of successfully uploaded images
+            const formData = new FormData();
 
-            // Loop through each image and upload it
             for (const image of images) {
-                const formData = new FormData();
+
                 formData.append('file', {
                     uri: image.path,
                     type: image.mime,
-                    name: `propertyImage_${Math.random() * 1000}.jpg`, // Unique name for each image
+                    name: `propertyImage_${Math.random() * 1000}.jpg`,
                 });
 
-                const uploadResponse = await dispatch(getUpload(formData)).unwrap();
-                console.log('uploadResponse in handleMultipleImageUpload', JSON.stringify(uploadResponse));
-
-                if (uploadResponse?.status === 200) {
-                    uploadedImages.push(uploadResponse.response); // Add the uploaded image URL to the array
-                } else {
-                    ToastAndroid.show('Something went wrong with one or more images!', ToastAndroid.SHORT);
-                }
             }
+            setPropImgLoader(true);
+            const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+            console.log('uploadResponse in handleMultipleImageUpload', JSON.stringify(uploadResponse));
 
-            // Update the state with all uploaded images
-            if (uploadedImages.length > 0) {
-                setPropertyImage(uploadedImages); // Assuming setPropertyImage can handle an array of URLs
-                ToastAndroid.show(`${uploadedImages.length} images uploaded successfully!`, ToastAndroid.SHORT);
+            if (uploadResponse?.status === 200) {
+                setPropertyImage([...propertyImage, ...uploadResponse.response]);
+                ToastAndroid.show(`${uploadResponse.response?.length} images uploaded successfully!`, ToastAndroid.SHORT);
+            } else {
+                ToastAndroid.show('Something went wrong with one or more images!', ToastAndroid.SHORT);
             }
-
-            setVideoLoading(false);
+            setPropImgLoader(false)
+                
         } catch (error) {
             console.error('Error uploading images:', error);
-            setVideoLoading(false);
+            setPropImgLoader(false);
             Toast.show({
                 type: 'error',
                 text1: 'Please try again',
             });
         }
     };
-
 
     const [selectedFile, setSelectedFile] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
@@ -381,7 +378,7 @@ const Createproperty = ({ route }: any) => {
                     text1: 'File uploaded successfully!',
                 });
                 setModalVisible(false);
-                setSelectedFile(response?.response);
+                setSelectedFile(response?.response[0]);
             } else {
                 Toast.show({
                     type: 'error',
@@ -421,7 +418,7 @@ const Createproperty = ({ route }: any) => {
                 setImage(uploadResponse?.response[0]);
                 if (uploadResponse?.status === 200) {
                     if (uploadType === 'propertyImage') {
-                        setPropertyImage(uploadResponse?.response?.[0]);
+                        // setPropertyImage(uploadResponse?.response?.[0]);
                     } else if (uploadType === 'propertyLogo') {
                         setImage(uploadResponse?.response[0]);
                     }
@@ -475,19 +472,6 @@ const Createproperty = ({ route }: any) => {
     const [showAmenitiesInput, setShowAmenitiesInput] = useState(false);
     const [selectedSharingTypes, setSelectedSharingTypes] = useState<string[]>([]);
 
-    // const [allAmenities] = [
-    //     { amenity: 'Wi-fi', id: 1 },
-    //     { amenity: 'Parking', id: 2 },
-    //     { amenity: 'AC', id: 3 },
-    //     { amenity: 'Non-AC', id: 4 },
-    // ]
-
-    // useEffect(() => {
-    //     if (amenitiesList?.length === 0) {
-    //         setAmenitiesList(allAmenities);
-    //     }
-    // }, []);
-
 
     const handleAddOrToggleAmenity = () => {
         if (showAmenitiesInput && newAmenity.trim()) {
@@ -532,6 +516,12 @@ const Createproperty = ({ route }: any) => {
 
     }, [propertyData]);
 
+    const getFileExtension = (fileName: any) => {
+        const match = fileName?.split('.')?.pop();
+        return match ? match?.toLowerCase() : '';
+    };
+
+    const fileExtension = selectedFile ? getFileExtension(selectedFile) : '';
     const openFile = async () => {
         const url = selectedFile;
 
@@ -546,7 +536,6 @@ const Createproperty = ({ route }: any) => {
     };
 
     const [desc, setDesc] = useState<string>('')
-    console.log("checkboxOptions", checkboxOptions);
 
 
     const hdSubmit = async () => {
@@ -684,7 +673,7 @@ const Createproperty = ({ route }: any) => {
                     phone: wardenPhone,
                 },
                 food_menu: selectedFoodOption,
-                property_images: [propertyImage],
+                property_images: propertyImage,
                 property_videos: [propertyVideo],
                 uploaded_documents: selectedFile,
                 description: desc,
@@ -750,7 +739,7 @@ const Createproperty = ({ route }: any) => {
                 phone: wardenPhone,
             },
             food_menu: selectedFoodOption,
-            property_images: [propertyImage],
+            property_images: propertyImage[0],
             property_videos: [propertyVideo],
             uploaded_documents: [selectedFile],
             description: desc,
@@ -818,6 +807,9 @@ const Createproperty = ({ route }: any) => {
             setSharingData(updatedSharingData);
         }
     }, [type, propertyData]);
+
+    console.log("propertyImage", propertyImage);
+
 
     return (
         <View style={styles.container}>
@@ -1323,12 +1315,15 @@ const Createproperty = ({ route }: any) => {
 
                         <View style={[styles.logoContainer, { marginTop: 10 }]}>
                             <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                                {propertyImage ?
-
-                                    <Image
-                                        style={styles.uploadImgNew}
-                                        source={{ uri: propertyImage }}
-                                    />
+                                {/* {propertyImage?.length > 0 ? (
+                                    propertyImage[0]?.map((image, index) => (
+                                        <Image
+                                            key={index}
+                                            style={styles.uploadPropImg}
+                                            source={{ uri: image }}
+                                        />
+                                    ))
+                                )
                                     :
                                     <>
                                         <Image
@@ -1339,11 +1334,44 @@ const Createproperty = ({ route }: any) => {
                                             <Text style={styles.uploadTxt}>Upload Image</Text>
                                         </View>
                                     </>
+                                } */}
+
+                                {propertyImage?.length <= 10 && propImgLoader ? <ActivityIndicator color={Color.primary} size={20} />
+                                    :
+
+                                    <>
+                                        <Image
+                                            style={styles.uploadImg}
+                                            source={Img.upload}
+                                        />
+                                        <View style={{ marginVertical: 10 }}>
+                                            <Text style={styles.uploadTxt}>Upload Image(upto 10)</Text>
+                                        </View>
+                                    </>
                                 }
 
                             </View>
                         </View>
+
+
+
                     </TouchableOpacity>
+
+                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", }}>
+                        {Array.isArray(propertyImage) && propertyImage[0]?.length > 0 && (
+                            <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
+                                {propertyImage?.map((image, index) => (
+                                    <Image
+                                        key={index}
+                                        style={styles.uploadPropImg}
+                                        source={{ uri: image }}
+                                    />
+                                ))}
+                            </View>
+                        )}
+
+                    </View>
+
                     <View>
                         <View style={{ marginTop: 0 }}>
                             <Text style={styles.logo}>Upload Virtual video </Text>
@@ -1413,8 +1441,11 @@ const Createproperty = ({ route }: any) => {
                                                 style={{ width: 50, height: 50, marginRight: 8 }}
                                             />
                                         )}
-                                        <TouchableOpacity onPress={() => setSelectedFile(null)} style={{ position: "absolute", bottom: 30, top: -10, left: -5, backgroundColor: Color.white, padding: 5, borderRadius: 50, width: 25, height: 25 }}>
-                                            <Image source={Img.cancel} style={{ width: 15, height: 15, tintColor: Color.black }} />
+                                        <TouchableOpacity
+                                        // onPress={() => setSelectedFile(null)} 
+                                        // style={{ position: "absolute", bottom: 30, top: -10, left: -5, backgroundColor: Color.white, padding: 5, borderRadius: 50, width: 25, height: 25 }}
+                                        >
+                                            {/* <Image source={Img.cancel} style={{ width: 15, height: 15, tintColor: Color.black }} /> */}
                                         </TouchableOpacity>
                                     </View>
                                 ) : (
@@ -1435,7 +1466,7 @@ const Createproperty = ({ route }: any) => {
                     </View>
                     {selectedFile && <View style={styles.btn}>
                         <View style={styles.sunContent}>
-                            <Text style={styles.doc}>Document.jpg</Text>
+                            <Text style={styles.doc}>{selectedFile ? `Document.${fileExtension}` : 'No document selected'}</Text>
                             <View style={styles.delContainer}>
                                 <TouchableOpacity
                                     onPress={openFile}
@@ -1446,10 +1477,13 @@ const Createproperty = ({ route }: any) => {
                                     />
                                 </TouchableOpacity>
 
-                                <Image
-                                    source={Img.dlt}
-                                    style={styles.eyeImg}
-                                />
+                                <TouchableOpacity onPress={() => setSelectedFile(null)}>
+                                    <Image
+                                        source={Img.dlt}
+                                        style={styles.eyeImg}
+                                    />
+                                </TouchableOpacity>
+
                             </View>
                         </View>
 
@@ -1472,7 +1506,7 @@ const Createproperty = ({ route }: any) => {
                 chooseCamera={chooseCamera}
                 chooseImageFromGallery={chooseImageFromGallery}
             />
-        </View>
+        </View >
     )
 }
 
@@ -1716,5 +1750,12 @@ const styles = StyleSheet.create({
         fontWeight: "400",
         color: Color.clr73,
         fontFamily: FontText.light
+    },
+    uploadPropImg: {
+        width: 60,
+        height: 60,
+        resizeMode: 'cover',
+        borderRadius: 10,
+        marginRight: 10
     }
 })

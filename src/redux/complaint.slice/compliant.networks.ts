@@ -26,7 +26,6 @@ export const getCompliants = async (): Promise<ServiceResponse<userLoginResponse
 
 export const uploadComplaintImage = async (image: Asset): Promise<ServiceResponse<any>> => {
   try {
-    console.log("Uploading image with URI:", JSON.stringify(image)); 
     // const formData = new FormData();
     // formData.append("file", {
     //   uri: image?.path,
