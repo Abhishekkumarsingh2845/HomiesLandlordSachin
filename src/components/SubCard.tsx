@@ -26,20 +26,19 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
   const getpropertySublanlord = async () => {
     const res = await dispatch(propertySubLanlord({
       propertyId: propertyDetail?._id,
-    }
-
-    )).unwrap();
-    console.log("inside getpropertySublanlord", res);
+    })).unwrap();
   };
 
   const navigation = useNavigation();
   const dispatch = useDispatch<AppDispatch>();
 
-  const deleteSublanlord = async (id) => {
+  const deleteSublanlord = async (id: string) => {
+    // console.log("inside deleteSublanlord", id);
+
     const response = await dispatch(propertySublanlorddelete({
       subLandLordId: id
     })).unwrap();
-    console.log("respomseeee", response);
+    // console.log("respomseeee", response);
     if (response?.status === 200) {
       Toast.show({
         type: 'success',
@@ -139,17 +138,14 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
   // );
   return (
     <FlatList
-      data={getSubLandLord} // Pass the getSubLandLord array to map over
-      keyExtractor={(item) => item._id} // Use _id as a unique key for each item
+      data={getSubLandLord && getSubLandLord} 
+      keyExtractor={(item) => item._id} 
       renderItem={({ item }) => {
-        const subLandLordDetails = item.SublanlordDetails; // Get the subLandlordDetails object
-        console.log("inside render", item);
+        const subLandLordDetails = item?.SublanlordDetails[0]; 
 
         return (
           <View
             style={styles.itemContainer}
-          // Uncomment and modify the navigation if you want to navigate to another screen
-          // onPress={() => navigation.navigate('SomeScreen', { user: item })}
           >
 
             <View>
@@ -158,7 +154,7 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                 <View style={{ justifyContent: "center" }}>
                   {/* Display the profile image, or a default image if none exists */}
                   <Image
-                    source={subLandLordDetails.profileImage ? { uri: subLandLordDetails.profileImage } : Img.leadUser}
+                    source={subLandLordDetails?.profileImage ? { uri: subLandLordDetails?.profileImage } : Img.leadUser}
                     style={styles.img}
                   />
                 </View>
@@ -167,7 +163,7 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                   <View
                     style={{ marginLeft: 15, flexDirection: 'row', width: '88%' }}
                   >
-                    <Text style={styles.name}>{subLandLordDetails.name}</Text> {/* Display the name */}
+                    <Text style={styles.name}>{subLandLordDetails?.name}</Text> {/* Display the name */}
 
                     <TouchableOpacity style={{ marginLeft: "auto", marginRight: 10, alignItems: "center" }}
                       onPress={() => deleteSublanlord(item?.subLandLordId)}
@@ -196,7 +192,7 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                         source={Img.call} // Assuming Img.call is the phone icon
                         style={[styles.callImg, { tintColor: Color.black }]}
                       />
-                      <Text style={styles.phone}>{subLandLordDetails.phone}</Text> {/* Display the phone */}
+                      <Text style={styles.phone}>{subLandLordDetails?.phone}</Text> {/* Display the phone */}
                     </View>
                   </View>
 
@@ -216,7 +212,7 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                         style={[styles.callImg, { tintColor: Color.black }]}
                       />
                       <Text style={[styles.phone, { justifyContent: 'center' }]}>
-                        {subLandLordDetails.email} {/* Display the email */}
+                        {subLandLordDetails?.email} {/* Display the email */}
                       </Text>
                     </View>
                   </View>

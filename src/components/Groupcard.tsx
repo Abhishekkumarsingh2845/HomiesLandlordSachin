@@ -2,52 +2,50 @@ import React from 'react';
 import { Img } from '../utils/ImagePath';
 import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity } from 'react-native';
 import { FontText } from '../utils/CustomFont';
-import { useNavigation } from '@react-navigation/native'; // Import navigation hook
+import { useNavigation } from '@react-navigation/native';
+import { deviceHeight} from '../utils/utli';
+
 
 interface PropertyProps {
-  title: string;
-  location: string;
-  amount: string;
+  item: any
 }
 
-const data = [
-  { id: '1', title: 'Property group', location: 'Hi How are You', amount: '08:43 '},
-  { id: '2', title: 'Property group', location: 'Hi How are You', amount: '08:43' },
-  { id: '3', title: 'Property group', location: 'Hi How are You', amount: '08:43' },
-];
+const renderNoData = () => {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: deviceHeight * 0.2 }}>
+      <Text style={{ fontFamily: FontText.bold }}>No chats found</Text>
+    </View>
+  )
+}
 
-const Propertys = ({ title, location, amount }: PropertyProps) => {
-  const navigation = useNavigation(); 
+const Propertys = ({ item }: PropertyProps) => {
+  const navigation = useNavigation();
 
   return (
     <TouchableOpacity
       style={styles.container}
-      onPress={() => navigation.navigate('HomeNavigator', { screen: 'Message' })}
+      onPress={() => navigation.navigate('HomeNavigator', { screen: 'Message', params: item })}
     >
       <View style={styles.infoSection}>
-        <Image source={Img.profile} style={styles.image} />
+        <Image source={item?.propertyImage ? { uri: item?.propertyImage } : Img.hostel} style={styles.image} />
         <View style={styles.textContainer}>
-          <Text style={styles.title}>{title}</Text>
-          <View style={styles.row}>
-            <Text style={styles.subtitle}>{location}</Text>
-            <View style={styles.amountContainer}>
-              <Text style={styles.subtitle}>{amount}</Text>
-            </View>
-          </View>
+          <Text style={styles.title}>{item?.groupName}</Text>
         </View>
       </View>
     </TouchableOpacity>
   );
 };
 
-const Groupcard = () => {
+const Groupcard = ({ chatList }) => {
+
   return (
     <FlatList
-      data={data}
+      data={chatList && chatList[0]?.data}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
-        <Propertys title={item.title} location={item.location} amount={item.amount} />
+        <Propertys item={item} />
       )}
+      ListEmptyComponent={renderNoData}
     />
   );
 };
@@ -66,24 +64,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
-    marginHorizontal:15
+    marginHorizontal: 15
   },
   infoSection: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-   
+
   },
   image: {
     width: 45,
     height: 45,
-    borderRadius: 15,
+    borderRadius: 20,
     marginRight: 12,
+    resizeMode: "cover"
   },
   textContainer: {
     justifyContent: 'center',
     flex: 1,
-    
+
   },
   title: {
     fontFamily: FontText.regular,

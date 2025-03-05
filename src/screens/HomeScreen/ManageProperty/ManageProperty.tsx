@@ -46,7 +46,7 @@ const ManageProperty = () => {
     const hdPropertyData = async () => {
         setLoading(true)
         const response = await dispatch(landlordProperty({ search: searchTerm })).unwrap();
-        console.log("response in 32", JSON.stringify(response));
+        // console.log("response in 32", JSON.stringify(response));
         setLoading(false)
         setPropListData(response?.response?.data[0]?.data)
     }
@@ -122,7 +122,7 @@ const ManageProperty = () => {
                     showsVerticalScrollIndicator={false}
                     data={propertyListData || []}
                     renderItem={({ item }) => {
-                        return <FindProperty item={item} />
+                        return <FindProperty item={item} refetchProperties={hdPropertyData}/>
                     }}
                     keyExtractor={(item) => item._id}
                     ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}

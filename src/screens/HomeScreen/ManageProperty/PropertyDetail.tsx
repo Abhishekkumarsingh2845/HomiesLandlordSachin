@@ -75,7 +75,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     }
     const { propertyDetail } = route.params || PropertyData;
     const videoUrl = propertyDetail?.property_videos?.[0] ?? '';
-    console.log("propertyDetail", propertyDetail);
+    // console.log("propertyDetail", propertyDetail);
 
 
     const landlordLikeProperty = async () => {
@@ -162,15 +162,15 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         try {
             const res = await dispatch(getNearByProperty({
                 long: longitude,
-                // '77.37361'
+                // long : '77.37361',
 
                 lat: latitude
-                // '28.616995'
+                // lat :  '28.616995'
 
             })).unwrap();
 
-            console.log("res inside 158", JSON.stringify(res));
-            setNearByData(res?.response?.data[0]?.data[0])
+            console.log("res inside 158", JSON.stringify(res?.response?.data[0]?.data[0]));
+            setNearByData(res?.response?.data[0]?.data)
         } catch (error) {
             console.error('Error fetching nearby properties:', error);
         }
@@ -182,7 +182,6 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         }
 
         )).unwrap();
-        console.log("inside getpropertySublanlord", res);
         setSublanlord(res?.response?.data)
     };
 

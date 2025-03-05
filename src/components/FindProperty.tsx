@@ -1,7 +1,7 @@
 import { FlatList, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { Img } from '../utils/ImagePath'
-import { useNavigation } from '@react-navigation/native'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { FontText } from '../utils/CustomFont'
 import { Color } from '../utils/colors'
 import { MenuProvider } from 'react-native-popup-menu';
@@ -37,41 +37,37 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
         </TouchableOpacity>
     );
 };
-const FindProperty = ({ item }: any) => {
-    // console.log("itemmmm",JSON.stringify(item));
+const FindProperty = ({ item, refetchProperties }: any) => {
 
     const dispatch = useDispatch<AppDispatch>();
-
+    const isFocus = useIsFocused();
     const navigation = useNavigation();
     const [isFull, setIsFull] = useState<boolean>(false);
 
-    // React.useEffect(() => {
-    //     // console.log("inside React.useEffect");
-    //     const unsubscribe = navigation.addListener('focus', () => {
-    //         hdPropertyData();
-    //     });
+    React.useEffect(() => {
+        if (isFocus) {
+            hdPropertyData();
+        }
 
-    //     return unsubscribe;
-    // }, [navigation]);
+    }, [isFocus]);
 
     const hdPropertyData = async () => {
         const response = await dispatch(landlordProperty()).unwrap();
-        // console.log("response in 59", JSON.stringify(response));
+        // console.log("response in 59", response);
 
     }
 
     const hdFullproperty = async (propertyId: string, isFullChecked: boolean) => {
         const response = await dispatch(propertyFull({
-            status: !isFullChecked,
-            propertyId: propertyId,
+            status: !item.isFull,
+            propertyId: item._id,
         })).unwrap();
-        setIsFull(response?.response?.data?.isFull)
         if (response?.status === 200) {
             Toast.show({
                 type: 'success',
                 text1: response?.message
-            })
-            hdPropertyData();
+            });
+            refetchProperties()
         }
         else {
             Toast.show({
@@ -114,13 +110,16 @@ const FindProperty = ({ item }: any) => {
                     propertyId: itemId,
                     type: 'edit'
                 },
+
             });
 
         } else if (option === 'Property Full') {
-            const isFullChecked = selectedOptions[itemId] === 'Property Full';
-            hdFullproperty(itemId, isFullChecked);
+            hdFullproperty(itemId);
         }
     };
+
+    console.log("isFull", isFull);
+
 
     const handleDelete = async (id) => {
         // console.log('idididid', id);
@@ -216,7 +215,7 @@ const FindProperty = ({ item }: any) => {
                             </View>
                         </View>
 
-                        <View style={{ paddingVertical: 5,width:"80%" }}>
+                        <View style={{ paddingVertical: 5, width: "80%" }}>
                             <Text style={styles.phone}>{item?.address}</Text>
                         </View>
                         <View style={{ paddingBottom: 5 }}>
@@ -225,7 +224,7 @@ const FindProperty = ({ item }: any) => {
                         <View style={{}}>
                             <Text style={styles.sl}>{item?.owner_name}</Text>
                         </View>
-                        {isFull && <View style={{ marginTop: 8 }}>
+                        {item?.isFull && <View style={{ marginTop: 8 }}>
                             <Text style={[styles.sl, { color: "red" }]}>Property Full</Text>
                         </View>}
                     </View>

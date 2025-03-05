@@ -30,6 +30,8 @@ const LeadManagement = () => {
     const fetchLeadRequests = async () => {
       try {
         const response = await myLeadRequests();
+        console.log("response",response);
+        
         setLeadRequests(response.response);
         setLoading(false);
       } catch (err) {

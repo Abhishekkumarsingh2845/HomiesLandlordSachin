@@ -16,7 +16,7 @@ interface CustomCheckboxProps {
   fliteredAminities: string[]
 }
 
-const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, type, fliteredAminities }) => {
+const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, fliteredAminities }) => {
   const [selectedValues, setSelectedValues] = useState<string[]>(fliteredAminities || []);
 
 
@@ -42,7 +42,7 @@ const CustomCheckbox: React.FC<CustomCheckboxProps> = ({ options, onChange, type
         <TouchableOpacity
           key={option.value}
           style={styles.checkboxWrapper}
-          onPress={() => handleCheckboxChange(option.value)}>
+          onPress={() => handleCheckboxChange(option?.value)}>
           <View
             style={[
               styles.checkbox,
@@ -69,16 +69,15 @@ const styles = StyleSheet.create({
   },
   checkboxContainer: {
     flexDirection: 'row',
-    alignItems:"center",
-    // justifyContent: 'center',
+    alignItems: "center",
     width: '90%',
-    flexWrap:"wrap",
-    // paddingHorizontal: 10,
+    flexWrap: "wrap",
   },
   checkboxWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent:"space-around"
+    justifyContent: "space-around",
+    marginRight:15,marginVertical:5
   },
   checkbox: {
     width: 24,
@@ -88,7 +87,7 @@ const styles = StyleSheet.create({
     borderColor: 'gray',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: 5,
     backgroundColor: Color.white
   },
   checkboxSelected: {

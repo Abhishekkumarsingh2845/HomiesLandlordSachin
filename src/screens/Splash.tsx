@@ -1,5 +1,5 @@
-import { Image, StyleSheet, View } from 'react-native';
-import React, { useEffect } from 'react';
+import { Animated, Easing, Image, SafeAreaView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { Img } from '../utils/ImagePath';
@@ -7,6 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { deviceHeight, deviceWidth } from '../utils/utli';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
+import Video, { VideoRef } from 'react-native-video';
 
 // Define the navigation prop type for the Splash screen
 type SplashScreenNavigationProp = NativeStackNavigationProp<
@@ -15,9 +16,9 @@ type SplashScreenNavigationProp = NativeStackNavigationProp<
 >;
 
 const Splash: React.FC = () => {
+  const videoRef = useRef<VideoRef>(null);
   const navigation = useNavigation<SplashScreenNavigationProp>();
-  const token = useSelector((state:RootState) => state.user.token);
-
+  const token = useSelector((state: RootState) => state.user.token);
 
   const handleNavigation = () => {
     if (token) {
@@ -25,7 +26,7 @@ const Splash: React.FC = () => {
         index: 0,
         routes: [{ name: 'HomeTabNavigator', params: { screen: 'Home' } }],
       });
-      
+
     } else {
       navigation.reset({
         index: 0,
@@ -43,31 +44,26 @@ const Splash: React.FC = () => {
     return () => clearTimeout(timer);
   }, [navigation]);
 
+  const videoUrl = require('../assets/splash.mp4')
   return (
 
-    <LinearGradient colors={['rgba(1, 1, 1, 1)', 'rgba(72, 72, 72, 1)']}
-      style={styles.linearGradient}>
-      <Image
-        source={Img.splashscr}
-        style={styles.imgStyle}
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#010001" }}>
+      <Video
+        source={{ uri: videoUrl }}
+        ref={videoRef}
+        onError={(error: any) => console.log("Video error:", error)}
+        style={styles.backgroundVideo}
+        controls={false}
+        repeat={false}
       />
-    </LinearGradient>
-
-
+    </SafeAreaView>
   );
 };
 
 export default Splash;
 
 const styles = StyleSheet.create({
-  linearGradient: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  imgStyle: {
-    width: 301.25,
-    height: 85.7,
-    resizeMode: "cover"
+  backgroundVideo: {
+    flex: 1
   },
 });

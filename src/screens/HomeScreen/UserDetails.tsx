@@ -1,7 +1,7 @@
 import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import { Color } from '../../utils/colors';
-import { Img } from '../../utils/ImagePath'; 
+import { Img } from '../../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontText } from '../../utils/CustomFont';
@@ -11,13 +11,13 @@ import HomeNavigator from '../../navigations/HomeNavigator';
 import { useRoute } from '@react-navigation/native';
 
 const UserDetails = () => {
-  const {params} = useRoute();
+  const { params } = useRoute();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { userId, name, email, phone , profileImage} = params || {};
+  const { userId, name, email, phone, profileImage } = params || {};
 
 
-  console.log("profileImgprofileImg",params)
+  console.log("profileImgprofileImg", params)
 
   return (
     <View style={styles.container}>
@@ -36,10 +36,10 @@ const UserDetails = () => {
           </View>
         </View>
       </LinearGradient>
-           <View></View>
-           <View style={styles.userDetail}>
-  <Image source={{ uri: profileImage }} style={styles.user} />
-</View>
+      <View></View>
+      <View style={styles.userDetail}>
+        <Image source={{ uri: profileImage }} style={styles.user} />
+      </View>
 
       <View>
 
@@ -65,17 +65,17 @@ const UserDetails = () => {
 
       <TouchableOpacity activeOpacity={0.8} style={styles.touchableRow}>
         <Text style={styles.rowText}>Document</Text>
-        
+
 
         <View style={styles.iconContainer}>
           <Image source={Img.pass} style={styles.icon} />
           <Image source={Img.del} style={styles.icon} />
         </View>
       </TouchableOpacity>
-      <TouchableOpacity activeOpacity={0.8}style={styles.touchableRow}>
+      <TouchableOpacity activeOpacity={0.8} style={styles.touchableRow}>
         <Text style={styles.rowText}>Document</Text>
-        
-   
+
+
         <View style={styles.iconContainer}>
           <Image source={Img.pass} style={styles.icon} />
           <Image source={Img.del} style={styles.icon} />

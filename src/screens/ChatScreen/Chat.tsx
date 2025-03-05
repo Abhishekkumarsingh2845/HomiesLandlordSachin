@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import LinearGradient from 'react-native-linear-gradient';
 import { StatusBar, Vibration } from 'react-native'; // Import StatusBar
 import { Color } from '../../utils/colors';
@@ -12,9 +12,27 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 
 import Groupcard from '../../components/Groupcard';
 import Header from "../../components/Header";
+import { useDispatch } from "react-redux";
+import { landlordGroup } from "../../redux/chat.slice";
+import { AppDispatch } from "../../redux/store";
+import { useNavigation } from "@react-navigation/native";
 
 const Chat = () => {
   const insets = useSafeAreaInsets();
+  const dispatch = useDispatch<AppDispatch>();
+  const navigation = useNavigation();
+  const [chat, setChat] = useState([]);
+
+  React.useEffect(() => {
+    getGroup();
+
+  }, []);
+
+  const getGroup = async () => {
+    const response = await dispatch(landlordGroup()).unwrap();
+    console.log("response in getGroup", response);
+    setChat(response?.response?.data)
+  }
 
   return (
     <View style={styles.container}>
@@ -23,38 +41,12 @@ const Chat = () => {
         barStyle={'light-content'}
         translucent={true}
       />
-      {/* <LinearGradient colors={['#010101', '#484848']}
-              style={styles.linearGradient}>
-              <View style={[styles.header, {
-                  paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-                      + 40
-              }]}>
-                  <View style={{ marginHorizontal: 15 }}>
-                      <Image
-                          source={Img.menu}
-                          style={styles.menu}
-                      />
-                  </View>
-                  <View>
-                      <Image
-                          source={Img.splashscr}
-                          style={styles.splash}
-                      />
-                  </View>
-                  <View style={{ marginLeft: "auto" }}>
-                      <Image
-                          source={Img.bell}
-                          style={styles.splash}
-                      />
-                  </View>
-              </View>
-          </LinearGradient> */}
       <Header />
       <View>
         <Text style={styles.title}>Group Chat</Text>
 
       </View>
-      <Groupcard />
+      <Groupcard chatList={chat} />
     </View>
   );
 };

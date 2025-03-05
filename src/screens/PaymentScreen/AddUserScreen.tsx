@@ -399,6 +399,11 @@ const chooseImageFromGallery = () => {
   })
 }
 
+const handleNavigation = () => {
+  navigation.navigate('UserManagement');
+};
+
+
   const hdAssigin = async () => {
     const regex =
       /^[a-zA-Z0-9._%+-]+@(yopmail\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/;
@@ -935,15 +940,18 @@ const chooseImageFromGallery = () => {
 </View>
 
         
-        <View style={{marginTop: 20}}>
-          <PrimaryBtn
-            txt="Assign"
-            // destination=""
-            clr={Color.white}
-            bgcolor={Color.primary}
-            onPress={() => hdAssigin()}
-          />
-        </View>
+<View style={{ marginTop: 20 }}>
+  <PrimaryBtn
+    txt="Assign"
+    clr={Color.white}
+    bgcolor={Color.primary}
+    onPress={() => {
+      hdAssigin();  // First function call
+      handleNavigation();  // Second function call
+    }}
+  />
+</View>
+
         <ImageSelectModal
                 isVisible={isModalVisible}
                 closeModal={closeModal}
