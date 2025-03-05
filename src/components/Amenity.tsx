@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import { Color } from '../utils/colors';
 import { FontText } from '../utils/CustomFont';
@@ -14,7 +14,9 @@ interface AmenityProps {
 const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserManagement }) => {
 
 
+
   const amenityList = Array.isArray(txt) ? txt : [];
+  console.log("amenitylist", JSON.stringify(amenityList));
   return (
 
     // <TouchableOpacity style={[styles.container, { marginLeft: mrgnleft }]}>
@@ -28,7 +30,9 @@ const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserMa
         {amenityList.length > 0 ? (
           amenityList.map((amenity, index) => {
             // Default icon
-            let amenityIcon = <Icon name="check-circle" size={20} color="#000" />;
+            let amenityIcon = <Image source={require('../assets/Icons/amenity.png')}
+              style={{ width: 25, height: 25, resizeMode: "contain" }}
+            />;
 
             // Customize icon based on the amenity
             if (amenity === "Wi-fi") {
@@ -36,9 +40,33 @@ const Amenity: React.FC<AmenityProps> = ({ txt, mrgnleft = 0, icon, isFromUserMa
             } else if (amenity === "Parking") {
               amenityIcon = <Icon name="car" size={20} color="#000" />;
             }
-
+            else if (amenity === "Pool") {
+              amenityIcon = <Image source={require('../assets/Icons/pool.png')}
+                style={{ width: 25, height: 25, resizeMode: "contain" }}
+              />
+            }
+            else if (amenity === "Gym") {
+              amenityIcon = <Image source={require('../assets/Icons/gymm.png')}
+                style={{ width: 22, height: 22, resizeMode: "contain" }}
+              />
+            }
+            else if (amenity === "Non-AC") {
+              amenityIcon = <Image source={require('../assets/Icons/nonAc.png')}
+                style={{ width: 25, height: 25, resizeMode: "contain" }}
+              />
+            }
+            else if (amenity === "AC") {
+              amenityIcon = <Image source={require('../assets/Icons/ac.png')}
+                style={{ width: 25, height: 25, resizeMode: "contain" }}
+              />
+            }
+            else {
+              <Image source={require('../assets/Icons/amenity.png')}
+                style={{ width: 25, height: 25, resizeMode: "contain" }}
+              />
+            }
             return (
-              <View key={index} style={[styles.card, { marginHorizontal:8,marginBottom:10}]}>
+              <View key={index} style={[styles.card, { marginHorizontal: 8, marginBottom: 10 }]}>
                 {amenityIcon}
                 <Text style={styles.amenitytxt}>{amenity}</Text>
               </View>
