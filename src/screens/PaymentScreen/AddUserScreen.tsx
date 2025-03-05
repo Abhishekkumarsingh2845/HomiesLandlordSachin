@@ -618,9 +618,7 @@ const chooseImageFromGallery = () => {
 
               setValue(item.value);
               setLandLordId(item.landId); 
-              console.log("Selected Item:", item.landId);  // Debugging output
-
-              // setIsFocus(false);
+              console.log("Selected Item:", item.landId);  
             }}
           />
         </View>
