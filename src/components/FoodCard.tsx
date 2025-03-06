@@ -27,17 +27,20 @@ const FoodCard = ({
   index,
   propertyID,
   day,
+  onAddClick,
+  onEditItem
 }: {
   refetchFoodItem:()=>void,
   cardData: IFoodItem;
   index: number;
   propertyID: string;
   day: string;
+  onAddClick:(a:IFoodItem) => void
+  onEditItem:(a:IFoodItem) => void
 }) => {
   console.log('FoodCard props:', {cardData, index, propertyID, day});
   const navigation = useNavigation();
   const bottomSheetRef = useRef();
-  const [selectedBatch, setSelectedBatch] = useState<any>(null);
   const [menu, setMenu] = useState('');
   const [item, setItem] = useState('');
   const [mealData, setMealData] = useState<IFoodItem[] | []>([]);
@@ -110,38 +113,30 @@ const FoodCard = ({
     }
   };
 
-  const saveMealHandler = () => {
-    if (mealData?.length < 1) {
-      alert('Please add atleast one item');
-      return;
-    }
-    console.log('fromTime', fromTime, toTime);
+  // const saveMealHandler = () => {
+  //   if (mealData?.length < 1) {
+  //     alert('Please add atleast one item');
+  //     return;
+  //   }
+  //   console.log('fromTime', fromTime, toTime);
 
-    if (fromTime == '' || toTime == '') {
-      alert('Please add time');
-      return;
-    }
-    let sendPayload = {
-      propertyId: propertyID,
-      week: day,
-      title: selectedBatch?.label,
-      startTime: fromTime,
-      endTime: toTime,
-      foodItems: mealData,
-    };
-    hdupdatePropertyFood(sendPayload);
-    // console.log("sendPayload---->",sendPayload);
-  };
+  //   if (fromTime == '' || toTime == '') {
+  //     alert('Please add time');
+  //     return;
+  //   }
+  //   let sendPayload = {
+  //     propertyId: propertyID,
+  //     week: day,
+  //     title: selectedBatch?.label,
+  //     startTime: fromTime,
+  //     endTime: toTime,
+  //     foodItems: mealData,
+  //   };
+  //   hdupdatePropertyFood(sendPayload);
+  //   // console.log("sendPayload---->",sendPayload);
+  // };
 
-  const addItemHandler = () => {
-    if (!item) {
-      alert('Please enter an item!');
-      return;
-    }
-    let newMealData = mealData?.length > 0 ? [...mealData, item] : [item];
-    setMealData(newMealData);
-    setItem('');
-  };
+  
 
   const OnRemoveItem = (index: number) => {
     console.log('index', index);
@@ -151,19 +146,14 @@ const FoodCard = ({
     setMealData(tempData);
   };
 
-  const OnAddClick = () => {
-    setSelectedBatch(cardData);
-    setMealData(cardData?.foodItem || []); // Populate mealData if already present
-    bottomSheetRef?.current?.open();
-  };
+  // const onAddClick = () => {
+  //   setSelectedBatch(cardData);
+  //   setMealData(cardData?.foodItem || []);
+     
+  //   bottomSheetRef?.current?.open();
+  // };
 
-  const OnEditItem = () => {
-    setSelectedBatch(cardData);
-    setMealData(cardData?.foodItem || []);
-    setFromTime(cardData?.startTime || '');
-    setToTime(cardData?.endTime || '');
-    bottomSheetRef?.current?.open();
-  };
+  
   console.log("refetchFoodItem",refetchFoodItem);
   
   return (
@@ -172,7 +162,7 @@ const FoodCard = ({
         <View style={styles.rowContainer}>
           <Text style={styles.centeredText}>{cardData?.label}</Text>
           {cardData?.foodItem?.length > 0 && (
-            <TouchableOpacity onPress={OnEditItem} activeOpacity={1}>
+            <TouchableOpacity onPress={() =>onEditItem(cardData)} activeOpacity={1}>
               <Image source={Img.edits} style={styles.endImage} />
             </TouchableOpacity>
           )}
@@ -208,16 +198,186 @@ const FoodCard = ({
           ))}
         </View>
       ) : (
-        <TouchableOpacity style={styles.button} onPress={OnAddClick}>
+        <TouchableOpacity style={styles.button} onPress={() => onAddClick(cardData)}>
           <Text style={styles.buttonText}>Add Items</Text>
         </TouchableOpacity>
       )}
 
-      <RBSheet
+      
+    </TouchableOpacity>
+  );
+};
+
+const FoodList = ({
+  refetchFoodItem,
+  foodData,
+  day,
+  propertyID,
+  
+}: {
+  refetchFoodItem:()=>void,
+  foodData: IFoodItem | [];
+  day: string;
+  propertyID: string;
+}) => {
+  const bottomSheetRef = useRef();
+const [selectedFoodCard,setSelectedFoodCard] = useState<IFoodItem>({})
+const [mealData, setMealData] = useState<IFoodItem[] | []>([]);
+const [fromTime, setFromTime] = useState('');
+const [toTime, setToTime] = useState('');
+const [item, setItem] = useState('');
+const [loading, setLoading] = useState<boolean>(false);
+const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+const [selectedField, setSelectedField] = useState(null);
+
+
+
+
+
+const OnRemoveItem = (index: number) => {
+  console.log('index', index);
+  let tempData = JSON.parse(JSON.stringify(mealData));
+  tempData.splice(index, 1);
+  console.log('tempData', tempData);
+  setMealData(tempData);
+};
+
+const hideDatePicker = () => {
+  setDatePickerVisibility(false);
+};
+const handleConfirm = date => {
+  console.log('Selected Date:', date);
+  const formattedTime = date.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  if (selectedField === 'from') {
+    setFromTime(formattedTime);
+  } else if (selectedField === 'to') {
+    setToTime(formattedTime);
+  }
+
+  hideDatePicker();
+};
+const showDatePicker = field => {
+  setSelectedField(field);
+  setDatePickerVisibility(true);
+};
+  const onAddClick = (cardData:IFoodItem) => {
+    console.log("cardData",cardData)
+    setSelectedFoodCard(cardData)
+    setSelectedFoodCard(cardData);
+    setMealData(cardData?.foodItem || []);
+     
+    bottomSheetRef?.current?.open();
+  };
+
+  const saveMealHandler = () => {
+    if (mealData?.length < 1) {
+      alert('Please add atleast one item');
+      return;
+    }
+    console.log('fromTime', fromTime, toTime);
+
+    if (fromTime == '' || toTime == '') {
+      alert('Please add time');
+      return;
+    }
+    let sendPayload = {
+      propertyId: propertyID,
+      week: day,
+      title: selectedFoodCard?.label,
+      startTime: fromTime,
+      endTime: toTime,
+      foodItems: mealData,
+    };
+    hdupdatePropertyFood(sendPayload);
+    console.log("sendPayload---->",sendPayload);
+  };
+
+  const addItemHandler = () => {
+    if (!item.trim()) {  // Trim whitespace and check if empty
+      alert('Please enter a valid item!');
+      return;
+    }
+  
+    if (item.includes('\n')) {  // Prevent multi-line input
+      alert('Item must be a single line!');
+      return;
+    }
+  
+    let newMealData = mealData?.length > 0 ? [...mealData, item.trim()] : [item.trim()];
+    setMealData(newMealData);
+    setItem('');
+  };
+  
+
+
+  const hdupdatePropertyFood = async (payload: any) => {
+    try {
+      setLoading(true);
+      const response = await updatePropertyFood(payload);
+      if (response?.status) {
+        Toast.show({
+          type: 'success',
+          text1: 'Property food updated successfully!',
+        });
+        refetchFoodItem(propertyID,day);
+        bottomSheetRef?.current?.close();
+        setItem('');
+        setMealData([]);
+        setFromTime('');
+        setToTime('');
+      } else {
+        Toast.show({
+          type: 'error',
+          text1:
+            response?.message || 'An error occurred. Please try again later.',
+        });
+      }
+    } catch (error:any) {
+      console.log('Error during update:', error);
+      Toast.show({
+        type: 'error',
+        text1: error?.message || 'An error occurred. Please try again later.'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onEditItem = (cardData:IFoodItem) => {
+    setSelectedFoodCard(cardData);
+    setMealData(cardData?.foodItem || []);
+    setFromTime(cardData?.startTime || '');
+    setToTime(cardData?.endTime || '');
+    bottomSheetRef?.current?.open();
+  };
+
+  return (
+    <>
+    <FlatList
+      data={foodData || []}
+      keyExtractor={item => item.label}
+      renderItem={({item, index}: {item: IFoodItem; index: number}) => (
+        <FoodCard
+         refetchFoodItem={refetchFoodItem}
+          cardData={item}
+          index={index}
+          day={day}
+          propertyID={propertyID}
+          onAddClick={onAddClick}
+          onEditItem={onEditItem}
+        />
+      )}
+      contentContainerStyle={styles.listContainer}
+    />
+    <RBSheet
         ref={bottomSheetRef}
         height={350}
         closeOnDragDown={true}
-    
           customStyles={{
           container: styles.bottomSheet,
           }}>
@@ -228,7 +388,7 @@ const FoodCard = ({
               fontFamily: FontText.medium,
               textAlign: 'center',
             }}>
-            {selectedBatch?.label ?? ''}
+            {selectedFoodCard?.label??''}
           </Text>
           <View
             style={{
@@ -243,7 +403,9 @@ const FoodCard = ({
                 style={styles.input}
                 onChangeText={setItem}
               />
-              <TouchableOpacity onPress={addItemHandler}>
+              <TouchableOpacity 
+              onPress={addItemHandler}
+              >
                 <Text>+ Add Item</Text>
               </TouchableOpacity>
             </View>
@@ -324,7 +486,8 @@ const FoodCard = ({
                     top: '50%',
                     transform: [{translateY: -12}],
                   }}
-                  onPress={() => showDatePicker('from')}>
+                  onPress={() => showDatePicker('from')}
+                  >
                   <Icon name="calendar" size={24} color="gray" />
                 </TouchableOpacity>
               </View>
@@ -346,7 +509,8 @@ const FoodCard = ({
                     top: '50%',
                     transform: [{translateY: -12}],
                   }}
-                  onPress={() => showDatePicker('to')}>
+                  onPress={() => showDatePicker('to')}
+                  >
                   <Icon name="calendar" size={24} color="gray" />
                 </TouchableOpacity>
               </View>
@@ -380,37 +544,7 @@ const FoodCard = ({
           </TouchableOpacity>
         </ScrollView>
       </RBSheet>
-    </TouchableOpacity>
-  );
-};
-
-const FoodList = ({
-  refetchFoodItem,
-  foodData,
-  day,
-  propertyID,
-  
-}: {
-  refetchFoodItem:()=>void,
-  foodData: IFoodItem | [];
-  day: string;
-  propertyID: string;
-}) => {
-  return (
-    <FlatList
-      data={foodData || []}
-      keyExtractor={item => item.label}
-      renderItem={({item, index}: {item: IFoodItem; index: number}) => (
-        <FoodCard
-         refetchFoodItem={refetchFoodItem}
-          cardData={item}
-          index={index}
-          day={day}
-          propertyID={propertyID}
-        />
-      )}
-      contentContainerStyle={styles.listContainer}
-    />
+      </>
   );
 };
 

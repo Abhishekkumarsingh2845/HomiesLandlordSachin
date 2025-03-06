@@ -47,6 +47,7 @@ const Header = () => {
       console.log('openDrawer is not available');
     }
   };
+  
   return (
     <LinearGradient
       colors={['#010101', '#484848']}

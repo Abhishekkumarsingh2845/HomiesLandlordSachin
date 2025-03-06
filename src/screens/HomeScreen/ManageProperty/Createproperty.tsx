@@ -34,7 +34,7 @@ const Createproperty = ({ route }: any) => {
     const type = route?.params?.type
 
     const [propertyData, setPropertyData] = useState();
-    // console.log('type>>>>>>',type,propertyData);
+    console.log('type>>>>>>', type, propertyData);
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
     const [image, setImage] = useState('');
@@ -308,9 +308,9 @@ const Createproperty = ({ route }: any) => {
     }
 
     const handleMultipleImageUpload = async (images) => {
-        console.log("inside handleMultipleImageUpload",images);
-        
-       
+        console.log("inside handleMultipleImageUpload", images);
+
+
         // console.log("images in 310", images);
         try {
             const formData = new FormData();
@@ -335,7 +335,7 @@ const Createproperty = ({ route }: any) => {
                 ToastAndroid.show('Something went wrong with one or more images!', ToastAndroid.SHORT);
             }
             setPropImgLoader(false)
-                
+
         } catch (error) {
             console.error('Error uploading images:', error);
             setPropImgLoader(false);
@@ -536,6 +536,7 @@ const Createproperty = ({ route }: any) => {
     };
 
     const [desc, setDesc] = useState<string>('')
+    console.log('propertyImage?.length', propertyImage?.length);
 
 
     const hdSubmit = async () => {
@@ -624,7 +625,7 @@ const Createproperty = ({ route }: any) => {
                     text1: 'Please select food menu!',
                 });
                 return;
-            } else if (!propertyImage) {
+            } else if (propertyImage?.length === 0) {
                 Toast.show({
                     type: 'error',
                     text1: 'Please upload property image!',
@@ -716,6 +717,13 @@ const Createproperty = ({ route }: any) => {
     };
 
     const hdEditproperty = async () => {
+        if (propertyImage?.length === 0) {
+            Toast.show({
+                type: 'error',
+                text1: 'Please upload property image!',
+            });
+            return;
+        }
         const propertyDetail = {
             property_logo: image,
             owner_name: ownerName,
@@ -739,7 +747,7 @@ const Createproperty = ({ route }: any) => {
                 phone: wardenPhone,
             },
             food_menu: selectedFoodOption,
-            property_images: propertyImage[0],
+            property_images: propertyImage,
             property_videos: [propertyVideo],
             uploaded_documents: [selectedFile],
             description: desc,
@@ -781,6 +789,10 @@ const Createproperty = ({ route }: any) => {
         setNearbyPlaces((prevPlaces) => prevPlaces.filter((_, i) => i !== index));
     }
 
+    const removeImage = (index: any) => {
+        setPropertyImage((prevImages) => prevImages.filter((_, i) => i !== index));
+    };
+
     useEffect(() => {
         if (type === 'edit' && propertyData) {
             const updatedSharingData = propertyData.sharing.map((item) => {
@@ -807,9 +819,6 @@ const Createproperty = ({ route }: any) => {
             setSharingData(updatedSharingData);
         }
     }, [type, propertyData]);
-
-    console.log("propertyImage", propertyImage);
-
 
     return (
         <View style={styles.container}>
@@ -1315,26 +1324,6 @@ const Createproperty = ({ route }: any) => {
 
                         <View style={[styles.logoContainer, { marginTop: 10 }]}>
                             <View style={{ marginVertical: 15, alignSelf: "center" }}>
-                                {/* {propertyImage?.length > 0 ? (
-                                    propertyImage[0]?.map((image, index) => (
-                                        <Image
-                                            key={index}
-                                            style={styles.uploadPropImg}
-                                            source={{ uri: image }}
-                                        />
-                                    ))
-                                )
-                                    :
-                                    <>
-                                        <Image
-                                            style={styles.uploadImg}
-                                            source={Img.upload}
-                                        />
-                                        <View style={{ marginVertical: 10 }}>
-                                            <Text style={styles.uploadTxt}>Upload Image</Text>
-                                        </View>
-                                    </>
-                                } */}
 
                                 {propertyImage?.length <= 10 && propImgLoader ? <ActivityIndicator color={Color.primary} size={20} />
                                     :
@@ -1357,17 +1346,42 @@ const Createproperty = ({ route }: any) => {
 
                     </TouchableOpacity>
 
-                    <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", }}>
-                        {Array.isArray(propertyImage) && propertyImage[0]?.length > 0 && (
+                    <View style={{}}>
+                        {Array.isArray(propertyImage) && propertyImage?.length > 0 && (
                             <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
-                                {propertyImage?.map((image, index) => (
-                                    <Image
-                                        key={index}
-                                        style={styles.uploadPropImg}
-                                        source={{ uri: image }}
-                                    />
-                                ))}
+                                {propertyImage?.map((image, index) => {
+                                    return (
+                                        <View style={{ flexDirection: 'row' }}>
+
+                                            <Image
+
+                                                style={styles.uploadPropImg}
+                                                source={{ uri: image }}
+                                            />
+                                            <TouchableOpacity onPress={() => removeImage(index)}
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: -10,
+                                                    right: 0,
+                                                    backgroundColor: 'white',
+                                                    borderRadius: 20,
+                                                    padding: 0,
+                                                }}>
+
+                                                <Image
+                                                    source={Img.cancel}
+                                                    style={{ width: 20, height: 20, resizeMode: "contain", tintColor: Color.black }}
+                                                />
+                                            </TouchableOpacity>
+                                        </View>
+
+                                    )
+                                }
+
+                                )}
+
                             </View>
+
                         )}
 
                     </View>

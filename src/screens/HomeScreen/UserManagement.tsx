@@ -89,7 +89,7 @@ const UserManagement = () => {
           <View style={styles.textContainer}>
             <View style={styles.nameRow}>
               <Text style={styles.name}>{item?.owner_name}</Text>
-              <Image source={Img.dot} style={styles.image} />
+              {/* <Image source={Img.dot} style={styles.image} /> */}
             </View>
             
             {/* First Row - Phone and Type */}
@@ -103,13 +103,12 @@ const UserManagement = () => {
                 <Text style={styles.phone}>{item?.property_name}</Text>
               </View>
               <View style={[styles.rowItem, {width: '52%'}]}>
-                <Image
-                  source={Img.email}
-                  style={[styles.emailImg, {tintColor: Color.black}]}
+              <Image
+                  source={Img.location}
+                  style={[styles.location, {marginRight: 5}]}
                 />
-
-                <Text style={styles.phone}>{item?.owner_email}</Text>
-              </View>
+                <Text style={styles.phone}>{item?.address}</Text>
+</View>
             </View>
             {/* Second Row - Phone and Location */}
             <View style={styles.row}>
@@ -123,13 +122,13 @@ const UserManagement = () => {
                 />
                 <Text style={styles.phone}>{item?.owner_phone}</Text>
               </View>
-              <View style={styles.rowItem}>
+              {/* <View style={styles.rowItem}>
                 <Image
                   source={Img.location}
                   style={[styles.location, {marginRight: 5}]}
                 />
                 <Text style={styles.phone}>{item?.address}</Text>
-              </View>
+              </View> */}
             </View>
           </View>
         </View>

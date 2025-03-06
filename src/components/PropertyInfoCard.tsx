@@ -1,13 +1,15 @@
 import {
   Image,
   ImageBackground,
+  Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 
 import Accounticon from 'react-native-vector-icons/MaterialCommunityIcons';
 import PhoneIcon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -24,32 +26,77 @@ interface PropertyInfoCardProps { }
 
 const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
   const navigation = useNavigation();
+  console.log("indfooo", info?.property_images?.length);
+  const [modalVisible, setModalVisible] = useState(false);
 
+  const handleOpenModal = () => {
+    setModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
 
   return (
-    <TouchableOpacity
+    <View
       style={styles.container}
-      onPress={() => navigation.navigate('PaymentHomeForm')}>
+    // onPress={() => navigation.navigate('PaymentHomeForm')}
+    >
       <View style={styles.imgcontainer}>
-        <View style={styles.largehosteimgstyle}>
-          <Image source={info?.property_images ? { uri: info?.property_images[0] } : Img.hstdetail} style={styles.hstdetailstyle} />
-        </View>
-
-        {/* <View style={styles.subimagecontainer}>
-          <Image
-            source={Img.morehostelicon}
-            style={styles.morehosteliconstyle}
-          />
-          <ImageBackground
-            source={Img.morehostelicon}
-            style={styles.mmorehostelicon}>
-            <Text style={{ alignSelf: 'center', fontSize: 20, color: 'white' }}>
-              +5
-            </Text>
-          </ImageBackground>
-        </View> */}
+        {info?.property_images?.length === 1 ? (
+          <View style={styles.largehosteimgstyle}>
+            <Image
+              source={info?.property_images ? { uri: info?.property_images[0] } : Img.hstdetail}
+              style={styles.hstdetailstyle}
+            />
+          </View>
+        ) : info?.property_images?.length === 2 ? (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Image
+                source={info?.property_images ? { uri: info?.property_images[0] } : Img.hstdetail}
+                style={styles.hstimgs}
+              />
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 8 }}>
+              <Image
+                source={info?.property_images ? { uri: info?.property_images[1] } : Img.hstdetail}
+                style={styles.hstimgs2}
+              />
+            </View>
+          </View>
+        ) : (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Image
+                source={info?.property_images ? { uri: info?.property_images[0] } : Img.hstdetail}
+                style={styles.hstimgs}
+              />
+            </View>
+            <View style={{}}>
+              <View style={{ alignItems: "center", marginBottom: 8 }}>
+                <Image
+                  source={info?.property_images ? { uri: info?.property_images[1] } : Img.hstdetail}
+                  style={styles.hstimgs3}
+                />
+              </View>
+              <TouchableOpacity style={{ marginHorizontal: 8 }} onPress={handleOpenModal}>
+                <Image
+                  source={info?.property_images ? { uri: info?.property_images[2] } : Img.hstdetail}
+                  style={styles.hstimgs3}
+                />
+                {info?.property_images?.length > 3 && <View style={{ position: "absolute", top: 22, left: 50 }}>
+                  <Text style={{ alignSelf: 'center', fontSize: 30, color: Color.white }}>
+                    +{info?.property_images.length - 3}
+                  </Text>
+                </View>}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </View>
-      <View style={styles.idcontainer}>
+
+      <View style={[styles.idcontainer, { marginTop: 20 }]}>
         <View style={styles.id}>
           <View style={{ width: "80%" }}>
             <Text style={styles.idtxt}>ID : {info?.property_id}</Text>
@@ -121,7 +168,33 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
           </View> */}
         </View>
       </View>
-    </TouchableOpacity>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={handleCloseModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <TouchableOpacity onPress={handleCloseModal} style={styles.closeButton}>
+              <Image source={Img.cancel} style={{ width: 30, height: 30, resizeMode: "contain", tintColor: '#fff' }} />
+            </TouchableOpacity>
+            <ScrollView>
+              {info?.property_images?.map((image, index) => (
+                <Image
+                  key={index}
+                  source={{ uri: image }}
+                  style={styles.modalImage}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+
+    </View>
   );
 };
 
@@ -147,6 +220,24 @@ const styles = StyleSheet.create({
   hstdetailstyle: {
     width: deviceWidth * 0.8,
     height: deviceWidth * 0.4,
+    resizeMode: 'cover',
+    borderRadius: 10
+  },
+  hstimgs: {
+    width: deviceWidth * 0.5,
+    height: deviceWidth * 0.4,
+    resizeMode: 'cover',
+    borderRadius: 10
+  },
+  hstimgs2: {
+    width: deviceWidth * 0.3,
+    height: deviceWidth * 0.4,
+    resizeMode: 'cover',
+    borderRadius: 10
+  },
+  hstimgs3: {
+    width: deviceWidth * 0.3,
+    height: deviceWidth * 0.2,
     resizeMode: 'cover',
     borderRadius: 10
   },
@@ -306,5 +397,35 @@ const styles = StyleSheet.create({
   },
   foodfacilitycontainer: {
     marginTop: 10,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    width: '90%',
+    height: '80%',
+  },
+  modalImage: {
+    width: '100%',
+    height: 200,
+    marginBottom: 10,
+    borderRadius: 10
+  },
+  closeButton: {
+    backgroundColor: Color.primary,
+    padding: 2,
+    borderRadius: 5,
+    alignSelf: 'flex-end',
+    marginBottom: 20
+  },
+  closeButtonText: {
+    color: 'white',
+    fontSize: 16,
   },
 });

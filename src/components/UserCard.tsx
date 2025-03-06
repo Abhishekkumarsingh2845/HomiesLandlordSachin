@@ -13,6 +13,7 @@ import {Img} from '../utils/ImagePath';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
+import { Document } from 'react-native-render-html';
 
 const UserCard = ({userData}: {userData: any[]}) => {
   console.log("userData",userData);
@@ -28,6 +29,8 @@ const UserCard = ({userData}: {userData: any[]}) => {
   }, [userData]);
   console.log('User Data:', userData);
   const handleCardPress = (item: any) => {
+    console.log('User Documents:', item.documents); 
+
     navigation.navigate('HomeNavigator', {
       screen: 'UserDetails',
       params: {
@@ -36,6 +39,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
         email: item.email || 'No Email',
         phone: item.phone || 'No Phone',
         profileImage: typeof item.profileImage === 'string' ? item.profileImage : 'https://via.placeholder.com/150',
+        documents: item.documents || [], // Ensure it's always an array
         
       },
     });
@@ -71,7 +75,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
                     position: 'relative',
                   }}>
                   <TouchableOpacity style={{marginLeft: 'auto'}}>
-                    <Image source={Img.dot} style={styles.image} />
+                    {/* <Image source={Img.dot} style={styles.image} /> */}
                   </TouchableOpacity>
                   {/* {(selectedItemId === item?.id && showOptions) &&
                     <View style={styles.optionsMenu}>

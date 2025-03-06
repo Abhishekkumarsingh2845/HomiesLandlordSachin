@@ -1,31 +1,32 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {ActivityIndicator, StatusBar} from 'react-native'; // Import StatusBar
-import {Color} from '../../utils/colors';
-import {Platform} from 'react-native';
-import {FontText} from '../../utils/CustomFont';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Img} from '../../utils/ImagePath';
-import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
- 
+import { ActivityIndicator, StatusBar } from 'react-native'; // Import StatusBar
+import { Color } from '../../utils/colors';
+import { Platform } from 'react-native';
+import { FontText } from '../../utils/CustomFont';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Img } from '../../utils/ImagePath';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+
 import TabLayouts from '../../components/TabLayouts';
-import {Dropdown} from 'react-native-element-dropdown';
-import {deviceWidth} from '../../utils/utli';
-import {foodData, IFoodItem} from '../../Interfaces/interface';
-import {getPropertyFood} from '../../redux/food.slice/networks';
-import {ScrollView, TextInput} from 'react-native-gesture-handler';
+import { Dropdown } from 'react-native-element-dropdown';
+import { deviceWidth } from '../../utils/utli';
+import { foodData, IFoodItem } from '../../Interfaces/interface';
+import { getPropertyFood } from '../../redux/food.slice/networks';
+import { ScrollView, TextInput } from 'react-native-gesture-handler';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import {getPropertyList} from '../../redux/property.slice/networks';
+import { getPropertyList } from '../../redux/property.slice/networks';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {useDispatch, useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
-import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { setPropertyList, setSelectedProperty } from '../../redux/food.slice';
 import FoodList from '../../components/FoodCard';
+import { useNavigation } from '@react-navigation/native';
 type DaysType = 'Mon' | 'Tues' | 'Wed' | 'Thur' | 'Fri' | 'Sat' | 'Sun';
 const mealOptions: IFoodItem[] = [
-  {label: 'Breakfast', startTime: '', endTime: '', foodItem: []},
-  {label: 'Lunch', startTime: '', endTime: '', foodItem: []},
-  {label: 'Dinner', startTime: '', endTime: '', foodItem: []},
+  { label: 'Breakfast', startTime: '', endTime: '', foodItem: [] },
+  { label: 'Lunch', startTime: '', endTime: '', foodItem: [] },
+  { label: 'Dinner', startTime: '', endTime: '', foodItem: [] },
 ];
 const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun'];
 const Food = () => {
@@ -42,9 +43,10 @@ const Food = () => {
   const [leadRequests, setLeadRequests] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const dispatch = useDispatch();
-  const {selectedProperty, propertyListing} = useSelector(
+  const { selectedProperty, propertyListing } = useSelector(
     (state: RootState) => state.foodSlice,
   );
+    const navigation = useNavigation();
   useEffect(() => {
     const fetchPropertyList = async () => {
       try {
@@ -71,27 +73,27 @@ const Food = () => {
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
 
   const fetchFoodData = async (propertyId: string, week: DaysType) => {
-    const body: foodData = {propertyId, week};
+    const body: foodData = { propertyId, week };
     try {
       const response = await getPropertyFood(body);
       if (response.status) {
         let tempData =
           response?.response?.length > 0
             ? mealOptions.map((item: any) => {
-                let tempItem = response?.response?.find(
-                  (ele: any) => ele.title == item.label,
-                );
-                return tempItem
-                  ? {
-                      _id: tempItem._id,
-                      propertyId: tempItem.propertyId,
-                      label: tempItem.title,
-                      startTime: tempItem.startTime,
-                      endTime: tempItem.endTime,
-                      foodItem: tempItem.foodItems,
-                    }
-                  : item;
-              })
+              let tempItem = response?.response?.find(
+                (ele: any) => ele.title == item.label,
+              );
+              return tempItem
+                ? {
+                  _id: tempItem._id,
+                  propertyId: tempItem.propertyId,
+                  label: tempItem.title,
+                  startTime: tempItem.startTime,
+                  endTime: tempItem.endTime,
+                  foodItem: tempItem.foodItems,
+                }
+                : item;
+            })
             : mealOptions;
         setFoodData(tempData);
       } else {
@@ -112,7 +114,7 @@ const Food = () => {
   const renderLabel = () => {
     if (value || isFocus) {
       return (
-        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
+        <Text style={[styles.label, isFocus && { color: 'blue' }]}>
           Dropdown label
         </Text>
       );
@@ -128,7 +130,13 @@ const Food = () => {
     setSelectedTab(tab);
   };
 
-  console.log('***********selected(******',selectedId);
+  const handleMenuPress = () => {
+    if (navigation.openDrawer) {
+      navigation.openDrawer();
+    } else {
+      console.log('openDrawer is not available');
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -148,9 +156,9 @@ const Food = () => {
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 10,
             },
           ]}>
-          <View style={{marginHorizontal: 15}}>
+          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => handleMenuPress()}>
             <Image source={Img.menu} style={styles.menu} />
-          </View>
+          </TouchableOpacity>
           <View>
             <View>
               <Text style={styles.headtext}>{userTemp?.data?.name}</Text>
@@ -205,7 +213,7 @@ const Food = () => {
                 )} */}
             </View>
           </View>
-          <View style={{marginLeft: 'auto'}}>
+          <View style={{ marginLeft: 'auto' }}>
             <Image source={Img.bell} style={styles.splash} />
           </View>
         </View>
@@ -235,10 +243,10 @@ const Food = () => {
 
       <FoodList
         refetchFoodItem={fetchFoodData}
-       foodData={foodData} 
-       day={selectedDay} 
-       propertyID={selectedProperty?.propertyID}
-        />
+        foodData={foodData}
+        day={selectedDay}
+        propertyID={selectedProperty?.propertyID}
+      />
 
       <RBSheet
         ref={bottomSheetRef}
@@ -246,7 +254,7 @@ const Food = () => {
         closeOnDragDown={true}
         customStyles={{
           container: styles.bottomSheet,
-          }}>
+        }}>
         <Text
           style={{
             textAlign: 'center',
@@ -256,9 +264,9 @@ const Food = () => {
           }}>
           Switch Property
         </Text>
-        <ScrollView 
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.sheetContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.sheetContent}>
           {/* 🔄 Show Loading State */}
 
           {loading ? (
@@ -307,17 +315,17 @@ const Food = () => {
                       borderRadius: 8,
                       elevation: 3,
                       shadowColor: '#000',
-                      shadowOffset: {width: 0, height: 2},
+                      shadowOffset: { width: 0, height: 2 },
                       shadowOpacity: 0.2,
                       shadowRadius: 4,
                       width: 321,
                       marginVertical: 5,
                     }}>
-                    <View style={{flexDirection: 'column'}}>
-                      <Text style={{fontSize: 16, fontWeight: 'bold'}}>
+                    <View style={{ flexDirection: 'column' }}>
+                      <Text style={{ fontSize: 16, fontWeight: 'bold' }}>
                         {property?.propertyName ?? 'No Name'}
                       </Text>
-                      <Text style={{fontSize: 14, color: '#555'}}>
+                      <Text style={{ fontSize: 14, color: '#555' }}>
                         Property ID: {property.propertyID}
                       </Text>
                     </View>
@@ -364,7 +372,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 3,
   },
@@ -485,7 +493,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginHorizontal: 16,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 4,
@@ -513,7 +521,7 @@ const styles = StyleSheet.create({
     padding: 7,
     width: deviceWidth * 0.96,
     alignSelf: 'center',
-    backgroundColor:Color.white
+    backgroundColor: Color.white
   },
 
   newCardTitle: {
@@ -674,8 +682,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: Color.primary,
   },
-  radioSelected: {backgroundColor: '#007bff'},
-  radioLabel: {fontSize: 16, color: '#000'},
+  radioSelected: { backgroundColor: '#007bff' },
+  radioLabel: { fontSize: 16, color: '#000' },
 });
 
 export default Food;
