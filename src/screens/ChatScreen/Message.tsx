@@ -153,7 +153,7 @@ const Message = ({ route }: any) => {
     const [day, month, year] = date.split('/'); // Split by '/'
   
     // Convert it to yyyy-mm-dd format
-    const formattedDateString = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    const formattedDateString = `${year}-${month?.padStart(2, '0')}-${day?.padStart(2, '0')}`;
   
     // Create a new Date object using the formatted date string (yyyy-mm-dd)
     const formattedDate = new Date(formattedDateString);

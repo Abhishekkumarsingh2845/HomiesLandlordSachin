@@ -58,7 +58,7 @@ const PrimaryBtn: React.FC<PrimaryBtnProps> = ({
 
   return (
     <TouchableOpacity
-    activeOpacity={1}
+    activeOpacity={0.7}
       style={[
         styles.container,
         {

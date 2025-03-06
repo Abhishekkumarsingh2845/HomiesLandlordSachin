@@ -22,6 +22,7 @@ import { subLandLordCreate } from '../../../redux/user.slice';
 import Toast from 'react-native-toast-message';
 import ImagePicker from 'react-native-image-crop-picker';
 import { getUpload } from '../../../redux/complaint.slice';
+import { propertySubLanlord } from '../../../redux/CreateProperty.slice';
 
 const AddSubLandLord = () => {
   const insets = useSafeAreaInsets();
@@ -44,15 +45,34 @@ const AddSubLandLord = () => {
     });
   };
 
+  const getpropertySublanlord = async () => {
+    const res = await dispatch(propertySubLanlord({
+      propertyId: propId
+    }
+
+    )).unwrap();
+  };
+
+  const handlePress = () => {
+    hdCreateSublanlord();
+  }
 
   const hdCreateSublanlord = async () => {
     if (!name || !email || !phone) {
       Toast.show({
-        type: 'success',
+        type: 'error',
         text1: 'Please enter all the fields!'
       })
       return;
     }
+    else if (!image) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please upload image!'
+      })
+      return;
+    }
+
     else {
       const res = await dispatch(subLandLordCreate({
         name: name,
@@ -65,12 +85,13 @@ const AddSubLandLord = () => {
           }
         ]
       })).unwrap();
-      // console.log("RESPONSEC INSIDE hdCreateSublanlord", JSON.stringify(res))
+      console.log("RESPONSEC INSIDE hdCreateSublanlord", JSON.stringify(res))
       if (res?.status === 200) {
         Toast.show({
           type: 'success',
           text1: res?.message
         });
+        getpropertySublanlord();
         handleNavigation(res?.response)
       }
       else {
@@ -153,8 +174,7 @@ const AddSubLandLord = () => {
     }
   };
 
-  console.log("image>>>>",image);
-  
+
 
   return (
     <View style={{ flex: 1 }}>
@@ -215,7 +235,7 @@ const AddSubLandLord = () => {
 
       <PrimaryBtn
         txt={'Save'}
-        onPress={hdCreateSublanlord}
+        onPress={handlePress}
         clr={Color.white}
         bgcolor={Color.primary}
         mgnBtm={30}
