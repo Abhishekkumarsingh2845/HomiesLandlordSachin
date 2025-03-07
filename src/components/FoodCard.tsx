@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -7,14 +7,14 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
-import {Img} from '../utils/ImagePath';
-import {Color} from '../utils/colors';
-import {FontText} from '../utils/CustomFont';
-import {IFoodItem} from '../Interfaces/interface';
+import { useNavigation } from '@react-navigation/native';
+import { Img } from '../utils/ImagePath';
+import { Color } from '../utils/colors';
+import { FontText } from '../utils/CustomFont';
+import { IFoodItem } from '../Interfaces/interface';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import {ScrollView, TextInput} from 'react-native-gesture-handler';
-import {updatePropertyFood} from '../redux/food.slice/networks';
+import { ScrollView, TextInput } from 'react-native-gesture-handler';
+import { updatePropertyFood } from '../redux/food.slice/networks';
 import Toast from 'react-native-toast-message';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -30,7 +30,7 @@ const FoodCard = ({
   onAddClick,
   onEditItem
 }: {
-  refetchFoodItem:()=>void,
+  refetchFoodItem: () => void,
   cardData: IFoodItem;
   index: number;
   propertyID: string;
@@ -38,7 +38,7 @@ const FoodCard = ({
   onAddClick:(a:IFoodItem) => void
   onEditItem:(a:IFoodItem) => void
 }) => {
-  console.log('FoodCard props:', {cardData, index, propertyID, day});
+  console.log('FoodCard props:', { cardData, index, propertyID, day });
   const navigation = useNavigation();
   const bottomSheetRef = useRef();
   const [menu, setMenu] = useState('');
@@ -89,7 +89,7 @@ const FoodCard = ({
           type: 'success',
           text1: 'Property food updated successfully!',
         });
-        refetchFoodItem(propertyID,day);
+        refetchFoodItem(propertyID, day);
         bottomSheetRef?.current?.close();
         setItem('');
         setMealData([]);
@@ -102,7 +102,7 @@ const FoodCard = ({
             response?.message || 'An error occurred. Please try again later.',
         });
       }
-    } catch (error:any) {
+    } catch (error: any) {
       console.log('Error during update:', error);
       Toast.show({
         type: 'error',
@@ -181,6 +181,7 @@ const FoodCard = ({
         </View>
       </View>
 
+
       {cardData && cardData?.foodItem?.length > 0 ? (
         <View
           style={[
@@ -189,7 +190,7 @@ const FoodCard = ({
               flexWrap: 'wrap',
             },
           ]}>
-          {cardData?.foodItem.map((item, index) => (
+          {cardData?.foodItem?.map((item, index) => (
             <View key={`food-${index}`} style={styles.column}>
               <Text style={styles.item}>
                 {'\u2022'} {item}
@@ -380,7 +381,7 @@ const showDatePicker = field => {
         closeOnDragDown={true}
           customStyles={{
           container: styles.bottomSheet,
-          }}>
+        }}>
         <ScrollView>
           <Text
             style={{
@@ -396,8 +397,8 @@ const showDatePicker = field => {
               justifyContent: 'space-between',
               marginVertical: 10,
             }}>
-            <View style={{flex: 1}}>
-              <Text style={{fontSize: 14}}>Enter Item</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 14 }}>Enter Item</Text>
               <TextInput
                 value={item}
                 style={styles.input}
@@ -470,9 +471,9 @@ const showDatePicker = field => {
               marginVertical: 10,
 
             }}>
-            <View style={{flex: 1,marginEnd:10}}>
+            <View style={{ flex: 1, marginEnd: 10 }}>
               <Text style={styles.label}>From</Text>
-              <View style={{position: 'relative'}}>
+              <View style={{ position: 'relative' }}>
                 <TextInput
                   style={styles.input}
                   value={fromTime}
@@ -484,7 +485,7 @@ const showDatePicker = field => {
                     position: 'absolute',
                     right: 10,
                     top: '50%',
-                    transform: [{translateY: -12}],
+                    transform: [{ translateY: -12 }],
                   }}
                   onPress={() => showDatePicker('from')}
                   >
@@ -493,9 +494,9 @@ const showDatePicker = field => {
               </View>
             </View>
 
-            <View style={{flex: 1}}>
+            <View style={{ flex: 1 }}>
               <Text style={styles.label}>To</Text>
-              <View style={{position: 'relative'}}>
+              <View style={{ position: 'relative' }}>
                 <TextInput
                   style={styles.input}
                   value={toTime}
@@ -507,7 +508,7 @@ const showDatePicker = field => {
                     position: 'absolute',
                     right: 10,
                     top: '50%',
-                    transform: [{translateY: -12}],
+                    transform: [{ translateY: -12 }],
                   }}
                   onPress={() => showDatePicker('to')}
                   >
@@ -570,7 +571,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  label: {fontSize: 14, fontWeight: '600', marginTop: 10},
+  label: { fontSize: 14, fontWeight: '600', marginTop: 10 },
 
   centeredText: {
     flex: 1,
@@ -654,7 +655,7 @@ const styles = StyleSheet.create({
     padding: 7,
     width: deviceWidth * 0.96,
     alignSelf: 'center',
-    backgroundColor:Color.white,
+    backgroundColor: Color.white,
   },
 });
 

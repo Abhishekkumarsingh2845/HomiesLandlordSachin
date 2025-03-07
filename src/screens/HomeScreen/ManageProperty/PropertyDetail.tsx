@@ -43,7 +43,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     const route = useRoute();
-    console.log("route>>>", route?.params?.propertyDetail?._id);
 
     const videoRef = useRef<VideoRef>(null);
     const [lat, setLat] = useState(null);
@@ -57,6 +56,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     const getSubLandLord = useSelector(
         (state: RootState) => state.user.subLandLord
     );
+    
     const [sublanlord, setSublanlord] = useState([]);
 
     const insets = useSafeAreaInsets();

@@ -26,17 +26,9 @@ const RequestCard = () => {
   const getUserComplaint = useSelector((state: RootState) => state.Complaint.userComplaint,
   );
 
+
   const dispatch = useDispatch<AppDispatch>();
 
-  // React.useEffect(() => {
-  //   console.log('inside useFocus');
-
-  //   const unsubscribe = navigation.addListener('focus', () => {
-  //     fetchComplaints();
-  //   });
-
-  //   return unsubscribe;
-  // }, []);
 
   const fetchComplaints = async () => {
     try {
@@ -62,8 +54,9 @@ const RequestCard = () => {
   };
 
 
-
   const renderItem = ({ item, index }: { item: any; index: number }) => {
+    console.log("nfjrnfjrnfjrfnjrnf",item)
+    console.log("ducndcbjbebje",item?.userDetails)
     return (
       <TouchableOpacity
         key={index}
@@ -74,6 +67,7 @@ const RequestCard = () => {
             params: { complaint: item },
           })
         }>
+          
         <View style={styles.nameContainer}>
           <Text style={styles.name}>{item?.userDetails[0]?.name}</Text>
 
@@ -85,13 +79,13 @@ const RequestCard = () => {
 
 
         <Text style={styles.complaintIdText}>
-          {item?.contact ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
+          {item?.userDetails?.[0]?.phone  ?? 'N/A'} | {item?.userDetails?.[0]?.email ?? 'N/A'}
         </Text>
         <Text style={styles.complaintIdText}>
           Complaint ID: {item?.complaint_id ?? 'N/A'}
         </Text>
         <Text style={styles.complaintIdText}>
-          Room No: {item?.propertyDetails?.[0]?.building ?? 'N/A'}
+          {/* Room No: {item?.propertyDetails?.[0]?.building ?? 'N/A'} */}
         </Text>
       </TouchableOpacity>
     );
