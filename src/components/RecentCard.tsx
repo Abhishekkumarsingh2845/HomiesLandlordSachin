@@ -38,7 +38,15 @@ const RecentCard = () => {
     return (
       <View style={styles.itemContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10 }}>
-          <Image source={item?.img || Img.r} style={styles.img} />
+          {/* <Image source={item?.img || Img.r} style={styles.img} /> */}
+          <Image
+                    source={
+                      item?.userDetails?.[0]?.profileImage
+                        ? {uri: item.userDetails[0].profileImage}
+                        : Img.newProfile
+                    }
+                    style={styles.img}
+                  />
           <View style={{ justifyContent: 'center', paddingLeft: 15 }}>
             <Text style={styles.title}>{userName}</Text>
             <Text style={styles.title}>{building}</Text>
@@ -120,5 +128,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     resizeMode: 'contain',
+    borderRadius: 19, // Circular shape
+
   },
 });
