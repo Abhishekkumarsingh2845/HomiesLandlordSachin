@@ -56,7 +56,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     const getSubLandLord = useSelector(
         (state: RootState) => state.user.subLandLord
     );
-    
+
     const [sublanlord, setSublanlord] = useState([]);
 
     const insets = useSafeAreaInsets();
@@ -108,10 +108,19 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     React.useEffect(() => {
         if (isFocus) {
+            console.log("inside getpropertySublanlord");
             requestLocationPermission();
             getpropertySublanlord();
         }
     }, [isFocus]);
+
+
+
+    React.useEffect(() => {
+        if (isFocus) {
+            getpropertySublanlord();
+        }
+    }, [isFocus, sublanlord]);
 
     const requestLocationPermission = async () => {
         try {
@@ -179,12 +188,9 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     const getpropertySublanlord = async () => {
         const res = await dispatch(propertySubLanlord({
             propertyId: propertyDetail?._id,
-        }
-
-        )).unwrap();
+        })).unwrap();
         setSublanlord(res?.response?.data)
     };
-
 
     return (
         <View style={styles.container}>

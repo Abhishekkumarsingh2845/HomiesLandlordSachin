@@ -184,8 +184,8 @@ export interface IFcmToken {
   
 
   export interface IFoodItem {
-    label: 'Breakfast' | 'Lunch' | 'Dinner';
-    startTime:string;
-    endTime:string;
-    foodItem: Array<string> | [];
+    label?: 'Breakfast' | 'Lunch' | 'Dinner';
+    startTime?:string;
+    endTime?:string;
+    foodItem?: Array<string> | [];
   }

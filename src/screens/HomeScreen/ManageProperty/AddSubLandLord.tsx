@@ -39,18 +39,11 @@ const AddSubLandLord = () => {
   const [image, setImage] = useState<Partial<Asset>>()
 
   const handleNavigation = (data: any) => {
-    navigation.navigate('PropertyNavigator', {
-      screen: 'PropertyDetail',
-      params: { data: data },
-    });
-  };
-
-  const getpropertySublanlord = async () => {
-    const res = await dispatch(propertySubLanlord({
-      propertyId: propId
-    }
-
-    )).unwrap();
+    // navigation.navigate('PropertyNavigator', {
+    //   screen: 'PropertyDetail',
+    //   params: { data: data },
+    // });
+    navigation.goBack()
   };
 
   const handlePress = () => {
@@ -91,7 +84,6 @@ const AddSubLandLord = () => {
           type: 'success',
           text1: res?.message
         });
-        getpropertySublanlord();
         handleNavigation(res?.response)
       }
       else {

@@ -1051,6 +1051,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.withAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1065,6 +1066,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.withoutAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withoutAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1080,6 +1082,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.deposit}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'deposit', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1097,6 +1100,8 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.yearly?.withAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withAC', text)}
+                                                            maxLength={7}
+
                                                         />
                                                     </View>
 
@@ -1111,6 +1116,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.yearly?.withoutAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withoutAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
