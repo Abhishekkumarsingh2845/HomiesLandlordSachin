@@ -11,6 +11,7 @@ interface NearbyProps {
     bgcolor: string;
     imgSource: any;
     textColor?: string;
+    nearbyplaces: string[]
 }
 
 const Nearby: React.FC<NearbyProps> = ({ nearbyplaces, bgcolor, imgSource, textColor = '#DB22FF' }) => {
@@ -20,59 +21,44 @@ const Nearby: React.FC<NearbyProps> = ({ nearbyplaces, bgcolor, imgSource, textC
 
     return (
         <View style={styles.container}>
-            <View style={{flexDirection:"row",alignItems:"center"}}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Location name="location-pin" size={18} color={'#000000'} />
                 <Text style={styles.nearbytxt}>Nearby</Text>
             </View>
+            <View style={styles.nearbyRow}>
+                {nearbyplaces.map((place) => {
+                    const placeNameBeforeComma = place?.place_name?.split(',')[0];
 
-            {/* Map through the nearbyplaces array to render each place */}
-            {nearbyplaces.map((place) => {
-                const placeNameBeforeComma = place.place_name.split(',')[0];
-
-                return (
-                    <TouchableOpacity
-                        key={place._id}
-                        style={{ backgroundColor: bgcolor,marginHorizontal:5,flexWrap:"wrap"}}
-                    >
-                        {/* <View style={styles.circlecontianer}>
+                    return (
+                        <TouchableOpacity
+                            key={place._id}
+                            style={{ backgroundColor: bgcolor, marginHorizontal: 5, marginVertical: 5 }}
+                        >
+                            {/* <View style={styles.circlecontianer}>
                             <Image source={imgSource} style={styles.circle} />
                         </View> */}
-                        <View style={styles.nameView}>
-                            <Text style={[styles.name, { color: textColor }]}>{placeNameBeforeComma}</Text>
-                        </View>
+                            <View style={styles.nameView}>
+                                <Text style={[styles.name, { color: textColor }]}>{placeNameBeforeComma}</Text>
+                            </View>
 
-                    </TouchableOpacity>
-                );
-            })}
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
+
         </View>
     );
 };
-
-// const Nearby: React.FC<NearbyProps> = ({ name, bgcolor, imgSource, textColor = '#DB22FF',nearbyplaces }) => {
-//     console.log('nearbyplaces',JSON.stringify(nearbyplaces));
-
-//     return (
-//         <TouchableOpacity style={[styles.container, { backgroundColor: bgcolor }]}>
-//             <View style={styles.circlecontianer}>
-//                 <Image source={imgSource} style={styles.circle} />
-//             </View>
-//             <Text style={[styles.name, { color: textColor }]}>{name}</Text>
-//         </TouchableOpacity>
-//     );
-// };
 
 export default Nearby;
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: 10,
-        // paddingVertical: 5,
+        paddingHorizontal: 5,
         alignItems: 'center',
         flexDirection: 'row',
         borderRadius: 15,
-        justifyContent: 'flex-start',
-        // marginLeft: 10,
-        borderWidth: 0,
+        justifyContent: 'flex-start'
     },
     name: {
         fontSize: 12,
@@ -86,8 +72,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         backgroundColor: Color.white,
         alignItems: 'center',
-        justifyContent: 'center',
-        // borderWidth:0.6
+        justifyContent: 'center'
     },
     circle: {
         width: 10,
@@ -99,13 +84,17 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         borderRadius: 20,
         paddingVertical: 5,
-        backgroundColor:"#FFE3B1"
+        backgroundColor: "#FFE3B1"
     },
     nearbytxt: {
         fontSize: 12,
         fontFamily: FontText.medium,
         color: '#000000',
         lineHeight: 16,
-        
-      },
+
+    },
+    nearbyRow: {
+        flexDirection: "row", alignItems: "center",
+        width: '95%', flexWrap: "wrap",
+    }
 });

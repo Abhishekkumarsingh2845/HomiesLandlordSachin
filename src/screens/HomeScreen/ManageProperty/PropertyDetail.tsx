@@ -58,6 +58,8 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     );
 
     const [sublanlord, setSublanlord] = useState([]);
+    console.log("sublanlord", JSON.stringify(sublanlord));
+
 
     const insets = useSafeAreaInsets();
     const dispatch = useDispatch<AppDispatch>();
@@ -110,17 +112,17 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         if (isFocus) {
             console.log("inside getpropertySublanlord");
             requestLocationPermission();
-            getpropertySublanlord();
+            // getpropertySublanlord();
         }
     }, [isFocus]);
 
 
 
     React.useEffect(() => {
-        if (isFocus) {
+        if (isFocus)
             getpropertySublanlord();
-        }
-    }, [isFocus, sublanlord]);
+
+    }, [isFocus]);
 
     const requestLocationPermission = async () => {
         try {
@@ -178,7 +180,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
             })).unwrap();
 
-            console.log("res inside 158", JSON.stringify(res?.response?.data[0]?.data[0]));
+            // console.log("res inside 158", JSON.stringify(res?.response?.data[0]?.data[0]));
             setNearByData(res?.response?.data[0]?.data)
         } catch (error) {
             console.error('Error fetching nearby properties:', error);
@@ -302,8 +304,23 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                             <Text style={styles.overView}>Sub Landlord Details</Text>
                         </View>
                     </View>}
-                    {sublanlord?.length > 0 && <SubCard getSubLandLord={sublanlord} propertyDetail={propertyDetail} />}
-                    {sublanlord?.length > 0 && <View style={{ marginBottom: 20 }} />}
+
+                    {/* {sublanlord?.length > 0 && <SubCard getSubLandLord={sublanlord} propertyDetail={propertyDetail} onrefreshData={getpropertySublanlord} />}
+                    {sublanlord?.length > 0 && <View style={{ marginBottom: 20 }} />} */}
+
+
+
+                    {
+                        sublanlord?.some(item => item.SublanlordDetails?.length > 0) && (
+                            <SubCard getSubLandLord={sublanlord} propertyDetail={propertyDetail} onrefreshData={getpropertySublanlord} />
+                        )
+                    }
+
+                    {
+                        sublanlord?.some(item => item.SublanlordDetails?.length > 0) && (
+                            <View style={{ marginBottom: 20 }} />
+                        )
+                    }
 
                 </View>
                 <View>
@@ -315,7 +332,6 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         brdwdth={1.5}
                         mgntop={40}
                         mgnBtm={20}
-                        // destination={{ screen: 'PropertyNavigator', params: { screen: 'AddSubLandLord' } }}
                         onPress={handlePress}
                     />
                 </View>
