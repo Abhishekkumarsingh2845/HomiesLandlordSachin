@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     resizeMode: 'contain',
-    borderRadius: 19, // Circular shape
+    borderRadius: 19, 
 
   },
 });

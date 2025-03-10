@@ -71,13 +71,13 @@ const ComplaintRequest = () => {
       await dispatch(getMyRequest({complaintId})).unwrap();
     } catch (err) {
       console.log('Error fetching complaint:', err);
-      
+
     }
   };
 
   const complaintsss = async (status: string) => {
     const updateData = {
-      status, // Update status based on current progress
+      status, 
       complaintId,
     };
     try {

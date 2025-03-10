@@ -5,13 +5,18 @@ import { Img } from '../../utils/ImagePath'; // Ensure your images are in this f
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontText } from '../../utils/CustomFont';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import MonthCard from '../../components/MonthCard';
 import { ScrollView } from 'react-native-gesture-handler';
+
 
 const RentedUser  = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+const route = useRoute();
+const data = route.params?.data;
+
+
  
   return (
     <View style={styles.container}>
@@ -43,15 +48,23 @@ const RentedUser  = () => {
       </LinearGradient>
    
         <View style={styles.userDetail}>
-          <Image source={Img.userImage} style={styles.user} />
+          {/* <Image source={Img.userImage} style={styles.user} /> */}
+          <Image
+                    source={
+                      data?.userDetails?.[0]?.profileImage
+                        ? {uri: data.userDetails[0].profileImage}
+                        : Img.newProfile
+                    }
+                    style={styles.user}
+                  />
         </View>
         <View>
-          <Text style={styles.Daniela}>Daniela Chikitani</Text>
+          <Text style={styles.Daniela}>{data?.userDetails.name || 'Unknown User'}</Text>
           <Text style={styles.Daniela}>Due Amount : 450/-</Text>
         </View>
         <View style={styles.subContent}>
           <View>
-            <Text style={styles.email}>Jack@gmail.com +1 675 443 22</Text>
+            <Text style={styles.email}>{data?.userDetails?.email}{data?.userDetails?.Phone}</Text>
           </View>
         </View>
         <View style={styles.borderView} />
@@ -62,10 +75,10 @@ const RentedUser  = () => {
           <Text style={styles.email}>Name - Rohan</Text>
           <Text style={styles.email}>Phone No - 8876543256</Text>
           <Text style={styles.docs}>Property Details </Text>
-          <Text style={styles.email}>ID : 9776543</Text>
-          <Text style={styles.email}>Name : Stanza Living Hostel</Text>
-          <Text style={styles.email}>Type : Hostel</Text>
-          <Text style={styles.email}>Seater : 5 Seater</Text>
+          <Text style={styles.email}>ID : {data?.propertyDetails?.property_id}</Text>
+          <Text style={styles.email}>Name : {data?.propertyDetails?.property_name}</Text>
+          <Text style={styles.email}>Type : {data?.propertyDetails?.type}</Text>
+          <Text style={styles.email}>Seater :{data?.propertyDetails?.Seater}</Text>
         </View>
         <View
           style={{

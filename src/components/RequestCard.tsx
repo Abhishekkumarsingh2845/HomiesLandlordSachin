@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   nameContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between', // Pushes delete icon to the right
+    justifyContent: 'space-between', 
     flexWrap: 'nowrap',
   },
   complaintIdText: {

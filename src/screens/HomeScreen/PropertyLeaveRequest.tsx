@@ -30,10 +30,6 @@ const PropertyLeaveRequest = ({route}) => {
 
   const navigation = useNavigation();
   const {leaveId} = route.params;
-  
-
-
-  
 
   useEffect(() => {
     if (leaveId) {
@@ -73,9 +69,9 @@ const PropertyLeaveRequest = ({route}) => {
       if (response.status === 200) {
         navigation.navigate('HomeNavigator', {
           screen: 'RentedUser',
+          params: {data: viewOneData}, // Use viewOneData here
         });
       } else {
-        // Handle error or failure if needed
         console.log('Error in accepting leave request');
       }
     } catch (error) {
@@ -121,7 +117,15 @@ const PropertyLeaveRequest = ({route}) => {
         </View>
       </LinearGradient>
       <View style={styles.userDetail}>
-        <Image source={Img.userImage} style={styles.user} />
+        {/* <Image source={Img.userImage} style={styles.user} /> */}
+        <Image
+          source={
+            viewOneData?.userDetails?.[0]?.profileImage
+              ? {uri: viewOneData.userDetails[0].profileImage}
+              : Img.newProfile
+          }
+          style={styles.user}
+        />
       </View>
       <View>
         {viewOneData && viewOneData.userDetails && (
@@ -133,18 +137,27 @@ const PropertyLeaveRequest = ({route}) => {
 
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.emails}>{viewOneData?.propertyDetails?.email}</Text>
+          <Text style={styles.emails}>
+            {viewOneData?.propertyDetails?.email}
+          </Text>
         </View>
       </View>
       <View style={styles.borderView} />
       <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
         <Text style={styles.doc}>Property Details</Text>
-        
 
-        <Text style={styles.email}>ID : {viewOneData?.propertyDetails?.property_id}</Text>
-        <Text style={styles.email}>Name : {viewOneData?.propertyDetails?.property_name}</Text>
-        <Text style={styles.email}>Type : {viewOneData?.propertyDetails?.type}</Text>
-        <Text style={styles.email}>Seater : {viewOneData?.propertyDetails?.Seater}</Text>
+        <Text style={styles.email}>
+          ID : {viewOneData?.propertyDetails?.property_id}
+        </Text>
+        <Text style={styles.email}>
+          Name : {viewOneData?.propertyDetails?.property_name}
+        </Text>
+        <Text style={styles.email}>
+          Type : {viewOneData?.propertyDetails?.type}
+        </Text>
+        <Text style={styles.email}>
+          Seater : {viewOneData?.propertyDetails?.Seater}
+        </Text>
       </View>
       <View
         style={{

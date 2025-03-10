@@ -14,8 +14,11 @@ import {Img} from '../utils/ImagePath';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FontText} from '../utils/CustomFont';
 import {useNavigation} from '@react-navigation/native';
-import {getMyPropertyLeaveRequest, propertyLeaveRequest} from '../redux/property.slice/networks';
-import { Background } from '@react-navigation/elements';
+import {
+  getMyPropertyLeaveRequest,
+  propertyLeaveRequest,
+} from '../redux/property.slice/networks';
+import {Background} from '@react-navigation/elements';
 
 interface CustomCheckboxProps {
   isChecked: boolean;
@@ -36,7 +39,7 @@ const CustomCheckbox = ({isChecked, onToggle, label}: CustomCheckboxProps) => {
   );
 };
 
-const RentedCard = ({searchQuery}:{searchQuery:string}) => {
+const RentedCard = ({searchQuery}: {searchQuery: string}) => {
   const insets = useSafeAreaInsets();
   const [leadRequests, setLeadRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,22 +49,21 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const navigation = useNavigation();
 
-
   useEffect(() => {
-      const fetchLeadRequests = async () => {
-        try {
-          const response = await getMyPropertyLeaveRequest('rented',searchQuery);
-          // console.log("--------->",JSON.stringify(response?.response?.[0]?.data));
-          setLeadRequests(response?.response?.[0]?.data);
-          setLoading(false);
-        } catch (err) {
-          setError('Failed to fetch lead requests');
-          setLoading(false);
-        }
-      };
-  
-      fetchLeadRequests();
-    }, [searchQuery]);
+    const fetchLeadRequests = async () => {
+      try {
+        const response = await getMyPropertyLeaveRequest('rented', searchQuery);
+        // console.log("--------->",JSON.stringify(response?.response?.[0]?.data));
+        setLeadRequests(response?.response?.[0]?.data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch lead requests');
+        setLoading(false);
+      }
+    };
+
+    fetchLeadRequests();
+  }, [searchQuery]);
   interface CustomCheckboxProps {
     isChecked: boolean;
     onToggle: () => void;
@@ -87,20 +89,31 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
   };
   const rendetItem = (item: any) => {
     const user = item.userDetails;
-    const status = item.status
+    const status = item.status;
     const leaveId = item?._id;
-
-
+    console.log("jehnbdebndjedne",user?.userDetails?.profileImage)
     return (
-      <TouchableOpacity style={styles.itemContainer}onPress={() =>
-        navigation.navigate('PropertyRentedbyUser', {
-          leaveId: leaveId,
-        })
-      }>
+      <TouchableOpacity
+        style={styles.itemContainer}
+        onPress={() =>
+          navigation.navigate('PropertyRentedbyUser', {
+            leaveId: leaveId,
+          })
+        }>
         {' '}
         <View>
           <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
-            <Image source={item?.img} style={styles.img} />
+            {/* <Image source={item?.img} style={styles.img} /> */}
+            <Image
+              source={
+                user?.profileImage
+                  ? {uri: user.profileImage}
+                  : Img.newProfile
+              }
+              style={styles.img}
+            />
+            
+
             <View>
               <View
                 style={{marginLeft: 15, flexDirection: 'row', width: '88%'}}>
@@ -161,8 +174,6 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                       style={[styles.callImg, {tintColor: Color.black}]}
                     />
                     <Text style={styles.phone}>{user?.email}</Text>
-                    
-
                   </View>
                 </View>
               </View>
@@ -203,14 +214,28 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
                   }}>
                   <Image source={Img.type} style={styles.person} />
                   <Text style={[styles.phone, {marginStart: 5}]}>
-                  {item?.propertyDetails?.property_id}
+                    {item?.propertyDetails?.property_id}
                   </Text>
                 </View>
               </View>
               <View style={styles.containers}>
                 <View style={styles.row}>
-                  <View style={[styles.greenCircle,{ backgroundColor: status === 'rejected' ? 'red' : 'green' }]} />
-                  <Text style={[styles.text,{color: status == 'rejected'?'red': 'green'}]}>{status}</Text>
+                  <View
+                    style={[
+                      styles.greenCircle,
+                      {
+                        backgroundColor:
+                          status === 'rejected' ? 'red' : 'green',
+                      },
+                    ]}
+                  />
+                  <Text
+                    style={[
+                      styles.text,
+                      {color: status == 'rejected' ? 'red' : 'green'},
+                    ]}>
+                    {status}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -233,10 +258,10 @@ const RentedCard = ({searchQuery}:{searchQuery:string}) => {
         renderItem={({item}) => rendetItem(item)}
         keyExtractor={item => item.id?.toString()}
         ListEmptyComponent={
-                  <>
-                    <Text>No Data Found</Text>
-                  </>
-                }
+          <>
+            <Text>No Data Found</Text>
+          </>
+        }
         ItemSeparatorComponent={() => (
           <View
             style={{
