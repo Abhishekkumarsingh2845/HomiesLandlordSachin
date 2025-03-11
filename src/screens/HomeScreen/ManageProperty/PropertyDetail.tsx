@@ -110,7 +110,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     React.useEffect(() => {
         if (isFocus) {
-            console.log("inside getpropertySublanlord");
+            // console.log("inside getpropertySublanlord");
             requestLocationPermission();
             // getpropertySublanlord();
         }

@@ -42,7 +42,6 @@ const FindProperty = ({ item, refetchProperties }: any) => {
     const dispatch = useDispatch<AppDispatch>();
     const isFocus = useIsFocused();
     const navigation = useNavigation();
-    const [isFull, setIsFull] = useState<boolean>(false);
 
 
     const hdFullproperty = async (propertyId: string, isFullChecked: boolean) => {
@@ -105,9 +104,6 @@ const FindProperty = ({ item, refetchProperties }: any) => {
             hdFullproperty(itemId);
         }
     };
-
-    console.log("isFull", isFull);
-
 
     const handleDelete = async (id) => {
         // console.log('idididid', id);

@@ -46,7 +46,6 @@ const UserCard = ({userData}: {userData: any[]}) => {
   };
 
   const renderItem = ({item}: {item: any}) => {
-    console.log('inside itemm',item);
     
     return (
       <TouchableOpacity
