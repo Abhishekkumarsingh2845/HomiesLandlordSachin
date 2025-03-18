@@ -153,11 +153,14 @@ const PropertyLeaveRequest = ({route}) => {
           Name : {viewOneData?.propertyDetails?.property_name}
         </Text>
         <Text style={styles.email}>
-          Type : {viewOneData?.propertyDetails?.type}
-        </Text>
-        <Text style={styles.email}>
-          Seater : {viewOneData?.propertyDetails?.Seater}
-        </Text>
+                 Type : {viewOneData?.propertyDetails?.availableFor}
+               </Text>
+       
+               {viewOneData?.propertyDetails?.sharing?.map((sharingItem, index) => (
+                 <View key={sharingItem._id}>
+                    <Text style={styles.email}>Seater: {sharingItem.sharingType}</Text>
+                 </View>
+               ))}
       </View>
       <View
         style={{
