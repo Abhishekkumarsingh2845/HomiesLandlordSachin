@@ -43,6 +43,8 @@ const Food = () => {
   const [leadRequests, setLeadRequests] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const dispatch = useDispatch();
+
+
   const { selectedProperty, propertyListing } = useSelector(
     (state: RootState) => state.foodSlice,
   );
@@ -70,6 +72,12 @@ const Food = () => {
     };
     fetchPropertyList();
   }, []);
+
+
+  useEffect(() => {
+    getPropertyList();
+  }, );
+
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
 
   const fetchFoodData = async (propertyId: string, week: DaysType) => {

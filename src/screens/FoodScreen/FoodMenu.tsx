@@ -32,20 +32,20 @@ const data = [
 const FoodMenu = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-   const [value, setValue] = useState(null);
-      const [isFocus, setIsFocus] = useState(false);
-  
-      const renderLabel = () => {
-        if (value || isFocus) {
-          return (
-            <Text style={[styles.label, isFocus && { color: 'blue' }]}>
-              Dropdown label
-            </Text>
-          );
-        }
-        return null;
-      };
-  
+  const [value, setValue] = useState(null);
+  const [isFocus, setIsFocus] = useState(false);
+
+  const renderLabel = () => {
+    if (value || isFocus) {
+      return (
+        <Text style={[styles.label, isFocus && { color: 'blue' }]}>
+          Dropdown label
+        </Text>
+      );
+    }
+    return null;
+  };
+
 
   return (
     <View style={styles.container}>
@@ -73,226 +73,226 @@ const FoodMenu = () => {
           <Text style={styles.leadTxt}>Food Menu</Text>
         </View>
       </LinearGradient>
-       <ScrollView>
+      <ScrollView>
 
-       
-  
+
+
         {/* Room Number Input */}
         <View style={styles.fullnm}>
-          <Text style={[styles.name,{marginTop:5}]}>Select Hostel Name</Text>
+          <Text style={[styles.name, { marginTop: 5 }]}>Select Hostel Name</Text>
           <Dropdown
-          style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-          placeholderStyle={styles.placeholderStyle}
-          selectedTextStyle={styles.selectedTextStyle}
-          inputSearchStyle={styles.inputSearchStyle}
-          iconStyle={styles.iconStyle}
-          data={data}
-          search
-          maxHeight={300}
-          labelField="label"
-          valueField="value"
-          placeholder={!isFocus ? 'Select Hostel Name' : '...'}
-          searchPlaceholder="Search..."
-          value={value}
-          onFocus={() => setIsFocus(true)}
-          onBlur={() => setIsFocus(false)}
-          onChange={item => {
-            setValue(item.value);
-            setIsFocus(false);
-          }}>
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Select Hostel Name' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
           </Dropdown>
         </View>
-  
+
         {/* Select Days Input */}
         <View style={styles.fullnm}>
           <Text style={styles.name}>Select Days</Text>
           <Dropdown
-          style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-          placeholderStyle={styles.placeholderStyle}
-          selectedTextStyle={styles.selectedTextStyle}
-          inputSearchStyle={styles.inputSearchStyle}
-          iconStyle={styles.iconStyle}
-          data={data}
-          search
-          maxHeight={300}
-          labelField="label"
-          valueField="value"
-          placeholder={!isFocus ? 'Monday' : '...'}
-          searchPlaceholder="Search..."
-          value={value}
-          onFocus={() => setIsFocus(true)}
-          onBlur={() => setIsFocus(false)}
-          onChange={item => {
-            setValue(item.value);
-            setIsFocus(false);
-          }}>
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Monday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
+          </Dropdown>
+        </View>
 
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Tuesday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Tuesday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Wednesday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+          </Dropdown>
+        </View>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Wednesday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Thursday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+          </Dropdown>
+        </View>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Thursday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Friday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+          </Dropdown>
+        </View>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Friday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' },{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Saturday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+          </Dropdown>
+        </View>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Saturday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View style={styles.fullnm}>
-      <Dropdown
-        style={[styles.dropdown, isFocus && { borderColor: 'blue' } ,{margin:5}]}
-        placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={styles.selectedTextStyle}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
-        data={data}
-        search
-        maxHeight={300}
-        labelField="label"
-        valueField="value"
-        placeholder={!isFocus ? 'Sunday' : '...'}
-        searchPlaceholder="Search..."
-        value={value}
-        onFocus={() => setIsFocus(true)}
-        onBlur={() => setIsFocus(false)}
-        onChange={item => {
-          setValue(item.value);
-          setIsFocus(false);
-        }}>
+          </Dropdown>
+        </View>
+        <View style={styles.fullnm}>
+          <Dropdown
+            style={[styles.dropdown, isFocus && { borderColor: 'blue' }, { margin: 5 }]}
+            placeholderStyle={styles.placeholderStyle}
+            selectedTextStyle={styles.selectedTextStyle}
+            inputSearchStyle={styles.inputSearchStyle}
+            iconStyle={styles.iconStyle}
+            data={data}
+            search
+            maxHeight={300}
+            labelField="label"
+            valueField="value"
+            placeholder={!isFocus ? 'Sunday' : '...'}
+            searchPlaceholder="Search..."
+            value={value}
+            onFocus={() => setIsFocus(true)}
+            onBlur={() => setIsFocus(false)}
+            onChange={item => {
+              setValue(item.value);
+              setIsFocus(false);
+            }}>
 
-        </Dropdown>
-      </View>
-      <View>
-                  <Text style={[styles.name,{marginStart:15}]}>Upload Photo</Text>
-                  <View style={styles.dottedBorderContainer}>
-                      <Image
-                          source={Img.upload}
-                          style={styles.iconImage}
-                      />                              <Text >Open your Camera</Text>
-                  </View>
+          </Dropdown>
+        </View>
+        <View>
+          <Text style={[styles.name, { marginStart: 15 }]}>Upload Photo</Text>
+          <View style={styles.dottedBorderContainer}>
+            <Image
+              source={Img.upload}
+              style={styles.iconImage}
+            />                              <Text >Open your Camera</Text>
+          </View>
 
-              </View>
-              <View style={[{ marginTop: 20 },{marginBottom:10}]}>
-                  <PrimaryBtn
-                      txt="Save"
-                      destination="FoodAll"
-                      clr={Color.white}
-                      bgcolor={Color.primary}
-                  />
-              </View>
-              </ScrollView>
+        </View>
+        <View style={[{ marginTop: 20 }, { marginBottom: 10 }]}>
+          <PrimaryBtn
+            txt="Save"
+            destination="FoodAll"
+            clr={Color.white}
+            bgcolor={Color.primary}
+          />
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -305,10 +305,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   iconImage: {
-      width: 40,
-      height: 40,
-      resizeMode: "contain",
-      marginRight: 16,
+    width: 40,
+    height: 40,
+    resizeMode: "contain",
+    marginRight: 16,
   },
   linearGradient: {
     height: 120,
@@ -332,8 +332,8 @@ const styles = StyleSheet.create({
   },
   fullnm: {
     marginVertical: 4,
-    marginHorizontal:15
-    ,      marginTop:2
+    marginHorizontal: 15
+    , marginTop: 2
 
   },
   name: {
@@ -359,69 +359,69 @@ const styles = StyleSheet.create({
     top: 35, // Adjusted for alignment
   },
   pinContainers: {
-      position: 'absolute',
-      right: 10,
-      top: '50%', // Position image in the middle vertically
-      transform: [{ translateY: -10 }], // Adjust image to vertically center
-    },
+    position: 'absolute',
+    right: 10,
+    top: '50%', // Position image in the middle vertically
+    transform: [{ translateY: -10 }], // Adjust image to vertically center
+  },
   location: {
     width: 14,
     height: 20,
     resizeMode: 'contain',
   },
   images: { // This should only appear once in the style definition
-      width: 100,   // Adjust the image width as needed
-      height: 100,  // Adjust the image height as needed
-      resizeMode: 'cover',
-      borderRadius: 8,  // Optional: rounded corners for the images
+    width: 100,   // Adjust the image width as needed
+    height: 100,  // Adjust the image height as needed
+    resizeMode: 'cover',
+    borderRadius: 8,  // Optional: rounded corners for the images
   },
   dottedBorderContainer: {
-      borderRadius: 8,
-      alignItems: 'center',
-      marginTop:5,
-      backgroundColor: '#F0F0F0',
-      height:110,
-      marginHorizontal:15,
-      padding: 5, // Optional: gives space between the border and the TextInput
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 5,
+    backgroundColor: '#F0F0F0',
+    height: 110,
+    marginHorizontal: 15,
+    padding: 5, // Optional: gives space between the border and the TextInput
   },
 
 
   dropdown: {
-      height: 50,
-     
-      borderRadius: 8,
-      paddingHorizontal: 8,
-      backgroundColor:'#F0F0F0'
-    },
-    icon: {
-      marginRight: 5,
-    },
-    label: {
-      position: 'absolute',
-      backgroundColor: 'white',
-      left: 22,
-      top: 8,
-      zIndex: 999,
-      paddingHorizontal: 8,
-      fontSize: 14,
-    },
-    placeholderStyle: {
-      fontSize: 16,
-      color:'#7D7D7D',
-      fontFamily:FontText.regular
+    height: 50,
 
-    },
-    selectedTextStyle: {
-      fontSize: 16,
-      
-    },
-    iconStyle: {
-      width: 20,
-      height: 20,
-    },
-    inputSearchStyle: {
-      height: 40,
-      fontSize: 16,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    backgroundColor: '#F0F0F0'
+  },
+  icon: {
+    marginRight: 5,
+  },
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 22,
+    top: 8,
+    zIndex: 999,
+    paddingHorizontal: 8,
+    fontSize: 14,
+  },
+  placeholderStyle: {
+    fontSize: 16,
+    color: '#7D7D7D',
+    fontFamily: FontText.regular
 
-    },
+  },
+  selectedTextStyle: {
+    fontSize: 16,
+
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+
+  },
 });

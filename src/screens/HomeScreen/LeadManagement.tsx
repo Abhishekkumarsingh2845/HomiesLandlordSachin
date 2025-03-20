@@ -30,8 +30,6 @@ const LeadManagement = () => {
     const fetchLeadRequests = async () => {
       try {
         const response = await myLeadRequests();
-        console.log("response",response);
-        
         setLeadRequests(response.response);
         setLoading(false);
       } catch (err) {
@@ -93,7 +91,7 @@ const LeadManagement = () => {
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
                   <Image source={Img.hotel} style={styles.hotelImg} />
                   <Text style={[styles.hotelText, {paddingHorizontal: 5}]}>
-                    Asteria Hostel
+                    {item?.propertyDetails?.property_name}
                   </Text>
                 </View>
               </View>
@@ -153,23 +151,24 @@ const LeadManagement = () => {
       </LinearGradient>
 
       {loading ? (
-        <Text>Loading...</Text>
-      ) : error ? (
-        <Text>{error}</Text>
-      ) : leadRequests.length === 0 ? (
-        <View style={styles.noDataContainer}>
-          <Text style={styles.noDataText}>No Data Found</Text>
-        </View>
-      ) : (
-        <FlatList
-          contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
-          showsVerticalScrollIndicator={false}
-          data={leadRequests}
-          renderItem={renderItem}
-          keyExtractor={item => item._id?.toString()}
-          ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
-        />
-      )}
+  <Text>Loading...</Text>
+) : error ? (
+  <Text>{error}</Text>
+) : (leadRequests?.length ?? 0) === 0 ? (  
+  <View style={styles.noDataContainer}>
+    <Text style={styles.noDataText}>No Data Found</Text>
+  </View>
+) : (
+  <FlatList
+    contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
+    showsVerticalScrollIndicator={false}
+    data={leadRequests || []} 
+    renderItem={renderItem}
+    keyExtractor={item => item._id?.toString()}
+    ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
+  />
+)}
+
     </View>
   );
 };

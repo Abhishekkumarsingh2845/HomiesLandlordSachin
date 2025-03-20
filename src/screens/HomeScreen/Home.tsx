@@ -33,6 +33,7 @@ import { getProfile } from '../../redux/profile.slice';
 import { getlogout } from '../../redux/static.slice';
 import { clearToken } from '../../redux/user.slice';
 import Toast from 'react-native-toast-message';
+import { Dropdown } from 'react-native-element-dropdown'
 
 const Home = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -91,6 +92,16 @@ const Home = ({ route }) => {
       desc: 'No. of complaints',
       img: Img.msg,
     },
+  ];
+
+  const [value, setValue] = useState(null);
+  const [isFocus, setIsFocus] = useState(false);
+
+  const timeFrameData = [
+    { label: 'Today', value: '1' },
+    { label: 'Week', value: '2' },
+    { label: 'Month', value: '3' },
+    { label: 'Year', value: '4' }
   ];
 
   const activeTabName = useNavigationState((state) => state.routes[state.index].name);
@@ -252,11 +263,11 @@ const Home = ({ route }) => {
             </LinearGradient> */}
       <Header />
       <ScrollView
-      contentContainerStyle={{
-        paddingTop:20
-      }}
+        contentContainerStyle={{
+          paddingTop: 20
+        }}
       >
-          <Card />
+        <Card />
         <View
           style={{
             flexDirection: 'row',
@@ -276,7 +287,21 @@ const Home = ({ route }) => {
               marginLeft: 'auto',
             }}>
             <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text>
-            <Image source={Img.collapse} style={styles.collapseImg} />
+
+ 
+              <Dropdown
+                style={styles.dropdown}
+                data={timeFrameData}
+                labelField="label"
+                valueField="value"
+                value={value}
+                onChange={(item) => setValue(item.value)}
+                containerStyle={styles.mainContainer}
+                itemContainerStyle={styles.itemContainerStyle}
+              />
+           
+
+            {/* <Image source={Img.collapse} style={styles.collapseImg} /> */}
           </View>
         </View>
         <View>
@@ -491,4 +516,46 @@ const styles = StyleSheet.create({
     height: 24.37,
     resizeMode: 'contain',
   },
+  dropdown: {
+    height: 20,
+    borderColor: 'gray',
+    borderWidth: 0,
+    borderRadius: 8,
+    paddingHorizontal: 20,
+  },
+  icon: {
+    marginRight: 5,
+    tintColor: 'blue'
+  },
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 22,
+    top: 8,
+    zIndex: 999,
+    paddingHorizontal: 8,
+    fontSize: 14,
+  },
+  placeholderStyle: {
+    fontSize: 16,
+  },
+  selectedTextStyle: {
+    fontSize: 16,
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
+  mainContainer: {
+    alignItems:"center",
+    marginRight:10,
+
+  },
+  itemContainerStyle:{
+    alignSelf:"center",
+  }
 });

@@ -57,6 +57,8 @@ import {
         setViewOneData(data); // Setting the data to state
         console.log('rrrrrrr', response.response[0]);
         console.log('rrrrrrrss', response.data);
+        console.log("Profile Image URL:", viewOneData?.userDetails?.[0]?.profileImage);
+
   
         setLoading(false);
       } catch (err) {
@@ -66,31 +68,7 @@ import {
       }
     };
   
-    const handleAccept = async () => {
-      try {
-        const response = await updateUserLeaveRequest(leaveId, 'approved');
   
-        if (response.status === 200) {
-          navigation.navigate('HomeNavigator', {
-            screen: 'RentedUser',
-          });
-        } else {
-          // Handle error or failure if needed
-          console.log('Error in accepting leave request');
-        }
-      } catch (error) {
-        console.error('Error while accepting leave request:', error);
-      }
-    };
-  
-    const handleReject = async () => {
-      navigation.navigate('HomeNavigator', {
-        screen: 'Rejection',
-        params: {
-          leaveId: leaveId,
-        },
-      });
-    };
   
     return (
       <View style={styles.container}>
@@ -126,7 +104,16 @@ import {
           </View>
         </LinearGradient>
         <View style={styles.userDetail}>
-          <Image source={Img.userImage} style={styles.user} />
+          {/* <Image source={viewOneData?.userDetails?.property_images} style={styles.user} /> */}
+          <Image
+                    source={
+                      viewOneData?.userDetails?.[0]?.profileImage
+                        ? {uri: viewOneData.userDetails[0].profileImage}
+                        : Img.newProfile
+                    }
+                    style={styles.user}
+                  />
+                  
         </View>
         <View>
           {viewOneData && viewOneData.userDetails && (
