@@ -11,18 +11,28 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
 import { ChatHistoryOfparticularGrp } from '../../redux/chat.slice';
 import { SOCKET_URL } from '../../Config/Config';
+import EmojiPicker, { type EmojiType } from 'rn-emoji-keyboard'
+import ImageSelectModal from '../../components/ImageSelectModal';
+import ImagePicker from 'react-native-image-crop-picker';
+import Toast from 'react-native-toast-message';
+import { Asset } from 'react-native-image-picker';
+import { getUpload } from '../../redux/complaint.slice';
 
 interface Message {
   id: string;
   text: string;
   time: string;
   sentByMe: boolean;
+  timestamp: string;
+  msgType: 'text' | 'image';
 }
 
 interface sendMsgProps {
   message: string,
   sender: string,
-  roomId: string
+  roomId: string,
+  timestamp: string;
+  msgType: string
 }
 
 const socket = io(SOCKET_URL);
@@ -36,10 +46,12 @@ const Message = ({ route }: any) => {
   const userId = userTemp?.data?._id;
   const roomId = route?.params?._id;
   const [text, setText] = useState('')
-  // console.log("roomId", roomId, "userId", userId);
+  const [isOpen, setIsOpen] = React.useState<boolean>(false)
   const dispatch = useDispatch<AppDispatch>();
-
-  const isFocus = useIsFocused()
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const isFocus = useIsFocused();
+  const [media, setMedia] = useState<'image' | 'video'>('image');
+  const [image, setImage] = useState<Partial<Asset>>()
 
   const getMessages = async () => {
     const response = await dispatch(ChatHistoryOfparticularGrp({
@@ -54,6 +66,10 @@ const Message = ({ route }: any) => {
       getMessages();
     }
   }, [isFocus])
+
+  const closeModal = () => {
+    setIsModalVisible(false);
+  };
 
   useEffect(() => {
     if (roomId && userId) {
@@ -80,6 +96,89 @@ const Message = ({ route }: any) => {
     };
   }, [roomId, userId]);
 
+  const chooseCamera = () => {
+    ImagePicker.openCamera({
+      width: 300,
+      height: 400,
+      cropping: media !== 'video',
+    }).then(image => {
+      console.log('image inside Camera', image);
+      handleImageUpload(image);
+      closeModal();
+    }).catch(error => {
+      console.log('Camera Error:', error);
+    });
+  };
+
+
+  const chooseImageFromGallery = () => {
+    ImagePicker.openPicker({
+      width: 300,
+      height: 400,
+      cropping: media !== 'video',
+      // multiple: uploadType === 'propertyImage' ? true : false
+    }).then(image => {
+      console.log('image inside gallery', image);
+      handleImageUpload(image);
+      closeModal();
+    });
+  };
+
+  const handleImageUpload = async (image: any) => {
+    if (image) {
+      console.log("image>>>", image);
+
+      try {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: image?.path,
+          type: image?.mime,
+          name: `profile${Math.random() * 1000}.jpg`,
+        });
+
+        const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+        console.log('uploadResponse', JSON.stringify(uploadResponse?.response));
+
+        if (uploadResponse?.status === 200) {
+          setImage(uploadResponse?.response);
+          const newMessage: Message = {
+            id: Math.random().toString(),
+            text: '',
+            time: new Date().toLocaleTimeString(),
+            sentByMe: true,
+            timestamp: new Date().toISOString(),
+            msgType: 'image',
+            imageUrl: uploadResponse?.response?.path,
+          };
+
+          // Emit the message to the socket
+          socket.emit('send-msg', newMessage);
+
+          // Update the local state with the new message
+          setMessages((prevMessages) => [...prevMessages, newMessage]);
+
+          Toast.show({
+            type: 'success',
+            text1: 'Image uploaded and sent successfully',
+          });
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'Something went wrong!',
+            text2: 'Please try again',
+          });
+        }
+      } catch (error) {
+        console.error('Error uploading image:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Please try again',
+        });
+      }
+    } else {
+      console.log('No image selected');
+    }
+  };
 
   const handleSend = () => {
     if (text.trim()) {
@@ -87,6 +186,9 @@ const Message = ({ route }: any) => {
         roomId: roomId,
         sender: userId,
         message: text,
+        timestamp: new Date().toISOString(),
+        msgType: image ? image : 'text',
+        imageUrl: image ? image : undefined
       };
       socket.emit('send-msg', newMessage);
       setMessages((prevMessages) => [
@@ -94,6 +196,7 @@ const Message = ({ route }: any) => {
         { ...newMessage, time: new Date().toLocaleTimeString() },
       ]);
       setText("");
+      setImage(undefined);
     }
   };
 
@@ -103,7 +206,7 @@ const Message = ({ route }: any) => {
 
     messages.forEach((message) => {
       const date = new Date(message.timestamp);
-      const formattedDate = date.toLocaleDateString(); // Format as "MM/DD/YYYY"
+      const formattedDate = date.toLocaleDateString();
       if (!groupedMessages[formattedDate]) {
         groupedMessages[formattedDate] = [];
       }
@@ -115,9 +218,19 @@ const Message = ({ route }: any) => {
 
 
   const renderItem = ({ item }: { item: Message }) => {
-    const timestamp = item?.timestamp;
-    const date = new Date(timestamp);
-    const options = { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' };
+    console.log("itemmm", item);
+
+    const timestamp = item?.timestamp // Your timestamp
+    const date = new Date(timestamp); // Parse the timestamp into a Date object
+
+    // Format the time in IST (Indian Standard Time) in hh:mm format
+    const options = {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false, // Use 24-hour format (optional, set to `true` for 12-hour format)
+      timeZone: 'Asia/Kolkata' // Set the timezone to IST
+    };
+
     const timeInIST = date.toLocaleTimeString('en-IN', options);
 
     return (
@@ -146,40 +259,37 @@ const Message = ({ route }: any) => {
 
   };
 
+
   const renderDateHeader = (date: string) => {
     console.log("inside ", date);
-  
+
     // Assuming the date is in dd/mm/yyyy format like "3/3/2025"
     const [day, month, year] = date.split('/'); // Split by '/'
-  
+
     // Convert it to yyyy-mm-dd format
     const formattedDateString = `${year}-${month?.padStart(2, '0')}-${day?.padStart(2, '0')}`;
-  
+
     // Create a new Date object using the formatted date string (yyyy-mm-dd)
     const formattedDate = new Date(formattedDateString);
-  
+
     if (isNaN(formattedDate.getTime())) {
       console.log("Invalid date:", date);
       return null;
     }
-  
+
     // Format the date to the desired format: "03 Mar 2025"
     const options = { day: '2-digit', month: 'short', year: 'numeric' };
     let resultDateString = formattedDate.toLocaleDateString('en-IN', options);
-  
+
     // Clean up the date string to remove the comma between the parts (e.g., "03 Mar 2025," becomes "03 Mar 2025")
     resultDateString = resultDateString.replace(/,/g, '').trim();
-  
+
     return (
       <View style={styles.dateHeader}>
         <Text style={styles.dateText}>{date}</Text>
       </View>
     );
   };
-  
-
-
-
 
   const groupedMessages = groupMessagesByDate(messages);
   const messageSections = Object.keys(groupedMessages).map(date => ({
@@ -187,66 +297,79 @@ const Message = ({ route }: any) => {
     messages: groupedMessages[date]
   }));
 
-
+  const handlePick = (emojiObject: EmojiType) => {
+    console.log(emojiObject)
+    setText((prevText) => prevText + emojiObject?.emoji)
+  }
   return (
-    <View style={styles.container}>
-      <StatusBar
-        backgroundColor={'transparent'}
-        barStyle={'light-content'}
-        translucent={true}
-      />
-      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
-        <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }}
-            // onPress={() => navigation.goBack()}
-            onPress={() => navigation.navigate('HomeTabNavigator', { screen: 'Chat' })}>
-            <Image source={Img.goback} style={styles.menu} />
-          </TouchableOpacity>
-          <View>
-            <Text style={styles.leadTxt}>{grpName || 'Group'}</Text>
-          </View>
-        </View>
-      </LinearGradient >
-      {/* <FlatList
-        data={messages}
-        renderItem={renderItem}
-        keyExtractor={(item) => item._id}
-        style={styles.chatArea}
-      // initialNumToRender={10}
-      /> */}
-
-      <FlatList
-        data={messageSections}
-        renderItem={({ item }) => (
-          <View>
-            {renderDateHeader(item.date)}
-            {item.messages.map((message, index) => renderItem({ item: message }))}
-          </View>
-        )}
-        keyExtractor={(item) => item._id}
-        style={styles.chatArea}
-      />
-
-      <View style={styles.inputArea}>
-        <TouchableOpacity>
-          <Image source={Img.emjo} style={[styles.menu, { tintColor: Color.primary }]} />
-        </TouchableOpacity>
-        <TextInput
-          style={styles.inputs}
-          placeholder="Type here......."
-          value={text}
-          onChangeText={setText}
+    <>
+      <View style={styles.container}>
+        <StatusBar
+          backgroundColor={'transparent'}
+          barStyle={'light-content'}
+          translucent={true}
         />
-        <TouchableOpacity>
-          <Image source={Img.md} style={[styles.menu, { tintColor: Color.primary }]} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleSend}>
-          <Image source={Img.send} style={[styles.menu, { tintColor: Color.primary, marginHorizontal: 10 }]} />
-        </TouchableOpacity>
+        <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
+          <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
+            <TouchableOpacity style={{ marginHorizontal: 15 }}
+              // onPress={() => navigation.goBack()}
+              onPress={() => navigation.navigate('HomeTabNavigator', { screen: 'Chat' })}>
+              <Image source={Img.goback} style={styles.menu} />
+            </TouchableOpacity>
+            <View>
+              <Text style={styles.leadTxt}>{grpName || 'Group'}</Text>
+            </View>
+          </View>
+        </LinearGradient >
+
+
+        <FlatList
+          data={messageSections}
+          renderItem={({ item }) => (
+            <View>
+              {/* {renderDateHeader(item.date)} */}
+              {item.messages.map((message, index) => renderItem({ item: message }))}
+            </View>
+          )}
+          keyExtractor={(item) => item._id}
+          style={styles.chatArea}
+        />
+
+        <View style={styles.inputArea}>
+          <TouchableOpacity onPress={() => setIsOpen(!isOpen)}>
+            <Image source={Img.emjo} style={[styles.menu, { tintColor: Color.primary }]} />
+          </TouchableOpacity>
+          <TextInput
+            style={styles.inputs}
+            placeholder="Type here......."
+            value={text}
+            onChangeText={setText}
+          />
+          <EmojiPicker
+            onEmojiSelected={handlePick}
+            open={isOpen}
+            onClose={() => setIsOpen(false)} />
+
+          <TouchableOpacity onPress={() => setIsModalVisible(!isModalVisible)}>
+            <Image source={Img.md} style={[styles.menu, { tintColor: Color.primary }]} />
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={handleSend}>
+            <Image source={Img.send} style={[styles.menu, { tintColor: Color.primary, marginHorizontal: 10 }]} />
+          </TouchableOpacity>
+        </View>
+
       </View>
 
-    </View >
+      <ImageSelectModal
+        isVisible={isModalVisible}
+        closeModal={closeModal}
+        chooseCamera={chooseCamera}
+        chooseImageFromGallery={chooseImageFromGallery}
+      />
+    </>
   );
+
 };
 
 export default Message;

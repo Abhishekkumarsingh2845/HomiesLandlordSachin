@@ -19,15 +19,9 @@ import { propertySubLanlord, propertySublanlorddelete } from '../redux/CreatePro
 import { AppDispatch } from '../redux/store';
 import Toast from 'react-native-toast-message';
 
-const SubCard = ({ getSubLandLord, propertyDetail }) => {
+const SubCard = ({ getSubLandLord, propertyDetail, onrefreshData }: any) => {
   const insets = useSafeAreaInsets();
-  // console.log("getSubLandLord", getSubLandLord);
 
-  const getpropertySublanlord = async () => {
-    const res = await dispatch(propertySubLanlord({
-      propertyId: propertyDetail?._id,
-    })).unwrap();
-  };
 
   const navigation = useNavigation();
   const dispatch = useDispatch<AppDispatch>();
@@ -44,7 +38,8 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
         type: 'success',
         text1: response?.message
       });
-      getpropertySublanlord();
+      onrefreshData();
+
     }
     else {
       Toast.show({
@@ -138,21 +133,20 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
   // );
   return (
     <FlatList
-      data={getSubLandLord && getSubLandLord} 
-      keyExtractor={(item) => item._id} 
+      data={getSubLandLord && getSubLandLord}
+      keyExtractor={(item) => item._id}
       renderItem={({ item }) => {
-        const subLandLordDetails = item?.SublanlordDetails[0]; 
+        if (!item?.SublanlordDetails || item?.SublanlordDetails.length === 0) {
+          return null; 
+        }
+
+        const subLandLordDetails = item?.SublanlordDetails[0];
 
         return (
-          <View
-            style={styles.itemContainer}
-          >
-
+          <View style={styles.itemContainer}>
             <View>
-
               <View style={{ flexDirection: 'row', paddingHorizontal: 10 }}>
                 <View style={{ justifyContent: "center" }}>
-                  {/* Display the profile image, or a default image if none exists */}
                   <Image
                     source={subLandLordDetails?.profileImage ? { uri: subLandLordDetails?.profileImage } : Img.leadUser}
                     style={styles.img}
@@ -160,20 +154,17 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                 </View>
 
                 <View style={{ paddingTop: 10 }}>
-                  <View
-                    style={{ marginLeft: 15, flexDirection: 'row', width: '88%' }}
-                  >
-                    <Text style={styles.name}>{subLandLordDetails?.name}</Text> {/* Display the name */}
+                  <View style={{ marginLeft: 15, flexDirection: 'row', width: '88%' }}>
+                    <Text style={styles.name}>{subLandLordDetails?.name}</Text>
 
-                    <TouchableOpacity style={{ marginLeft: "auto", marginRight: 10, alignItems: "center" }}
+                    <TouchableOpacity
+                      style={{ marginLeft: "auto", marginRight: 10, alignItems: "center" }}
                       onPress={() => deleteSublanlord(item?.subLandLordId)}
                     >
                       <Image
                         source={Img.deleteImg}
                         style={styles.collapseImg}
                       />
-
-                      {/* You can add additional buttons or information here if necessary */}
                     </TouchableOpacity>
                   </View>
 
@@ -189,13 +180,12 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Image
-                        source={Img.call} // Assuming Img.call is the phone icon
+                        source={Img.call}
                         style={[styles.callImg, { tintColor: Color.black }]}
                       />
-                      <Text style={styles.phone}>{subLandLordDetails?.phone}</Text> {/* Display the phone */}
+                      <Text style={styles.phone}>{subLandLordDetails?.phone}</Text>
                     </View>
                   </View>
-
 
                   <View
                     style={{
@@ -208,11 +198,11 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Image
-                        source={Img.email} // Assuming Img.email is the email icon
+                        source={Img.email}
                         style={[styles.callImg, { tintColor: Color.black }]}
                       />
                       <Text style={[styles.phone, { justifyContent: 'center' }]}>
-                        {subLandLordDetails?.email} {/* Display the email */}
+                        {subLandLordDetails?.email}
                       </Text>
                     </View>
                   </View>
@@ -222,6 +212,7 @@ const SubCard = ({ getSubLandLord, propertyDetail }) => {
           </View>
         );
       }}
+      ListFooterComponent={() => <View style={{marginBottom:10}} />}
     />
   );
 
@@ -272,7 +263,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: Color.white,
     paddingVertical: 5,
-    boxShadow: '-1px 4px 4px rgba(0, 0, 0, 0.25)',
+    boxShadow: '-1px 1px 1px rgba(0, 0, 0, 0.25)',
     marginTop: 20,
     width: '100%'
   },

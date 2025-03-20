@@ -61,11 +61,11 @@ export const userCreate = async (body: UserCreate): Promise<ServiceResponse<user
 
 //add sublanlord 
 export const addSubLanlord = async (body: UserCreate): Promise<ServiceResponse<userLoginResponseType>> => {
-    console.log("BODY INSIDE addSubLanlord", body)
+    // console.log("BODY INSIDE addSubLanlord", body)
     try {
 
         const response = await Endpoint.post(`/createSubLandLord`, body);
-        console.log("respomse in addSubLanlord>>>",JSON.stringify(response));
+        // console.log("respomse in addSubLanlord>>>",JSON.stringify(response));
         
         return {
             status: response.status,

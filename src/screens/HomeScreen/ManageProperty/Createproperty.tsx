@@ -408,7 +408,7 @@ const Createproperty = ({ route }: any) => {
                 formData.append('file', {
                     uri: image?.path,
                     type: image?.mime,
-                    name: uploadType !== 'propertyVideo' ? `profile${Math.random() * 1000}.jpg` : `profile${Math.random() * 1000}.mp4`
+                    name: (uploadType !== 'propertyVideo' || 'propertyLogo') ? `profile${Math.random() * 1000}.jpg` : `profile${Math.random() * 1000}.mp4`
 
                 });
 
@@ -419,9 +419,10 @@ const Createproperty = ({ route }: any) => {
                 if (uploadResponse?.status === 200) {
                     if (uploadType === 'propertyImage') {
                         // setPropertyImage(uploadResponse?.response?.[0]);
-                    } else if (uploadType === 'propertyLogo') {
-                        setImage(uploadResponse?.response[0]);
-                    }
+                    } 
+                    // else if (uploadType === 'propertyLogo') {
+                    //     setImage(uploadResponse?.response[0]);
+                    // }
                     else if (uploadType === 'propertyVideo') {
                         setPropertyVideo(uploadResponse?.response[0]);
                         setVideoLoading(false)
@@ -1051,6 +1052,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.withAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1065,6 +1067,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.withoutAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'withoutAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1080,6 +1083,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.monthly?.deposit}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'monthly', 'deposit', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 
@@ -1097,6 +1101,8 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.yearly?.withAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withAC', text)}
+                                                            maxLength={7}
+
                                                         />
                                                     </View>
 
@@ -1111,6 +1117,7 @@ const Createproperty = ({ route }: any) => {
                                                             keyboardType={'number-pad'}
                                                             value={item?.yearly?.withoutAC}
                                                             onChangeText={(text) => handleInputChange(item?._id, 'yearly', 'withoutAC', text)}
+                                                            maxLength={7}
                                                         />
                                                     </View>
 

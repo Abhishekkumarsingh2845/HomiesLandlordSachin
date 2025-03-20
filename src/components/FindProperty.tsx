@@ -42,20 +42,7 @@ const FindProperty = ({ item, refetchProperties }: any) => {
     const dispatch = useDispatch<AppDispatch>();
     const isFocus = useIsFocused();
     const navigation = useNavigation();
-    const [isFull, setIsFull] = useState<boolean>(false);
 
-    React.useEffect(() => {
-        if (isFocus) {
-            hdPropertyData();
-        }
-
-    }, [isFocus]);
-
-    const hdPropertyData = async () => {
-        const response = await dispatch(landlordProperty()).unwrap();
-        // console.log("response in 59", response);
-
-    }
 
     const hdFullproperty = async (propertyId: string, isFullChecked: boolean) => {
         const response = await dispatch(propertyFull({
@@ -118,9 +105,6 @@ const FindProperty = ({ item, refetchProperties }: any) => {
         }
     };
 
-    console.log("isFull", isFull);
-
-
     const handleDelete = async (id) => {
         // console.log('idididid', id);
         const res = await dispatch(dellandlordProperty({
@@ -133,7 +117,7 @@ const FindProperty = ({ item, refetchProperties }: any) => {
                 text1: res?.message
             })
             setIsModalVisible(false);
-            hdPropertyData();
+            refetchProperties();
         }
         else if (res?.status === 404) {
             Toast.show({

@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Alert,
   BackHandler,
   FlatList,
@@ -14,33 +15,43 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
-import { Color } from '../../utils/colors';
-import { Img } from '../../utils/ImagePath';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, {useCallback, useEffect, useState} from 'react';
+import {Color} from '../../utils/colors';
+import {Img} from '../../utils/ImagePath';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Card from '../../components/Card';
-import { FontText } from '../../utils/CustomFont';
+import {FontText} from '../../utils/CustomFont';
 import MonthlySummary from '../../components/MonthlySummary';
 import PaymentSummary from '../../components/PaymentSummary';
 import BillBoard from '../../components/BillBoard';
-import { DrawerActions, useFocusEffect, useNavigation, useNavigationState, useRoute } from '@react-navigation/native';
+import {
+  DrawerActions,
+  useFocusEffect,
+  useNavigation,
+  useNavigationState,
+  useRoute,
+} from '@react-navigation/native';
 import Header from '../../components/Header';
-import { useDispatch, useSelector } from 'react-redux';
-import Store, { AppDispatch, RootState } from '../../redux/store';
+import {useDispatch, useSelector} from 'react-redux';
+import Store, {AppDispatch, RootState} from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getProfile } from '../../redux/profile.slice';
-import { getlogout } from '../../redux/static.slice';
-import { clearToken } from '../../redux/user.slice';
+import {getProfile} from '../../redux/profile.slice';
+import {getlogout} from '../../redux/static.slice';
+import {clearToken} from '../../redux/user.slice';
 import Toast from 'react-native-toast-message';
+import {Dropdown} from 'react-native-element-dropdown';
+import {getDashBoardDetailsLandLord} from '../../redux/profile.slice/networks'; // Adjust path if needed
 
-const Home = ({ route }) => {
+const Home = ({route}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
   const dispatch = useDispatch<AppDispatch>();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const navigation = useNavigation();
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   // React.useEffect(() => {
   //   console.log('insideeee');
@@ -69,7 +80,7 @@ const Home = ({ route }) => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-    navigation.setParams({ isFromlogOut: false });
+    navigation.setParams({isFromlogOut: false});
   };
 
   const data = [
@@ -92,8 +103,26 @@ const Home = ({ route }) => {
       img: Img.msg,
     },
   ];
+  const timeFrameMapping: {[key: string]: string} = {
+    '1': 'Today',
+    '2': 'Week',
+    '3': 'Month',
+    '4': 'Year',
+  };
 
-  const activeTabName = useNavigationState((state) => state.routes[state.index].name);
+  const [value, setValue] = useState(null);
+  const [isFocus, setIsFocus] = useState(false);
+
+  const timeFrameData = [
+    {label: 'Today', value: '1'},
+    {label: 'Week', value: '2'},
+    {label: 'Month', value: '3'},
+    {label: 'Year', value: '4'},
+  ];
+
+  const activeTabName = useNavigationState(
+    state => state.routes[state.index].name,
+  );
   useFocusEffect(
     useCallback(() => {
       const handleBackPress = () => {
@@ -119,7 +148,7 @@ const Home = ({ route }) => {
       return () => {
         BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
       };
-    }, [navigation, activeTabName])
+    }, [navigation, activeTabName]),
   );
 
   const handleMenuPress = () => {
@@ -133,8 +162,38 @@ const Home = ({ route }) => {
   const handleLogout = () => {
     navigation.reset({
       index: 0,
-      routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+      routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
     });
+  };
+
+  useEffect(() => {
+    fetchDashboardDetails(value);
+  }, [value]);
+
+  const fetchDashboardDetails = async (selectedValue: string) => {
+    setLoading(true);
+    try {
+      const selectedTimeFrame = timeFrameMapping[selectedValue]; // Convert "1" → "Today"
+      const response = await getDashBoardDetailsLandLord(selectedTimeFrame);
+
+      if (response?.status && response?.response?.data) {
+        // Transform API data into a list format with a constant icon
+        const formattedData = Object.keys(response.response.data).map(key => ({
+          id: key,
+          number: response.response.data[key], // Keep 0 values
+          desc: key.replace(/([A-Z])/g, ' $1').trim(), // Format key name
+          img: require('../../assets/images/collection.png'), // Same icon for all
+        }));
+
+        setDashboardData(formattedData);
+      } else {
+        console.error('Error fetching dashboard data:', response?.message);
+      }
+    } catch (error) {
+      console.error('API Error:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // const logout = async () => {
@@ -171,18 +230,17 @@ const Home = ({ route }) => {
         dispatch(clearToken());
         navigation.reset({
           index: 0,
-          routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
+          routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
         });
       }
     } catch (err) {
       console.log('Error logging out:', err);
     }
   };
-
-  const rendetItem = (item: any) => {
+  const renderItem = (item: any) => {
     return (
       <View style={styles.subContent}>
-        <View style={{ padding: 10 }}>
+        <View style={{padding: 10}}>
           <Text style={styles.numbert}>{item?.number}</Text>
         </View>
         <View
@@ -195,13 +253,11 @@ const Home = ({ route }) => {
           <Text
             style={[
               styles.desc,
-              { width: Platform.OS === 'android' ? '85%' : '80%' },
+              {width: Platform.OS === 'android' ? '85%' : '80%'},
             ]}>
             {item?.desc}
           </Text>
-          <View style={{}}>
-            <Image source={item?.img} style={styles.image} />
-          </View>
+          <Image source={item?.img} style={styles.image} />
         </View>
       </View>
     );
@@ -252,11 +308,10 @@ const Home = ({ route }) => {
             </LinearGradient> */}
       <Header />
       <ScrollView
-      contentContainerStyle={{
-        paddingTop:20
-      }}
-      >
-          <Card />
+        contentContainerStyle={{
+          paddingTop: 20,
+        }}>
+        <Card />
         <View
           style={{
             flexDirection: 'row',
@@ -275,35 +330,49 @@ const Home = ({ route }) => {
               alignItems: 'center',
               marginLeft: 'auto',
             }}>
-            <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text>
-            <Image source={Img.collapse} style={styles.collapseImg} />
+            {/* <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text> */}
+
+            <Dropdown
+              style={[styles.dropdown, {borderRadius: 100}, {height: 57}]}
+              data={timeFrameData}
+              search
+              labelField="label"
+              valueField="value"
+              placeholder="Today"
+              value={value}
+              placeholderStyle={{color: '#B0B0B0', padding: 10}}
+              onChange={item => setValue(item.value)}
+            />
           </View>
         </View>
         <View>
           <FlatList
-            contentContainerStyle={{ marginHorizontal: 15 }}
+            contentContainerStyle={{marginHorizontal: 15}}
             horizontal
             showsHorizontalScrollIndicator={false}
-            data={data}
-            renderItem={({ item }) => rendetItem(item)}
-            keyExtractor={item => item.id?.toString()}
+            data={dashboardData ?? []} // Ensure it never gets `undefined`
+            renderItem={({item}) => renderItem(item)}
+            keyExtractor={item => item.id.toString()}
             ItemSeparatorComponent={() => (
-              <View
-                style={{
-                  paddingHorizontal: 10,
-                }}
-              />
+              <View style={{paddingHorizontal: 10}} />
             )}
-            ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
+            ListFooterComponent={() => <View style={{marginHorizontal: 20}} />}
+            ListEmptyComponent={() =>
+              loading ? (
+                <ActivityIndicator size="large" color="blue" />
+              ) : (
+                <Text>No data found</Text>
+              )
+            }
           />
         </View>
 
         <MonthlySummary />
-        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
+        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
           <Text style={styles.overView}>Payment summary</Text>
         </View>
         <PaymentSummary />
-        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
+        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
           <Text style={styles.overView}>Bill Board</Text>
         </View>
         <BillBoard />
@@ -329,7 +398,7 @@ const Home = ({ route }) => {
                 <TouchableOpacity
                   style={styles.noContainer}
                   onPress={handleCloseModal}>
-                  <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
+                  <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -490,5 +559,46 @@ const styles = StyleSheet.create({
     width: 75.77,
     height: 24.37,
     resizeMode: 'contain',
+  },
+  dropdown: {
+    width: 150,
+    borderColor: 'gray',
+    borderWidth: 0,
+    borderRadius: 8,
+    paddingHorizontal: 20,
+  },
+  icon: {
+    marginRight: 5,
+    tintColor: 'blue',
+  },
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 22,
+    top: 8,
+    zIndex: 999,
+    paddingHorizontal: 8,
+    fontSize: 14,
+  },
+  placeholderStyle: {
+    fontSize: 16,
+  },
+  selectedTextStyle: {
+    fontSize: 16,
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
+  mainContainer: {
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  itemContainerStyle: {
+    alignSelf: 'center',
   },
 });

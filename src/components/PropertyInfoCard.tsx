@@ -26,7 +26,6 @@ interface PropertyInfoCardProps { }
 
 const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
   const navigation = useNavigation();
-  console.log("indfooo", info?.property_images?.length);
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleOpenModal = () => {

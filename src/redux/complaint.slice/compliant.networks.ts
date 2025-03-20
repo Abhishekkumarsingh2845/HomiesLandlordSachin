@@ -25,6 +25,8 @@ export const getCompliants = async (): Promise<ServiceResponse<userLoginResponse
 }
 
 export const uploadComplaintImage = async (image: Asset): Promise<ServiceResponse<any>> => {
+  console.log("inside uploadComplaintImage",image);
+  
   try {
     // const formData = new FormData();
     // formData.append("file", {
