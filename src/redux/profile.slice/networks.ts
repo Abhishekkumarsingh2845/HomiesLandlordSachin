@@ -21,11 +21,22 @@ export const getProfileCall = async (): Promise<ServiceResponse<userLoginRespons
     }
 }
 
-
-
-export const getDashBoardDetailsLandLord = async (timeframe: string): Promise<ServiceResponse<userLoginResponseType>> => {
+export const getDashBoardDetailsLandLord = async (
+  timeframe?: string, 
+  propertyId?: string
+): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
-    const response = await Endpoint.get(`/getDashBoardDetailsLandLord`, { params: { timeframe } });
+    const params: Record<string, string> = {};
+
+    if (timeframe) {
+      params.timeframe = timeframe; // Include timeframe only if provided
+    }
+
+    if (propertyId) {
+      params.propertyId = propertyId; // Include propertyId only if provided
+    }
+
+    const response = await Endpoint.get(`/getDashBoardDetailsLandLord`, { params });
 
     return {
       status: response.data.success,
@@ -38,4 +49,5 @@ export const getDashBoardDetailsLandLord = async (timeframe: string): Promise<Se
     return catchHandling(error);
   }
 };
+
 

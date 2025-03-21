@@ -333,15 +333,16 @@ const Home = ({route}) => {
             {/* <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text> */}
 
             <Dropdown
-              style={[styles.dropdown, {borderRadius: 100}, {height: 57}]}
+              style={[styles.dropdown, {borderRadius: 100}, {height: 50}]}
               data={timeFrameData}
               search
               labelField="label"
               valueField="value"
               placeholder="Today"
               value={value}
-              placeholderStyle={{color: '#B0B0B0', padding: 10}}
+              placeholderStyle={{color: '#0094FD', padding: 10}}
               onChange={item => setValue(item.value)}
+              iconStyle={{ width: 24, height: 24, tintColor: '#0094FD' }} // Change icon size & color
             />
           </View>
         </View>
@@ -561,7 +562,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   dropdown: {
-    width: 150,
+    width: 110,
     borderColor: 'gray',
     borderWidth: 0,
     borderRadius: 8,
