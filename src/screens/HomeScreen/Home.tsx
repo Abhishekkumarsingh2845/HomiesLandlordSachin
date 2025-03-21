@@ -389,7 +389,7 @@ const Home = ({route}) => {
           <View style={styles.centeredView}>
             <View style={styles.modalView}>
               <Text style={styles.modalText}>
-                Are you Sure Logout the Property
+                Are you Sure you want to Logout ?
               </Text>
               <View style={styles.btnContainer}>
                 <TouchableOpacity style={styles.yesContainer} onPress={logout}>

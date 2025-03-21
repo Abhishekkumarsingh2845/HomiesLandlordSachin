@@ -10,6 +10,7 @@ import complaintSlice from '../redux/complaint.slice';
 import foodSlice from '../redux/food.slice';
 import CreatePropertySlice from '../redux/CreateProperty.slice'
 import chatSlice from "../redux/chat.slice"
+import fcmSlice from "../fcmSlice"
 
 const RootReducers = combineReducers({
   user: UserSlice,
@@ -18,8 +19,8 @@ const RootReducers = combineReducers({
   Complaint: complaintSlice,
   CreateProperty: CreatePropertySlice,
   foodSlice: foodSlice,
-  chat: chatSlice
-
+  chat: chatSlice,
+  fcm: fcmSlice
 
 });
 const persistConfig = {

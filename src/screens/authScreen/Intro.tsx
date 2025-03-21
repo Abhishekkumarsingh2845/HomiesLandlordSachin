@@ -26,7 +26,6 @@ import { RootState } from '../../redux/store';
     const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
     const navigation = useNavigation();
     const token = useSelector((state:RootState) => state.user.token);
-    console.log('tokenss:', token);
 
 
     const handleNavigation = () => {

@@ -8,6 +8,7 @@ import { Provider } from 'react-redux';
 import Store from './src/redux/store';
 import Toast from 'react-native-toast-message';
 import ErrorBoundary from './src/utils/ErrorBoundary';
+import notifee, { AuthorizationStatus } from '@notifee/react-native';
 
 if (__DEV__) {
   require("./ReactotronConfig");
@@ -18,6 +19,7 @@ const Drawer = createDrawerNavigator();
 LogBox.ignoreAllLogs(true);
 
 const App = () => {
+
   useEffect(() => {
     // Function to handle the back button press
     const backAction = () => {
@@ -28,17 +30,34 @@ const App = () => {
       BackHandler.removeEventListener('hardwareBackPress', backAction);
     };
   }, []);
+
+  async function requestUserPermission() {
+    const settings = await notifee.requestPermission();
+
+    if (settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED) {
+      // console.log('Permission settings:', settings);
+    } else {
+      console.log('User declined permissions');
+    }
+  }
+
+  useEffect(() => {
+    // notificaion permission check
+    requestUserPermission();
+  }, [])
+
+
   return (
     <Provider store={Store}>
       {/* <ErrorBoundary> */}
-        <NavigationContainer>
-          <MainNavigation />
-          <FocusAwareStatusBar
-            barStyle={'light-content'}
-            backgroundColor={'transparent'}
-            translucent={true}
-          />
-        </NavigationContainer>
+      <NavigationContainer>
+        <MainNavigation />
+        <FocusAwareStatusBar
+          barStyle={'light-content'}
+          backgroundColor={'transparent'}
+          translucent={true}
+        />
+      </NavigationContainer>
       {/* </ErrorBoundary> */}
       <Toast />
     </Provider>

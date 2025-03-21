@@ -32,7 +32,7 @@ import { formatPhoneNumber } from '../../utils/utli';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 import { resetCache } from '../../../metro.config';
-
+import messaging from '@react-native-firebase/messaging';
 
 const LoginSignup = ({ route }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -59,6 +59,9 @@ const LoginSignup = ({ route }) => {
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
 
   const hdVerifyOtp = async () => {
+    const FCMToken = Platform.OS === 'ios'? '' : await messaging().getToken();
+    console.log("inside FCM TOKEN",FCMToken);
+    
     if (!value) {
       Toast.show({
         type: 'error',
@@ -78,6 +81,8 @@ const LoginSignup = ({ route }) => {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
+          deviceToken : FCMToken ,
+          deviceType : Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
       // setloading(false);

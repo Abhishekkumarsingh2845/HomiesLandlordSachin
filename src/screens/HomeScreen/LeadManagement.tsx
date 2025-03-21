@@ -140,12 +140,12 @@ const LeadManagement = () => {
             }}>
             <Image
               source={Img.heart}
-              style={[styles.setting, {marginRight: 10}]}
+              style={[styles.setting, {marginRight: 20}]}
             />
-            <Image
+            {/* <Image
               source={Img.setting}
               style={[styles.setting, {marginHorizontal: 10}]}
-            />
+            /> */}
           </View>
         </View>
       </LinearGradient>

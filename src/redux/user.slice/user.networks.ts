@@ -7,6 +7,8 @@ import { catchHandling } from "../../Config/Errorhandling";
 
 // User Login
 export const userLogin = async (body: UserLoginParamsType): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("inside userLogin",JSON.stringify(body));
+    
  try {
 
         const response = await Endpoint.post(`/loginLandLord`, body);

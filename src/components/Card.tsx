@@ -44,7 +44,7 @@ const Card = () => {
                         style={styles.leadIcon}
                     />
                     <View>
-                        <Text style={styles.longText}>Manager & Create{"\n"}Property</Text>
+                        <Text style={styles.longText}>Manage & Create{"\n"}Property</Text>
                     </View>
                     
                 </TouchableOpacity>

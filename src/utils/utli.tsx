@@ -2,8 +2,7 @@ import { ActivityIndicator, Dimensions, Platform, StatusBar, Text, View } from "
 import { useState,useEffect } from "react";
 import { FontText } from "./CustomFont";
 import { Color } from "./colors";
-
-
+import notifee from '@notifee/react-native';
 
 const deviceWidth = Dimensions.get('window').width;
 const deviceHeight = Dimensions.get('window').height;
@@ -84,4 +83,29 @@ export const logFormData = (formData) => {
       console.log(key, value);
     }
   }
+};
+
+export const notificationFunction = async (body: any) => {
+  console.log("body inside notificationFunction", JSON.stringify(body));
+
+  const channelId = await notifee.createChannel({
+      id: 'default', // You can use a default channel for simple notifications
+      name: 'Default Channel',
+  });
+
+  const notificationId = 'simpleNotification';
+
+  // Display the simple notification
+  await notifee.displayNotification({
+      id: notificationId, 
+      title: body?.data?.title,
+      body: body?.data?.body,
+      android: {
+          channelId,
+          // smallIcon: 'ic_notification', // e.g., 'ic_notification' (replace with actual icon name)
+          // largeIcon: 'ic_large_icon', // Optional: If you want to set a large icon
+          priority: 1, // Optionally set priority
+          sound: 'default', // Set sound if you need (default is fine)
+      },
+  });
 };

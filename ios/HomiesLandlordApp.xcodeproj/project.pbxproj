@@ -19,6 +19,7 @@
 		395B9F98429B45F3A3E78B04 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8992342CB22540ED9DB4527F /* Poppins-Regular.ttf */; };
 		4595A867E7604419AD1862D6 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 218405E57A5744649B916DD7 /* Poppins-ExtraBoldItalic.ttf */; };
 		4CF6244DC28846E6997F3D09 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5550FC7A7EAF475095DD2BD0 /* Poppins-Medium.ttf */; };
+		573AA9F02D8C24CF005F96BC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 573AA9EF2D8C24CF005F96BC /* GoogleService-Info.plist */; };
 		7C84601C759F44DCA89D7DBA /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F17372B6A5664C94B4C3088D /* Poppins-Thin.ttf */; };
 		7F29197FF7E94C7DBB5A6B61 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 72F1DEC148284F5B9FBE2A67 /* Poppins-ExtraLight.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -62,6 +63,7 @@
 		522A9C4F7642B056900AE87E /* Pods-HomiesLandlordApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HomiesLandlordApp.debug.xcconfig"; path = "Target Support Files/Pods-HomiesLandlordApp/Pods-HomiesLandlordApp.debug.xcconfig"; sourceTree = "<group>"; };
 		5550FC7A7EAF475095DD2BD0 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../src/assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		564933C64B7E4F9093E9D63F /* Poppins-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Italic.ttf"; path = "../src/assets/fonts/Poppins-Italic.ttf"; sourceTree = "<group>"; };
+		573AA9EF2D8C24CF005F96BC /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		57F37AB9BA93337B36F707F0 /* Pods-HomiesLandlordApp-HomiesLandlordAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HomiesLandlordApp-HomiesLandlordAppTests.release.xcconfig"; path = "Target Support Files/Pods-HomiesLandlordApp-HomiesLandlordAppTests/Pods-HomiesLandlordApp-HomiesLandlordAppTests.release.xcconfig"; sourceTree = "<group>"; };
 		64F41D809C0F1C6053A4305F /* Pods-HomiesLandlordApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HomiesLandlordApp.release.xcconfig"; path = "Target Support Files/Pods-HomiesLandlordApp/Pods-HomiesLandlordApp.release.xcconfig"; sourceTree = "<group>"; };
 		663356A358AE4F83B3362F56 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				573AA9EF2D8C24CF005F96BC /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* HomiesLandlordApp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* HomiesLandlordAppTests */,
@@ -325,6 +328,7 @@
 				395B9F98429B45F3A3E78B04 /* Poppins-Regular.ttf in Resources */,
 				F2890185612243A98850B440 /* Poppins-SemiBold.ttf in Resources */,
 				A20015C587A6418F81185B17 /* Poppins-SemiBoldItalic.ttf in Resources */,
+				573AA9F02D8C24CF005F96BC /* GoogleService-Info.plist in Resources */,
 				7C84601C759F44DCA89D7DBA /* Poppins-Thin.ttf in Resources */,
 				121CF468038B4E21AF89A111 /* Poppins-ThinItalic.ttf in Resources */,
 			);
@@ -564,7 +568,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.homieslandlordapp;
 				PRODUCT_NAME = HomiesLandlordApp;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -592,7 +596,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.homieslandlordapp;
 				PRODUCT_NAME = HomiesLandlordApp;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -668,10 +672,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -740,10 +741,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;
