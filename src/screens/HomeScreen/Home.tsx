@@ -15,13 +15,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Card from '../../components/Card';
-import {FontText} from '../../utils/CustomFont';
+import { FontText } from '../../utils/CustomFont';
 import MonthlySummary from '../../components/MonthlySummary';
 import PaymentSummary from '../../components/PaymentSummary';
 import BillBoard from '../../components/BillBoard';
@@ -33,17 +33,20 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import Header from '../../components/Header';
-import {useDispatch, useSelector} from 'react-redux';
-import Store, {AppDispatch, RootState} from '../../redux/store';
+import { useDispatch, useSelector } from 'react-redux';
+import Store, { AppDispatch, RootState } from '../../redux/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getProfile} from '../../redux/profile.slice';
-import {getlogout} from '../../redux/static.slice';
-import {clearToken} from '../../redux/user.slice';
+import { getProfile } from '../../redux/profile.slice';
+import { getlogout, notificationList } from '../../redux/static.slice';
+import { clearToken } from '../../redux/user.slice';
 import Toast from 'react-native-toast-message';
-import {Dropdown} from 'react-native-element-dropdown';
-import {getDashBoardDetailsLandLord} from '../../redux/profile.slice/networks'; // Adjust path if needed
+import { Dropdown } from 'react-native-element-dropdown';
+import { getDashBoardDetailsLandLord } from '../../redux/profile.slice/networks'; // Adjust path if needed
+import CustomDropdown from '../../components/CustomDropDown';
+import { setPropertyList } from '../../redux/food.slice';
+import { getPropertyList } from '../../redux/property.slice/networks';
 
-const Home = ({route}) => {
+const Home = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const isFromlogOut = route?.params?.isFromlogOut ?? false;
@@ -52,6 +55,7 @@ const Home = ({route}) => {
   const navigation = useNavigation();
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   // React.useEffect(() => {
   //   console.log('insideeee');
@@ -80,30 +84,24 @@ const Home = ({route}) => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
-    navigation.setParams({isFromlogOut: false});
+    navigation.setParams({ isFromlogOut: false });
   };
 
-  const data = [
-    {
-      id: 1,
-      number: 8,
-      desc: 'No. of Disputes',
-      img: Img.msg,
-    },
-    {
-      id: 2,
-      number: 25,
-      desc: 'No. of complaints',
-      img: Img.comp,
-    },
-    {
-      id: 3,
-      number: '₹50',
-      desc: 'No. of complaints',
-      img: Img.msg,
-    },
-  ];
-  const timeFrameMapping: {[key: string]: string} = {
+  const [notification, setNotifications] = useState([]);
+
+  useEffect(() => {
+    landLordNotificationdetail();
+  }, [])
+
+  const landLordNotificationdetail = async () => {
+    const response = await dispatch(notificationList({
+      userType: 'landlord'
+    })).unwrap();
+    // console.log("inside landLordNotificationdetail", JSON.stringify(response?.response?.data[0]?.data));
+    setNotifications(response?.response?.data[0]?.data)
+  }
+
+  const timeFrameMapping: { [key: string]: string } = {
     '1': 'Today',
     '2': 'Week',
     '3': 'Month',
@@ -114,10 +112,10 @@ const Home = ({route}) => {
   const [isFocus, setIsFocus] = useState(false);
 
   const timeFrameData = [
-    {label: 'Today', value: '1'},
-    {label: 'Week', value: '2'},
-    {label: 'Month', value: '3'},
-    {label: 'Year', value: '4'},
+    { label: 'Today', value: '1' },
+    { label: 'Week', value: '2' },
+    { label: 'Month', value: '3' },
+    { label: 'Year', value: '4' },
   ];
 
   const activeTabName = useNavigationState(
@@ -162,7 +160,7 @@ const Home = ({route}) => {
   const handleLogout = () => {
     navigation.reset({
       index: 0,
-      routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+      routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
     });
   };
 
@@ -196,29 +194,8 @@ const Home = ({route}) => {
     }
   };
 
-  // const logout = async () => {
-  //   try {
-  //     console.log('Logging out...');
-  //    const response =  await dispatch(getlogout()).unwrap();
-  //    console.log("response>>>",JSON.stringify(response));
-
-  //     dispatch(clearToken());
-  //     console.log('Resetting navigation...');
-
-  //     navigation.dispatch(DrawerActions.closeDrawer());
-
-  //     navigation.reset({
-  //       index: 0,
-  //       routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
-  //     });
-  //   } catch (err) {
-  //     console.log('Error logging out:', err);
-  //   }
-  // };
-
   const logout = async () => {
     try {
-      console.log('Logging out...');
       const response = await dispatch(getlogout()).unwrap();
       console.log('response in 112', JSON.stringify(response));
       navigation.dispatch(DrawerActions.closeDrawer());
@@ -230,7 +207,7 @@ const Home = ({route}) => {
         dispatch(clearToken());
         navigation.reset({
           index: 0,
-          routes: [{name: 'AuthNavigator', params: {screen: 'Login'}}],
+          routes: [{ name: 'AuthNavigator', params: { screen: 'Login' } }],
         });
       }
     } catch (err) {
@@ -240,7 +217,7 @@ const Home = ({route}) => {
   const renderItem = (item: any) => {
     return (
       <View style={styles.subContent}>
-        <View style={{padding: 10}}>
+        <View style={{ padding: 10 }}>
           <Text style={styles.numbert}>{item?.number}</Text>
         </View>
         <View
@@ -253,7 +230,7 @@ const Home = ({route}) => {
           <Text
             style={[
               styles.desc,
-              {width: Platform.OS === 'android' ? '85%' : '80%'},
+              { width: '80%' },
             ]}>
             {item?.desc}
           </Text>
@@ -263,6 +240,30 @@ const Home = ({route}) => {
     );
   };
 
+  useEffect(() => {
+    const fetchPropertyList = async () => {
+      try {
+        const response = await getPropertyList();
+        if (response?.response) {
+          let tempProperty = response?.response?.map((item: any) => {
+            return {
+              propertyID: item?._id,
+              propertyName: item?.property_name,
+            };
+          });
+          dispatch(setPropertyList(tempProperty));
+        } else {
+          setError('Invalid response structure');
+        }
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to fetch lead requests');
+        setLoading(false);
+      }
+    };
+    fetchPropertyList();
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -270,42 +271,7 @@ const Home = ({route}) => {
         barStyle={'light-content'}
         translucent={true}
       />
-      {/* <LinearGradient colors={['#010101', '#484848']}
-                style={styles.linearGradient}>
-                <View style={[styles.header, {
-                    paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top
-                        + 40
-                }]}>
-                    <TouchableOpacity style={{ marginHorizontal: 15 }}
-                        onPress={() => handleMenuPress()}>
-                        <Image
-                            source={Img.menu}
-                            style={styles.menu}
 
-                        />
-                    </TouchableOpacity>
-                    <View>
-                        <Image
-                            source={Img.splashscr}
-                            style={styles.logoImg}
-                        />
-                    </View>
-                    <View style={{ marginLeft: "auto" }}>
-
-                        <TouchableOpacity
-                            onPress={() => navigation.navigate('HomeNavigator', {
-                                screen: 'Notification',
-                            })}>
-                            <Image
-                                source={Img.bell}
-                                style={styles.splash}
-                            />        </TouchableOpacity>
-
-                    </View>
-                </View>
-
-
-            </LinearGradient> */}
       <Header />
       <ScrollView
         contentContainerStyle={{
@@ -330,33 +296,39 @@ const Home = ({route}) => {
               alignItems: 'center',
               marginLeft: 'auto',
             }}>
-            {/* <Text style={[styles.today, { paddingHorizontal: 4 }]}>Today</Text> */}
-
-            <Dropdown
-              style={[styles.dropdown, {borderRadius: 100}, {height: 57}]}
+            <CustomDropdown
               data={timeFrameData}
-              search
+              value={value}
+              onChange={setValue}
+              placeholder="Today"
+            />
+            {/* <Dropdown
+              style={[styles.dropdown, { borderRadius: 100 }, { height: 50 }]}
+              data={timeFrameData}
+              search={false}
               labelField="label"
               valueField="value"
               placeholder="Today"
               value={value}
-              placeholderStyle={{color: '#B0B0B0', padding: 10}}
+              placeholderStyle={{ color: '#0094FD', padding: 10 }}
               onChange={item => setValue(item.value)}
-            />
+              iconStyle={{ width: 24, height: 24, tintColor: '#0094FD' }} // Change icon size & color
+            /> */}
           </View>
         </View>
         <View>
+
           <FlatList
-            contentContainerStyle={{marginHorizontal: 15}}
+            contentContainerStyle={{ marginHorizontal: 15 }}
             horizontal
             showsHorizontalScrollIndicator={false}
-            data={dashboardData ?? []} // Ensure it never gets `undefined`
-            renderItem={({item}) => renderItem(item)}
+            data={dashboardData ?? []}
+            renderItem={({ item }) => renderItem(item)}
             keyExtractor={item => item.id.toString()}
             ItemSeparatorComponent={() => (
-              <View style={{paddingHorizontal: 10}} />
+              <View style={{ paddingHorizontal: 10 }} />
             )}
-            ListFooterComponent={() => <View style={{marginHorizontal: 20}} />}
+            ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
             ListEmptyComponent={() =>
               loading ? (
                 <ActivityIndicator size="large" color="blue" />
@@ -368,14 +340,14 @@ const Home = ({route}) => {
         </View>
 
         <MonthlySummary />
-        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Payment summary</Text>
         </View>
         <PaymentSummary />
-        <View style={{marginHorizontal: 18, marginTop: 25, marginBottom: 15}}>
+        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Bill Board</Text>
         </View>
-        <BillBoard />
+        <BillBoard notification={notification} />
       </ScrollView>
 
       {isFromlogOut === true && (
@@ -389,7 +361,7 @@ const Home = ({route}) => {
           <View style={styles.centeredView}>
             <View style={styles.modalView}>
               <Text style={styles.modalText}>
-                Are you Sure you want to Logout ?
+                Are you sure you want to Logout ?
               </Text>
               <View style={styles.btnContainer}>
                 <TouchableOpacity style={styles.yesContainer} onPress={logout}>
@@ -398,7 +370,7 @@ const Home = ({route}) => {
                 <TouchableOpacity
                   style={styles.noContainer}
                   onPress={handleCloseModal}>
-                  <Text style={[styles.yes, {color: Color.primary}]}>No</Text>
+                  <Text style={[styles.yes, { color: Color.primary }]}>No</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -474,7 +446,7 @@ const styles = StyleSheet.create({
   desc: {
     fontFamily: FontText.regular,
     fontSize: 12,
-    fontWeight: '400',
+    fontWeight: 400,
     color: '#000',
     lineHeight: 18,
   },
@@ -561,11 +533,11 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   dropdown: {
-    width: 150,
+    width: 110,
     borderColor: 'gray',
     borderWidth: 0,
     borderRadius: 8,
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
   },
   icon: {
     marginRight: 5,

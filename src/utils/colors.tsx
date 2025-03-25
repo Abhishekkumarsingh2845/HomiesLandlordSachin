@@ -14,7 +14,8 @@ const Color = {
     btnclr: "#FFB83A",
     inactiveClr: '#AFAEAE',
     blacklow:"#E6E6E6",
-    yellow:"##FFB83A"
+    yellow:"##FFB83A",
+    blue : '#0094FD'
 };
 export { Color };
 

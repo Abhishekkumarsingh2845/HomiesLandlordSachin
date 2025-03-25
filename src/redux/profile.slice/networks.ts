@@ -5,37 +5,52 @@ import { ServiceResponse } from "../../utils/utli";
 
 
 export const getProfileCall = async (): Promise<ServiceResponse<userLoginResponseType>> => {
-    try {
-      const response = await Endpoint.get(`/landLordProfile`);
-      // console.log('response in getProfileCall',JSON.stringify(response));
-      
-      return {
-        status: response.data.success,
-        message: response.data.message,
-        response: response?.data,
-      };
-    }
-    catch (error) {
-        console.log(error, 'error in getProfileCall');
-        return catchHandling(error);
-    }
-}
-
-
-
-export const getDashBoardDetailsLandLord = async (timeframe: string): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
-    const response = await Endpoint.get(`/getDashBoardDetailsLandLord`, { params: { timeframe } });
+    const response = await Endpoint.get(`/landLordProfile`);
+    // console.log('response in getProfileCall',JSON.stringify(response));
 
     return {
       status: response.data.success,
       message: response.data.message,
       response: response?.data,
     };
-  } 
+  }
+  catch (error) {
+    console.log(error, 'error in getProfileCall');
+    return catchHandling(error);
+  }
+}
+
+export const getDashBoardDetailsLandLord = async (
+  timeframe?: string,
+  propertyId?: string
+): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("body in propertyId",propertyId);
+  
+  try {
+    const params: Record<string, string> = {};
+
+    if (timeframe) {
+      params.timeframe = timeframe; // Include timeframe only if provided
+    }
+
+    if (propertyId) {
+      params.propertyId = propertyId; // Include propertyId only if provided
+    }
+
+    const response = await Endpoint.get(`/getDashBoardDetailsLandLord`, { params });
+    console.log("response in getDashBoardDetailsLandLord", response?.data);
+
+    return {
+      status: response.data.success,
+      message: response.data.message,
+      response: response?.data,
+    };
+  }
   catch (error) {
     console.error(error, 'error in getDashBoardDetailsLandLord');
     return catchHandling(error);
   }
 };
+
 

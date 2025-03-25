@@ -123,4 +123,24 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
         return catchHandling(error);
     }
   }
+
+  export const getNotificationList = async (body: any): Promise<ServiceResponse<userLoginResponseType>> => {
+    // console.log("inside noti body",body);
+    
+    try {
+  
+        const response = await Endpoint.get(`/getNotificationLandlord?userType=${body?.userType}`);
+        console.log("inside getNotificationList",response);
+        
+        return {
+            status: response.data.success,
+            message: response.data.message,
+            response: response.data
+        }
+    }
+    catch (error) {
+        console.log(error, 'error getNotificationList');
+        return catchHandling(error);
+    }
+  }
   

@@ -92,7 +92,7 @@ const Img = {
   cancel: require('../assets/images/Cancel.png'),
   doc: require('../assets/images/doc.png'),
   play: require('../assets/images/play.png'),
-  data: require('../assets/data.json')
+  data: require('../assets/data.json'),
 
 
 

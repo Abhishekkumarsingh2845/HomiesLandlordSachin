@@ -26,6 +26,7 @@ type DaysType = 'Mon' | 'Tues' | 'Wed' | 'Thur' | 'Fri' | 'Sat' | 'Sun';
 const mealOptions: IFoodItem[] = [
   { label: 'Breakfast', startTime: '', endTime: '', foodItem: [] },
   { label: 'Lunch', startTime: '', endTime: '', foodItem: [] },
+  { label: 'Snacks', startTime: '', endTime: '', foodItem: [] },
   { label: 'Dinner', startTime: '', endTime: '', foodItem: [] },
 ];
 const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun'];

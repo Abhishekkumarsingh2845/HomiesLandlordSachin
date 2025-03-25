@@ -7,6 +7,7 @@ import App from './App';
 import {name as appName} from './app.json';
 import messaging from '@react-native-firebase/messaging';
 import { initializeApp } from 'firebase/app';
+import { notificationFunction } from './src/utils/utli';
 
 const firebaseConfig = {
     apiKey: "AIzaSyCjUQ-4wukdugJ8Vb5HQ9CqgvkWIMr48I8", // Replace with the correct API key

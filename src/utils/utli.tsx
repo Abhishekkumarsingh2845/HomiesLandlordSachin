@@ -89,7 +89,7 @@ export const notificationFunction = async (body: any) => {
   console.log("body inside notificationFunction", JSON.stringify(body));
 
   const channelId = await notifee.createChannel({
-      id: 'default', // You can use a default channel for simple notifications
+      id: 'default', 
       name: 'Default Channel',
   });
 

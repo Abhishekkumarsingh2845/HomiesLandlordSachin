@@ -9,6 +9,9 @@ import Store from './src/redux/store';
 import Toast from 'react-native-toast-message';
 import ErrorBoundary from './src/utils/ErrorBoundary';
 import notifee, { AuthorizationStatus } from '@notifee/react-native';
+import { getMessaging } from '@react-native-firebase/messaging';
+import { notificationFunction } from './src/utils/utli';
+import { requestUserPermissionForNotification } from './src/notification';
 
 if (__DEV__) {
   require("./ReactotronConfig");
@@ -29,6 +32,21 @@ const App = () => {
     return () => {
       BackHandler.removeEventListener('hardwareBackPress', backAction);
     };
+  }, []);
+
+  useEffect(() => {
+    requestUserPermissionForNotification();
+    // getToken();
+  }, [])
+
+  useEffect(() => {
+    const unsubscribe = getMessaging().onMessage(async remoteMessage => {
+      console.log('remoteMessage', remoteMessage);
+      // Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+      notificationFunction(remoteMessage)
+    });
+
+    return unsubscribe;
   }, []);
 
   async function requestUserPermission() {
