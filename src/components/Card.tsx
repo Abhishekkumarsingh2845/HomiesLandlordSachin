@@ -9,7 +9,7 @@ const Card = () => {
     const navigation = useNavigation();
     return (
         <View style={styles.container}>
-            <View style={styles.content}>
+        <View style={styles.content}>
                 <TouchableOpacity style={styles.item}
                     onPress={() => navigation.navigate('HomeNavigator', {
                         screen: 'LeadManagement',
