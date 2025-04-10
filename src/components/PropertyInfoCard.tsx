@@ -136,7 +136,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
           <View style={styles.overviewdetailcontainer}>
             <View style={styles.propertytransporaty}>
               <Text style={styles.propertytypetxt}>Property Type</Text>
-              <Text style={styles.properttnametxt}>{info?.availableFor} Hostel</Text>
+              <Text style={styles.properttnametxt}>{info?.availableFor}</Text>
             </View>
             <View>
               <Text style={styles.hosteltxt}>Hostel Transportation</Text>

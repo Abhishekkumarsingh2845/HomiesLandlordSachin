@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View, Linking, FlatList } from 'react-native'
+import { ActivityIndicator, Image, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, ToastAndroid, TouchableOpacity, View, Linking, FlatList, Alert } from 'react-native'
 import React, { useEffect, useRef, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { Img } from '../../../utils/ImagePath'
@@ -419,7 +419,7 @@ const Createproperty = ({ route }: any) => {
                 if (uploadResponse?.status === 200) {
                     if (uploadType === 'propertyImage') {
                         // setPropertyImage(uploadResponse?.response?.[0]);
-                    } 
+                    }
                     // else if (uploadType === 'propertyLogo') {
                     //     setImage(uploadResponse?.response[0]);
                     // }
@@ -682,7 +682,7 @@ const Createproperty = ({ route }: any) => {
                 near_by_places: nearbyPlaces,
             };
 
-            // console.log('propertyDetail', JSON.stringify(propertyDetail));
+            console.log('propertyDetail', JSON.stringify(propertyDetail));
             setLoader(true);
             const response = await dispatch(propertyCreate(propertyDetail));
             // console.log('response in 341', JSON.stringify(response));
@@ -820,6 +820,36 @@ const Createproperty = ({ route }: any) => {
             setSharingData(updatedSharingData);
         }
     }, [type, propertyData]);
+
+    const handleSharingSelection = (item) => {
+        if (!item.value) return;
+
+        // Check if sharing type already exists
+        const alreadyExists = sharingData.some(data => data.sharingType === item.value);
+
+        if (alreadyExists) {
+            Alert.alert(
+                'Duplicate Sharing Type',
+                `${item.value} is already added. Please select a different option.`,
+                [{ text: 'OK' }]
+            );
+            setNewSharingType('');
+            return;
+        }
+
+        // Add new sharing type
+        const newSharing = {
+            _id: Date.now(),
+            sharingType: item.value,
+            visible: false,
+            monthly: { withAC: '', withoutAC: '', deposit: '' },
+            yearly: { withAC: '', withoutAC: '' },
+        };
+
+        setSharingData(prev => [...prev, newSharing]);
+        setNewSharingType('');
+        setShowInput(false);
+    };
 
     return (
         <View style={styles.container}>
@@ -991,10 +1021,8 @@ const Createproperty = ({ route }: any) => {
                             <TouchableOpacity onPress={() => { setShowInput(!showInput); addSharingTab() }} style={{ marginLeft: "auto", marginRight: 20 }}>
                                 <Text style={[styles.add]}>+ADD</Text>
                             </TouchableOpacity>
-                            {/* <TouchableOpacity style={{ marginLeft: "auto", marginRight: 20 }} onPress={() => { setShowInput(true); addSharingTab() }}>
-                                <Text style={styles.add}>+ADD</Text>
-                            </TouchableOpacity> */}
                         </View>
+
                         {showInput && (
                             <View style={{ marginVertical: 10 }}>
                                 <Dropdown
@@ -1003,12 +1031,11 @@ const Createproperty = ({ route }: any) => {
                                     labelField="label"
                                     valueField="value"
                                     value={newSharingType}
-                                    onChange={(item) => setNewSharingType(item.value)}
+                                    onChange={handleSharingSelection}
                                     placeholder="Select Sharing Type"
                                 />
-
-                            </View>)
-                        }
+                            </View>
+                        )}
                     </View>
 
                     <FlatList
@@ -1182,6 +1209,7 @@ const Createproperty = ({ route }: any) => {
                             marginTop={5}
                             value={lockInPeriod}
                             onChangeText={(text) => setLockInPeriod(text)}
+                            keyboardType={'number-pad'}
                         />
                     </View>
 

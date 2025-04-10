@@ -57,25 +57,6 @@ const Home = ({ route }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // React.useEffect(() => {
-  //   console.log('insideeee');
-
-  //   const unsubscribe = navigation.addListener('focus', () => {
-  //     profile();
-  //   });
-
-  //   return unsubscribe;
-  // }, [navigation]);
-
-  // const profile = async () => {
-  //   try {
-  //     const res = await dispatch(getProfile()).unwrap();
-  //     console.log('res fetching static content:', res);
-  //   } catch (err) {
-  //     console.log('Error fetching static content:', err);
-  //   }
-  // };
-
   useEffect(() => {
     if (isFromlogOut) {
       setModalVisible(true);
@@ -97,7 +78,6 @@ const Home = ({ route }) => {
     const response = await dispatch(notificationList({
       userType: 'landlord'
     })).unwrap();
-    // console.log("inside landLordNotificationdetail", JSON.stringify(response?.response?.data[0]?.data));
     setNotifications(response?.response?.data[0]?.data)
   }
 
@@ -197,7 +177,7 @@ const Home = ({ route }) => {
   const logout = async () => {
     try {
       const response = await dispatch(getlogout()).unwrap();
-      console.log('response in 112', JSON.stringify(response));
+      // console.log('response in 112', JSON.stringify(response));
       navigation.dispatch(DrawerActions.closeDrawer());
       if (response?.status) {
         Toast.show({
@@ -215,6 +195,8 @@ const Home = ({ route }) => {
     }
   };
   const renderItem = (item: any) => {
+    console.log("inside item", JSON.stringify(item));
+
     return (
       <View style={styles.subContent}>
         <View style={{ padding: 10 }}>
@@ -230,11 +212,14 @@ const Home = ({ route }) => {
           <Text
             style={[
               styles.desc,
-              { width: '80%' },
+              { width: '78%' },
             ]}>
             {item?.desc}
           </Text>
-          <Image source={item?.img} style={styles.image} />
+          {item?.desc === "total Complaints" && <Image source={require('../../assets/images/chatt.png')} style={styles.image} />}
+          {item?.desc === "total Disputes" && <Image source={require('../../assets/images/disputes.png')} style={styles.image} />}
+          {item?.desc === "total Visit Req" && <Image source={require('../../assets/images/visitReq.png')} style={styles.visitImage} />}
+          {item?.desc === "total Leave Req" && <Image source={require('../../assets/images/leaveReq.png')} style={styles.visitImage} />}
         </View>
       </View>
     );
@@ -451,6 +436,11 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   image: {
+    width: 28,
+    height: 28,
+    resizeMode: 'contain',
+  },
+  visitImage: {
     width: 24,
     height: 24,
     resizeMode: 'contain',

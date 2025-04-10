@@ -71,18 +71,18 @@ const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({ selectedOption, onS
             <TouchableOpacity
                 style={[
                     styles.button,
-                    selectedOption === 'Co-living' && { backgroundColor: Color.primary },
+                    selectedOption === 'Other' && { backgroundColor: Color.primary },
                 ]}
-                onPress={() => handleSelect('Co-living')}>
-                <Text style={[styles.text, selectedOption === 'coed' && { color: 'white' }]}>Co-Living</Text>
-                {selectedOption === 'Co-living' ?
+                onPress={() => handleSelect('Other')}>
+                <Text style={[styles.text, selectedOption === 'coed' && { color: 'white' }]}>Other</Text>
+                {selectedOption === 'Other' ?
                     <Image
                         source={Img.selectedradio}
-                        style={[styles.boy, { tintColor: selectedOption === 'Co-living' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Other' ? 'white' : 'gray' }]}
                     /> :
                     <Image
                         source={Img.radioBtn}
-                        style={[styles.boy, { tintColor: selectedOption === 'Co-living' ? 'white' : 'gray' }]}
+                        style={[styles.boy, { tintColor: selectedOption === 'Other' ? 'white' : 'gray' }]}
                     />
                 }
             </TouchableOpacity>

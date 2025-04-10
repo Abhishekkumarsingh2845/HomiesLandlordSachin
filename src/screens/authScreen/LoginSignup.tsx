@@ -60,7 +60,7 @@ const LoginSignup = ({ route }) => {
 
   const hdVerifyOtp = async () => {
     const FCMToken = Platform.OS === 'ios'? '' : await messaging().getToken();
-    console.log("inside FCM TOKEN",FCMToken);
+    // console.log("inside FCM TOKEN",FCMToken);
     
     if (!value) {
       Toast.show({

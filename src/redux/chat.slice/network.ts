@@ -3,6 +3,7 @@ import { userLoginResponseType } from "../../Interfaces/interface";
 import { ServiceResponse } from "../../utils/utli";
 
 export const getChatHistoryOfGrp = async (body: string): Promise<ServiceResponse<userLoginResponseType>> => {
+console.log("inside getchatgrp",body);
 
     try {
         const response = await Endpoint.get(`/getHistory?roomId=${body?.roomId}&userId=${body?.userId}`);

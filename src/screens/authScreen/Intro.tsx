@@ -61,10 +61,10 @@ import { RootState } from '../../redux/store';
   
         <DotIndicatorImg
           imageSource={require('../../assets/images/introimg.png')}
-          // height={380}
-          // width={335}
-          height={screenHeight * 0.50} // 45% of the screen height
-          width={screenWidth * 0.90}  // 85% of the screen width
+          // height={400}
+          // width={435}
+          height={screenHeight * 0.50} 
+          width={screenWidth * 0.90}
           activeDotColor={Color.primary}
         />
         <View style={{marginTop: 20}} />

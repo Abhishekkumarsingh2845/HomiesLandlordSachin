@@ -77,38 +77,46 @@ const MonthlySummary = () => {
 
       {loading ? (
         <ActivityIndicator size={'large'} color={Color.primary} />
-      ) : (
-        <FlatList
-          contentContainerStyle={{ marginHorizontal: 15 }}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          data={dashboardData}
-          renderItem={({ item }) => (
-            <View style={styles.subContent}>
-              <View style={{ padding: 10 }}>
-                <Text style={styles.numbert}>{item?.number}</Text>
+      ) :
+        (
+          <FlatList
+            contentContainerStyle={{ marginHorizontal: 15 }}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={dashboardData}
+            renderItem={({ item }) => {
+              console.log("inside renderItem", JSON.stringify(item));
+
+              <View style={styles.subContent}>
+                <View style={{ padding: 10 }}>
+                  <Text style={styles.numbert}>{item?.number}</Text>
+                </View>
+                <View style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 10
+                }}>
+                  <Text style={[
+                    styles.desc,
+                    { width: Platform.OS === 'android' ? '85%' : '80%' }
+                  ]}>
+                    {item?.desc}
+                  </Text>
+                  {item?.desc === "total Complaints" && <Image source={require('../assets/images/chatt.png')} style={styles.image} />}
+                  {item?.desc === "total Disputes" && <Image source={require('../assets/images/disputes.png')} style={styles.image} />}
+                  {item?.desc === "total Visit Req" && <Image source={require('../assets/images/visitReq.png')} style={styles.visitImage} />}
+                  {item?.desc === "total Leave Req" && <Image source={require('../assets/images/leaveReq.png')} style={styles.visitImage} />}
+                </View>
               </View>
-              <View style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingHorizontal: 10
-              }}>
-                <Text style={[
-                  styles.desc,
-                  { width: Platform.OS === 'android' ? '85%' : '80%' }
-                ]}>
-                  {item?.desc}
-                </Text>
-                <Image source={item?.img} style={styles.image} />
-              </View>
-            </View>
-          )}
-          keyExtractor={item => item.id.toString()}
-          ItemSeparatorComponent={() => <View style={{ paddingHorizontal: 10 }} />}
-          ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
-        />
-      )}
+            }
+            }
+            keyExtractor={item => item.id.toString()}
+            ItemSeparatorComponent={() => <View style={{ paddingHorizontal: 10 }} />}
+            ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
+          />
+        )
+      }
     </View>
   );
 };
@@ -163,5 +171,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 30,
     marginBottom: 10,
+  },
+  visitImage: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
   },
 });

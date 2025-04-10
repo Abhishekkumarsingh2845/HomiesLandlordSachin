@@ -19,7 +19,7 @@ export type AuthStackParamList = {
   SignUp: undefined;
 };
 
-const Stack = createStackNavigator<AuthStackParamList>(); // Type the Stack navigator
+const Stack = createStackNavigator<AuthStackParamList>(); 
 
 const authNavigator: React.FC = () => {
   return (

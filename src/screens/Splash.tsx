@@ -44,7 +44,7 @@ const Splash: React.FC = () => {
     return () => clearTimeout(timer);
   }, [navigation]);
 
-  const videoUrl = require('../assets/splash.mp4')
+  const videoUrl = require('../assets/splashh.mp4')
   return (
 
     <SafeAreaView style={{ flex: 1, backgroundColor: "#010001" }}>

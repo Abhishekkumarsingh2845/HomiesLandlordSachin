@@ -36,10 +36,18 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     const heightAnim = useRef(new Animated.Value(0)).current;
     const opacityAnim = useRef(new Animated.Value(0)).current;
     const dropdownRef = useRef<View>(null);
+    const [itemHeight, setItemHeight] = useState(0);
 
     // Find the selected label
     const selectedItem = data.find(item => item.value === value);
     const displayText = selectedItem ? selectedItem.label : placeholder;
+
+    // Calculate dynamic height based on number of items and item height
+    const calculateDropdownHeight = () => {
+        const maxVisibleItems = 5; // Maximum items to show before scrolling
+        const itemCount = Math.min(data.length, maxVisibleItems);
+        return itemCount * itemHeight;
+    };
 
     const toggleDropdown = () => {
         if (isOpen) {
@@ -58,7 +66,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 useNativeDriver: true,
             }),
             Animated.timing(heightAnim, {
-                toValue: data.length * 40,
+                toValue: calculateDropdownHeight(),
                 duration: 200,
                 useNativeDriver: false,
             }),
@@ -100,6 +108,13 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         outputRange: ['0deg', '180deg'],
     });
 
+    // Measure the height of a single item
+    const onItemLayout = (event: LayoutChangeEvent) => {
+        if (itemHeight === 0) {
+            setItemHeight(event.nativeEvent.layout.height);
+        }
+    };
+
     return (
         <View style={styles.container} ref={dropdownRef}>
             <TouchableOpacity
@@ -124,13 +139,14 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 style={[
                     styles.dropdownList,
                     {
+                        maxHeight: calculateDropdownHeight(),
                         height: heightAnim,
                         opacity: opacityAnim,
                     },
                 ]}>
                 <FlatList
                     data={data}
-                    scrollEnabled={false}
+                    scrollEnabled={data.length > 5}
                     keyExtractor={item => item.value}
                     renderItem={({ item }) => (
                         <TouchableOpacity
@@ -138,7 +154,8 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                                 styles.item,
                                 value === item.value && styles.selectedItem,
                             ]}
-                            onPress={() => handleSelect(item.value)}>
+                            onPress={() => handleSelect(item.value)}
+                            onLayout={onItemLayout}>
                             <Text
                                 style={[
                                     styles.itemText,
@@ -158,7 +175,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
 const styles = StyleSheet.create({
     container: {
         width: 110,
-        zIndex: 1000,
+        // zIndex: 1000,
     },
     dropdownButton: {
         flexDirection: 'row',
@@ -208,6 +225,7 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
         elevation: 5,
         overflow: 'hidden',
+        zIndex: 1
     },
     item: {
         paddingHorizontal: 15,
@@ -219,7 +237,7 @@ const styles = StyleSheet.create({
     },
     itemText: {
         color: '#333',
-        fontSize: 14,
+        fontSize: 12,
         fontFamily: FontText.regular,
     },
     selectedItemText: {

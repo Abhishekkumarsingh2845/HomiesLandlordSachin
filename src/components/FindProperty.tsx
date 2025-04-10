@@ -38,13 +38,14 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
     );
 };
 const FindProperty = ({ item, refetchProperties }: any) => {
+    console.log('inside itemmm', JSON.stringify(item));
 
     const dispatch = useDispatch<AppDispatch>();
     const isFocus = useIsFocused();
     const navigation = useNavigation();
 
 
-    const hdFullproperty = async (propertyId: string, isFullChecked: boolean) => {
+    const hdFullproperty = async () => {
         const response = await dispatch(propertyFull({
             status: !item.isFull,
             propertyId: item._id,

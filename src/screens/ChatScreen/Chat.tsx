@@ -30,7 +30,7 @@ const Chat = () => {
 
   const getGroup = async () => {
     const response = await dispatch(landlordGroup()).unwrap();
-    console.log("response in getGroup", response);
+    // console.log("response in getGroup", response);
     setChat(response?.response?.data)
   }
 

@@ -5,7 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontText } from '../../utils/CustomFont';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import io from 'socket.io-client';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
@@ -17,6 +17,8 @@ import ImagePicker from 'react-native-image-crop-picker';
 import Toast from 'react-native-toast-message';
 import { Asset } from 'react-native-image-picker';
 import { getUpload } from '../../redux/complaint.slice';
+import { deviceWidth } from '../../utils/utli';
+import Video, { VideoRef } from 'react-native-video';
 
 interface Message {
   id: string;
@@ -24,283 +26,226 @@ interface Message {
   time: string;
   sentByMe: boolean;
   timestamp: string;
-  msgType: 'text' | 'image';
-}
-
-interface sendMsgProps {
-  message: string,
-  sender: string,
-  roomId: string,
-  timestamp: string;
-  msgType: string
+  msgType: 'text' | 'image' | 'video' | 'doc';
+  imageUrl: string;
+  message: string;
+  roomid: string
 }
 
 const socket = io(SOCKET_URL);
 
 const Message = ({ route }: any) => {
-  const grpName = route?.params?.groupName
+  // console.log("inside Message", JSON.stringify(route?.params));
+
+  const grpName = route?.params?.groupName;
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const [messages, setMessages] = useState<Message[]>([]);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const userId = userTemp?.data?._id;
   const roomId = route?.params?._id;
-  const [text, setText] = useState('')
-  const [isOpen, setIsOpen] = React.useState<boolean>(false)
+  const [text, setText] = useState('');
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
   const dispatch = useDispatch<AppDispatch>();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const isFocus = useIsFocused();
   const [media, setMedia] = useState<'image' | 'video'>('image');
-  const [image, setImage] = useState<Partial<Asset>>()
+  const [image, setImage] = useState<string>('');
+  const videoRef = useRef<VideoRef>(null);
 
+  // Fetch messages
   const getMessages = async () => {
-    const response = await dispatch(ChatHistoryOfparticularGrp({
-      roomId,
-      userId
-    })).unwrap();
-    setMessages(response?.response?.data?.messages)
-  }
+    try {
+      const response = await dispatch(ChatHistoryOfparticularGrp({
+        roomId,
+        userId
+      })).unwrap();
+      console.log("response in 63", JSON.stringify(response));
 
-  useEffect(() => {
-    if (isFocus) {
-      getMessages();
+      if (response?.response?.data?.messages) {
+        setMessages(response?.response?.data?.messages?.map((msg: any) => ({
+          ...msg,
+          sentByMe: msg.sender === userId,
+          msgType: msg.msgType || 'text'
+        })));
+      }
+    } catch (error) {
+      console.error("Error fetching messages:", error);
     }
-  }, [isFocus])
-
-  const closeModal = () => {
-    setIsModalVisible(false);
   };
 
   useEffect(() => {
-    if (roomId && userId) {
-      socket.emit('joinRoom', { roomId, userId });
+    if (isFocus && roomId && userId) {
+      getMessages();
     }
+  }, [isFocus, roomId, userId]);
 
-    // socket.on("connect", () => {
-    //   console.log('Connected to socket:', socket.id);
-    // });
+  // Socket.io setup
+  useEffect(() => {
+    if (!roomId || !userId) return;
 
-    // socket.on("disconnect", () => {
-    //   console.log('Disconnected from socket');
-    // });
+    socket.emit('joinRoom', { roomId, userId });
 
-    // socket.on('receiveMessage', (message) => {
-    //   setMessages((prevMessages) => [...prevMessages, message]);
-    // });
+    const handleNewMessage = (message: Message) => {
+      if (message?.roomId === roomId) {
+        setMessages(prev => [...prev, {
+          ...message,
+          sentByMe: message?.sender === userId
+        }]);
+      }
+    };
+
+    socket.on('receiveMessage', handleNewMessage);
 
     return () => {
-      // socket.off("disconnect");
-      // socket.emit('leaveRoom', { roomId, userId });
-      // socket.off('receiveMessage');
-
+      socket.off('receiveMessage', handleNewMessage);
+      socket.emit('leaveRoom', { roomId, userId });
     };
   }, [roomId, userId]);
 
+  // Image handling
   const chooseCamera = () => {
     ImagePicker.openCamera({
       width: 300,
       height: 400,
       cropping: media !== 'video',
     }).then(image => {
-      console.log('image inside Camera', image);
       handleImageUpload(image);
       closeModal();
-    }).catch(error => {
-      console.log('Camera Error:', error);
-    });
+    }).catch(console.error);
   };
-
 
   const chooseImageFromGallery = () => {
     ImagePicker.openPicker({
       width: 300,
       height: 400,
       cropping: media !== 'video',
-      // multiple: uploadType === 'propertyImage' ? true : false
     }).then(image => {
-      console.log('image inside gallery', image);
       handleImageUpload(image);
       closeModal();
-    });
+    }).catch(console.error);
   };
 
   const handleImageUpload = async (image: any) => {
-    if (image) {
-      console.log("image>>>", image);
+    if (!image) return;
 
-      try {
-        const formData = new FormData();
-        formData.append('file', {
-          uri: image?.path,
-          type: image?.mime,
-          name: `profile${Math.random() * 1000}.jpg`,
-        });
+    try {
+      const formData = new FormData();
+      formData.append('file', {
+        uri: image.path,
+        type: image.mime,
+        name: `file_${Date.now()}.${image.mime.split('/')[1]}`,
+      });
 
-        const uploadResponse = await dispatch(getUpload(formData)).unwrap();
-        console.log('uploadResponse', JSON.stringify(uploadResponse?.response));
+      const uploadResponse = await dispatch(getUpload(formData)).unwrap();
 
-        if (uploadResponse?.status === 200) {
-          setImage(uploadResponse?.response);
-          const newMessage: Message = {
-            id: Math.random().toString(),
-            text: '',
-            time: new Date().toLocaleTimeString(),
-            sentByMe: true,
-            timestamp: new Date().toISOString(),
-            msgType: 'image',
-            imageUrl: uploadResponse?.response?.path,
-          };
-
-          // Emit the message to the socket
-          socket.emit('send-msg', newMessage);
-
-          // Update the local state with the new message
-          setMessages((prevMessages) => [...prevMessages, newMessage]);
-
-          Toast.show({
-            type: 'success',
-            text1: 'Image uploaded and sent successfully',
-          });
-        } else {
-          Toast.show({
-            type: 'error',
-            text1: 'Something went wrong!',
-            text2: 'Please try again',
-          });
-        }
-      } catch (error) {
-        console.error('Error uploading image:', error);
-        Toast.show({
-          type: 'error',
-          text1: 'Please try again',
-        });
+      if (uploadResponse?.status === 200) {
+        setImage(uploadResponse.response[0]);
+        Toast.show({ type: 'success', text1: 'File uploaded successfully' });
       }
-    } else {
-      console.log('No image selected');
+    } catch (error) {
+      console.error('Upload error:', error);
+      Toast.show({ type: 'error', text1: 'Upload failed' });
     }
   };
 
+  const closeModal = () => {
+    setIsModalVisible(false);
+  };
+
+  // Message sending
   const handleSend = () => {
-    if (text.trim()) {
-      const newMessage: sendMsgProps = {
-        roomId: roomId,
-        sender: userId,
-        message: text,
-        timestamp: new Date().toISOString(),
-        msgType: image ? image : 'text',
-        imageUrl: image ? image : undefined
-      };
-      socket.emit('send-msg', newMessage);
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        { ...newMessage, time: new Date().toLocaleTimeString() },
-      ]);
-      setText("");
-      setImage(undefined);
-    }
-  };
+    if (!text.trim() && !image) return;
 
-  // Group messages by date
-  const groupMessagesByDate = (messages: Message[]) => {
-    const groupedMessages: { [key: string]: Message[] } = {};
+    let msgType: 'text' | 'image' | 'video' | 'doc' = 'text';
+    let messageContent = text;
+    let imageUrl = '';
 
-    messages.forEach((message) => {
-      const date = new Date(message.timestamp);
-      const formattedDate = date.toLocaleDateString();
-      if (!groupedMessages[formattedDate]) {
-        groupedMessages[formattedDate] = [];
+    if (image) {
+      const ext = image.split('.').pop()?.toLowerCase();
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '')) {
+        msgType = 'image';
+        imageUrl = image;
+        messageContent = image;
+      } else if (['mp4', 'mov', 'avi', 'mkv'].includes(ext || '')) {
+        msgType = 'video';
+        imageUrl = image;
+        messageContent = image;
+      } else if (['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'].includes(ext || '')) {
+        msgType = 'doc';
+        imageUrl = image;
+        messageContent = image;
       }
-      groupedMessages[formattedDate].push(message);
-    });
 
-    return groupedMessages;
-  };
+    }
 
-
-  const renderItem = ({ item }: { item: Message }) => {
-    console.log("itemmm", item);
-
-    const timestamp = item?.timestamp // Your timestamp
-    const date = new Date(timestamp); // Parse the timestamp into a Date object
-
-    // Format the time in IST (Indian Standard Time) in hh:mm format
-    const options = {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false, // Use 24-hour format (optional, set to `true` for 12-hour format)
-      timeZone: 'Asia/Kolkata' // Set the timezone to IST
+    const newMessage: Message = {
+      id: Math.random().toString(),
+      time: new Date().toLocaleTimeString(),
+      sentByMe: true,
+      timestamp: new Date().toISOString(),
+      msgType: msgType,
+      message: messageContent,
+      imageUrl: imageUrl
     };
 
-    const timeInIST = date.toLocaleTimeString('en-IN', options);
+    socket.emit('send-msg', {
+      ...newMessage,
+      roomId,
+      sender: userId
+    });
+
+    setMessages(prev => [...prev, newMessage]);
+    setText('');
+    setImage('');
+  };
+
+  // Render message item
+  const renderItem = ({ item }: { item: Message }) => {
+    console.log("inside renderItem", JSON.stringify(item));
+
+    const timeInIST = new Date(item.timestamp).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Kolkata'
+    });
 
     return (
-      <View>
-        <View
-          style={[
-            styles.messageContainer,
-            styles.sentMessage
-          ]}
-        >
-          <Text style={styles.sentText}>
-            {item?.message}
-          </Text>
-        </View>
+      <View style={[styles.messageContainer, item.sentByMe && (!item?.msgType === 'image') ? styles.sentMessage : styles.receivedMessage]}>
+        {item?.msgType === 'text' && (
+          <View style={{backgroundColor:Color.primary,borderRadius:4,padding:5}}>
+            <Text style={item.sentByMe ? styles.sentText : styles.receivedText}>
+              {item?.message}
+            </Text>
+          </View>
 
-        <View
-          style={[
-            styles.timeContainer,
-            styles.timeRight
-          ]}
-        >
+        )}
+
+        {item?.msgType === 'image' && item.message && (
+          <Image
+            source={{ uri: item?.message }}
+            style={styles.mediaImage}
+          />
+        )}
+
+        {item?.msgType === 'video' && item.imageUrl && (
+          <Video
+            source={{ uri: item?.message }}
+            ref={videoRef}
+            style={styles.mediaVideo}
+            controls={false}
+            resizeMode="cover"
+          />
+        )}
+
+        <View style={[styles.timeContainer, styles.timeRight]}>
           <Text style={styles.timestamp}>{timeInIST}</Text>
         </View>
       </View>
     );
-
   };
 
-
-  const renderDateHeader = (date: string) => {
-    console.log("inside ", date);
-
-    // Assuming the date is in dd/mm/yyyy format like "3/3/2025"
-    const [day, month, year] = date.split('/'); // Split by '/'
-
-    // Convert it to yyyy-mm-dd format
-    const formattedDateString = `${year}-${month?.padStart(2, '0')}-${day?.padStart(2, '0')}`;
-
-    // Create a new Date object using the formatted date string (yyyy-mm-dd)
-    const formattedDate = new Date(formattedDateString);
-
-    if (isNaN(formattedDate.getTime())) {
-      console.log("Invalid date:", date);
-      return null;
-    }
-
-    // Format the date to the desired format: "03 Mar 2025"
-    const options = { day: '2-digit', month: 'short', year: 'numeric' };
-    let resultDateString = formattedDate.toLocaleDateString('en-IN', options);
-
-    // Clean up the date string to remove the comma between the parts (e.g., "03 Mar 2025," becomes "03 Mar 2025")
-    resultDateString = resultDateString.replace(/,/g, '').trim();
-
-    return (
-      <View style={styles.dateHeader}>
-        <Text style={styles.dateText}>{date}</Text>
-      </View>
-    );
-  };
-
-  const groupedMessages = groupMessagesByDate(messages);
-  const messageSections = Object.keys(groupedMessages).map(date => ({
-    date,
-    messages: groupedMessages[date]
-  }));
-
-  const handlePick = (emojiObject: EmojiType) => {
-    console.log(emojiObject)
-    setText((prevText) => prevText + emojiObject?.emoji)
-  }
   return (
     <>
       <View style={styles.container}>
@@ -311,44 +256,38 @@ const Message = ({ route }: any) => {
         />
         <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
           <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40 }]}>
-            <TouchableOpacity style={{ marginHorizontal: 15 }}
-              // onPress={() => navigation.goBack()}
-              onPress={() => navigation.navigate('HomeTabNavigator', { screen: 'Chat' })}>
+            <TouchableOpacity
+              style={{ marginHorizontal: 15 }}
+              onPress={() => navigation.navigate('HomeTabNavigator', { screen: 'Chat' })}
+            >
               <Image source={Img.goback} style={styles.menu} />
             </TouchableOpacity>
             <View>
               <Text style={styles.leadTxt}>{grpName || 'Group'}</Text>
             </View>
           </View>
-        </LinearGradient >
-
+        </LinearGradient>
 
         <FlatList
-          data={messageSections}
-          renderItem={({ item }) => (
-            <View>
-              {/* {renderDateHeader(item.date)} */}
-              {item.messages.map((message, index) => renderItem({ item: message }))}
-            </View>
-          )}
-          keyExtractor={(item) => item._id}
+          data={messages}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
           style={styles.chatArea}
+          contentContainerStyle={{ paddingBottom: 20 }}
         />
 
         <View style={styles.inputArea}>
           <TouchableOpacity onPress={() => setIsOpen(!isOpen)}>
             <Image source={Img.emjo} style={[styles.menu, { tintColor: Color.primary }]} />
           </TouchableOpacity>
+
           <TextInput
             style={styles.inputs}
             placeholder="Type here......."
             value={text}
             onChangeText={setText}
+            multiline
           />
-          <EmojiPicker
-            onEmojiSelected={handlePick}
-            open={isOpen}
-            onClose={() => setIsOpen(false)} />
 
           <TouchableOpacity onPress={() => setIsModalVisible(!isModalVisible)}>
             <Image source={Img.md} style={[styles.menu, { tintColor: Color.primary }]} />
@@ -359,6 +298,11 @@ const Message = ({ route }: any) => {
           </TouchableOpacity>
         </View>
 
+        <EmojiPicker
+          onEmojiSelected={(emoji) => setText(prev => prev + emoji.emoji)}
+          open={isOpen}
+          onClose={() => setIsOpen(false)}
+        />
       </View>
 
       <ImageSelectModal
@@ -369,45 +313,18 @@ const Message = ({ route }: any) => {
       />
     </>
   );
-
 };
-
-export default Message;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-
-  containers: {
-    padding: 20
+  linearGradient: {
+    height: Platform.OS === 'android' ? 120 : 120,
   },
-  name: {
-    fontSize: 14,
-    fontWeight: '600',
-    fontFamily: FontText.medium,
-    lineHeight: 18,
-    color: Color.black
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Color.blacklow,
-    borderRadius: 8,
-    fontFamily: FontText.light,
-    padding: 10,
-    marginTop: 3,
-    textAlignVertical: 'top',
-    backgroundColor: Color.white,
-    paddingTop: 10,
-    height: 328,
-  }
-  ,
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  linearGradient: {
-    height: Platform.OS === 'android' ? 120 : 120,
   },
   menu: {
     width: 24,
@@ -422,23 +339,60 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: '#F1F1F1'
   },
-  overView: {
-    fontFamily: FontText.medium,
+  chatArea: {
+    flex: 1,
+    padding: 16,
+  },
+  messageContainer: {
+    // maxWidth: "100%",
+    marginBottom: 10,
+    padding: 10,
+    borderTopRightRadius: 12,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    marginLeft: "auto"
+  },
+  sentMessage: {
+    alignSelf: "flex-end",
+    backgroundColor: "#FFA500",
+  },
+  receivedMessage: {
+    alignSelf: "flex-start",
+    backgroundColor: "#F0F0F0",
+  },
+  sentText: {
+    color: "#000",
     fontSize: 14,
-    fontWeight: "500",
-    lineHeight: 20
-  },
-  today: {
     fontFamily: FontText.light,
-    fontSize: 10,
-    fontWeight: "400",
-    lineHeight: 20,
-    color: Color.black
+    textAlign:"center"
   },
-  collapseImg: {
-    width: 16,
-    height: 16,
-    resizeMode: "contain"
+  receivedText: {
+    color: "#000",
+  },
+  timeContainer: {
+    marginBottom: 5,
+    marginTop: 0
+  },
+  timeRight: {
+    alignSelf: 'flex-end',
+  },
+  timestamp: {
+    fontSize: 10,
+    color: '#000',
+    paddingRight: 5
+  },
+  mediaImage: {
+    width: deviceWidth * 0.5,
+    height: 130,
+    resizeMode: "cover",
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  mediaVideo: {
+    width: deviceWidth * 0.5,
+    height: 130,
+    borderRadius: 10,
+    marginBottom: 8
   },
   inputArea: {
     flexDirection: "row",
@@ -457,56 +411,6 @@ const styles = StyleSheet.create({
     marginStart: 5,
     height: 40,
   },
-  chatArea: {
-    flex: 1,
-    padding: 16,
-  },
-  messageContainer: {
-    maxWidth: "80%",
-    marginBottom: 10,
-    width: 179,
-    height: 69,
-    borderTopRightRadius: 12,
-    borderBottomLeftRadius: 12,
-    borderBottomRightRadius: 12,
-    padding: 10,
-  },
-  sentMessage: {
-    alignSelf: "flex-end",
-    backgroundColor: "#FFA500",
-  },
-  receivedMessage: {
-    alignSelf: "flex-start",
-    backgroundColor: "#F0F0F0",
-  },
-  sentText: {
-    color: "#fff",
-  },
-  receivedText: {
-    color: "#000",
-  },
-  timeContainer: {
-    marginBottom: 5,
-    marginTop: -5
-  },
-  timeRight: {
-    alignSelf: 'flex-end',
-
-  },
-  timestamp: {
-    fontSize: 10,
-    color: '#000',
-    paddingRight: 5
-  },
-  dateHeader: {
-    alignItems: "center",
-    marginBottom: 8
-  },
-  dateText: {
-    textAlign: "center",
-    fontSize: 14,
-    color: '#000',
-    fontFamily: FontText.bold
-  }
 });
 
+export default Message;

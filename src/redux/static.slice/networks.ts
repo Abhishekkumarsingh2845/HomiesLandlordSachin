@@ -130,7 +130,6 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
     try {
   
         const response = await Endpoint.get(`/getNotificationLandlord?userType=${body?.userType}`);
-        console.log("inside getNotificationList",response);
         
         return {
             status: response.data.success,
