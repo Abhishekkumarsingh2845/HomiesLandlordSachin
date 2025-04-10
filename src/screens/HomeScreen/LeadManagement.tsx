@@ -7,8 +7,12 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Linking,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
+import moment from 'moment';
+
 import {Color} from '../../utils/colors';
 import {Img} from '../../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
@@ -26,12 +30,34 @@ const LeadManagement = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const makePhoneCall = phoneNumber => {
+    const url = `tel:${phoneNumber}`;
+    Linking.canOpenURL(url)
+      .then(supported => {
+        if (!supported) {
+          Alert.alert('Error', 'Phone call not supported');
+        } else {
+          return Linking.openURL(url);
+        }
+      })
+      .catch(err => console.error('An error occurred', err));
+  };
+
   useEffect(() => {
     const fetchLeadRequests = async () => {
       try {
         const response = await myLeadRequests();
+        console.log('Raw API Response:', response);
+        console.log(
+          'Full API Response:',
+          JSON.stringify(response.data, null, 2),
+        );
         setLeadRequests(response.response);
         setLoading(false);
+        console.log(
+          'Full API Response:',
+          JSON.stringify(response.data, null, 2),
+        );
       } catch (err) {
         setError('Failed to fetch lead requests');
         setLoading(false);
@@ -77,9 +103,23 @@ const LeadManagement = () => {
                   marginVertical: 3,
                 }}>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <Image source={Img.call} style={styles.callImg} />
-                  <Text style={styles.phone}>{item?.userDetails?.phone}</Text>
+                  {/* <Image source={Img.call} style={styles.callImg} />
+                  {/* <Text style={styles.phone}>{item?.userDetails?.phone}</Text> */}
+                  {/* <TouchableOpacity
+                    onPress={() => makePhoneCall(item?.userDetails?.phone)}>
+                    <Text style={styles.phone}>{item?.userDetails?.phone}</Text>
+                  </TouchableOpacity> */}
+                  <TouchableOpacity
+                    onPress={() => makePhoneCall(item?.userDetails?.phone)}>
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      <Image source={Img.call} style={styles.callImg} />
+                      <Text style={styles.phone}>
+                        {item?.userDetails?.phone}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
+
                 <View>
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     <Image source={Img.email} style={styles.callImg} />
@@ -87,12 +127,35 @@ const LeadManagement = () => {
                   </View>
                 </View>
               </View>
-              <View style={{paddingHorizontal: 22}}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <Image source={Img.hotel} style={styles.hotelImg} />
-                  <Text style={[styles.hotelText, {paddingHorizontal: 5}]}>
-                    {item?.propertyDetails?.property_name}
-                  </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  width: '80%',
+                  justifyContent: 'space-around',
+                  marginVertical: 3,
+                }}>
+                <View style={{paddingHorizontal: 22}}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <Image source={Img.hotel} style={styles.hotelImg} />
+                    <Text style={[styles.hotelText, {paddingHorizontal: 5}]}>
+                      {item?.propertyDetails?.property_name}
+                    </Text>
+                  </View>
+                </View>
+                <View>
+                  {/* <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <Image source={Img.email} style={styles.callImg} />
+                    <Text style={styles.phone}>{item?.createdAt}</Text>
+                  </View> */}
+                  <View>
+                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                      {/* <Image source={Img.email} style={styles.callImg} /> */}
+                      <Text style={[styles.phone,{color:'black',fontFamily:FontText.regular}]}>
+                        {moment(item?.createdAt).format('DD MMM YYYY, hh:mm A')}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
               </View>
             </View>
@@ -151,24 +214,23 @@ const LeadManagement = () => {
       </LinearGradient>
 
       {loading ? (
-  <Text>Loading...</Text>
-) : error ? (
-  <Text>{error}</Text>
-) : (leadRequests?.length ?? 0) === 0 ? (  
-  <View style={styles.noDataContainer}>
-    <Text style={styles.noDataText}>No Data Found</Text>
-  </View>
-) : (
-  <FlatList
-    contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
-    showsVerticalScrollIndicator={false}
-    data={leadRequests || []} 
-    renderItem={renderItem}
-    keyExtractor={item => item._id?.toString()}
-    ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
-  />
-)}
-
+        <Text>Loading...</Text>
+      ) : error ? (
+        <Text>{error}</Text>
+      ) : (leadRequests?.length ?? 0) === 0 ? (
+        <View style={styles.noDataContainer}>
+          <Text style={styles.noDataText}>No Data Found</Text>
+        </View>
+      ) : (
+        <FlatList
+          contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
+          showsVerticalScrollIndicator={false}
+          data={leadRequests || []}
+          renderItem={renderItem}
+          keyExtractor={item => item._id?.toString()}
+          ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
+        />
+      )}
     </View>
   );
 };
