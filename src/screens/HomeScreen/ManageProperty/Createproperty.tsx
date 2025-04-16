@@ -21,7 +21,7 @@ import Toast from 'react-native-toast-message'
 import { getUpload } from '../../../redux/complaint.slice'
 import { deviceHeight, deviceWidth } from '../../../utils/utli'
 import VegNonVegRadioButton from '../../../components/VegNonVegRadioButton'
-import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
+import { GooglePlacesAutocomplete, GooglePlacesAutocompleteRef } from 'react-native-google-places-autocomplete';
 import "react-native-get-random-values";
 import DocumentPicker from 'react-native-document-picker';
 import Video, { VideoRef } from 'react-native-video';
@@ -472,7 +472,7 @@ const Createproperty = ({ route }: any) => {
     const [checkboxSelections, setCheckboxSelections] = useState<{ [key: number]: string[] }>({});
     const [showAmenitiesInput, setShowAmenitiesInput] = useState(false);
     const [selectedSharingTypes, setSelectedSharingTypes] = useState<string[]>([]);
-
+    const placesRef = useRef<GooglePlacesAutocompleteRef>(null);
 
     const handleAddOrToggleAmenity = () => {
         if (showAmenitiesInput && newAmenity.trim()) {
@@ -1216,6 +1216,7 @@ const Createproperty = ({ route }: any) => {
                     <View>
                         <Text style={[styles.Owner, { paddingBottom: 4 }]}>Add Nearby Places</Text>
                         <GooglePlacesAutocomplete
+                            ref={placesRef}
                             placeholder='Enter near by places'
                             onPress={(data, details = null) => {
 
@@ -1235,6 +1236,7 @@ const Createproperty = ({ route }: any) => {
                                             },
                                         },
                                     ]);
+                                    placesRef.current?.setAddressText('');
                                 }
 
                                 // Optionally, set the location (for one specific place)

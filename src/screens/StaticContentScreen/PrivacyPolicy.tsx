@@ -22,7 +22,7 @@ const PrivacyPolicy = () => {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState<boolean>(false);
   const dispatch = useDispatch<AppDispatch>();
-  const[staticContentData, setStaticContentData] = React.useState<any>(null);
+  const [staticContentData, setStaticContentData] = React.useState<any>(null);
 
   React.useEffect(() => {
     getprivacy();
@@ -31,9 +31,9 @@ const PrivacyPolicy = () => {
 
   const getprivacy = async () => {
     try {
-    const res = await dispatch(getPrivacy()).unwrap();
-    // console.log('ressss',JSON.stringify(res?.response?.data[0]?.description));
-    setStaticContentData(res?.response?.data[0]?.description)
+      const res = await dispatch(getPrivacy()).unwrap();
+      // console.log('ressss',JSON.stringify(res?.response?.data[0]?.description));
+      setStaticContentData(res?.response?.data[0]?.description)
     } catch (err) {
       console.log('Error fetching static content:', err);
     }
@@ -58,14 +58,23 @@ const PrivacyPolicy = () => {
             systemFonts={['CormorantGaramond-Regular']}
             ignoredStyles={['fontFamily', 'color', 'fontSize']}
             tagsStyles={{
+              // p: {
+              //   ...FontText.regular,
+              //   ...styles.text,
+              // },
               p: {
                 ...FontText.regular,
                 ...styles.text,
+                // Force styles if needed
+                fontFamily: 'CormorantGaramond-Regular !important',
+                color: '#000000 !important', // Example color
+                fontSize: 14,
+                padding: 0
               },
             }}
           />
         )}
-       
+
       </ScrollView>
     </SafeAreaView>
   );

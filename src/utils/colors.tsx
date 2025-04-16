@@ -15,7 +15,8 @@ const Color = {
     inactiveClr: '#AFAEAE',
     blacklow:"#E6E6E6",
     yellow:"##FFB83A",
-    blue : '#0094FD'
+    blue : '#0094FD',
+    theme : '#393939'
 };
 export { Color };
 

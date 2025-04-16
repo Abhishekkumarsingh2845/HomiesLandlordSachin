@@ -29,7 +29,7 @@ const Faquestion: React.FC<FaquestionProps> = ({ question, answer, index }) => {
       <TouchableOpacity
         style={styles.questioncontainer}
         onPress={toggleExpanded}>
-        
+
 
         <View style={styles.questionTextContainer}>
           <Text style={styles.ques}>{index + 1}. </Text>
@@ -39,9 +39,15 @@ const Faquestion: React.FC<FaquestionProps> = ({ question, answer, index }) => {
             systemFonts={['CormorantGaramond-Regular']}
             ignoredStyles={['fontFamily', 'color', 'fontSize']}
             tagsStyles={{
-              p: {
-                ...FontText.regular,
-                ...styles.questiontxt,
+              // p: {
+              //   ...FontText.regular,
+              //   ...styles.questiontxt,
+              // },
+              text: {
+                fontSize: 12,
+                lineHeight: 22,
+                fontFamily: FontText.light,
+                color: '#7D7D7D',
               },
             }}
           />
@@ -89,12 +95,12 @@ const styles = StyleSheet.create({
   },
   questioncontainer: {
     flexDirection: 'row',
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   questionTextContainer: {
     flexDirection: 'row',
-    alignItems: 'center', 
+    alignItems: 'center',
   },
   questiontxt: {
     fontSize: 15,
@@ -116,12 +122,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontText.bold,
     // lineHeight: 22,
-    marginTop:5,
+    marginTop: 5,
     color: '#575757',
     paddingRight: 5,
   },
   arrowContainer: {
-    marginLeft: 'auto', 
+    marginLeft: 'auto',
     marginRight: 8,
   },
 });

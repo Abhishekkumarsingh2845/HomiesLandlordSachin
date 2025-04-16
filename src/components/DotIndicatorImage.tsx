@@ -1,22 +1,18 @@
 import React, {useState} from 'react';
 import {Image, ScrollView, StyleSheet, View} from 'react-native';
+import { deviceHeight } from '../utils/utli';
 
 const DotIndicatorImg = ({
-  imageSource,
-  count = 3,
+  images,
   width = 300,
   height = 150,
-  activeDotColor = '#007BFF', // Dynamic active dot color with default
+  activeDotColor = '#007BFF',
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // Dynamically generate an array of images
-  const images = Array(count).fill(imageSource);
-
-  // Function to handle scroll position and update active index
   const handleScroll = event => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const index = Math.round(contentOffsetX / width); // Adjust based on dynamic width
+    const index = Math.round(contentOffsetX / width);
     setActiveIndex(index);
   };
 
@@ -24,18 +20,17 @@ const DotIndicatorImg = ({
     <View>
       <ScrollView
         horizontal
+        pagingEnabled // This makes images snap into place
         showsHorizontalScrollIndicator={false}
-        style={styles.horiscrollviewcontainer}
         onScroll={handleScroll}
-        scrollEventThrottle={16}>
+        scrollEventThrottle={16}
+      >
         {images.map((img, index) => (
           <Image
             key={index}
             source={img}
-            style={[
-              styles.image,
-              {width: width, height: height}, // Dynamic width and height from props
-            ]}
+            style={{ width, height }}
+            resizeMode="cover"
           />
         ))}
       </ScrollView>
@@ -46,7 +41,7 @@ const DotIndicatorImg = ({
             key={index}
             style={[
               styles.dot,
-              index === activeIndex && {backgroundColor: activeDotColor}, // Dynamic active dot style
+              index === activeIndex && {backgroundColor: activeDotColor},
             ]}
           />
         ))}
@@ -70,7 +65,7 @@ const styles = StyleSheet.create({
   dotContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    // marginTop: 5,
+    marginTop: 20,
   },
   dot: {
     width: 8,

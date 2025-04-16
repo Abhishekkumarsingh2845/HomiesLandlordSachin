@@ -17,6 +17,7 @@ const foodSlice = createSlice({
       state.selectedProperty = action.payload;
     },
     setPropertyList: (state, action) => {
+      console.log("inside setpropertylist",JSON.stringify(action?.payload));
       
         if(state.selectedProperty)
         {

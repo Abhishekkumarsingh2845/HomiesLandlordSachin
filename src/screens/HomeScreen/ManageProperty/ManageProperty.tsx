@@ -91,13 +91,17 @@ const ManageProperty = () => {
                     <View>
                         <Text style={styles.leadTxt}>Manage Property</Text>
                     </View>
-                    <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
+                    <TouchableOpacity style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}
+                        onPress={() => navigation.navigate('HomeNavigator', {
+                            screen: 'Notification',
+                        })}
+                    >
 
                         <Image
                             source={Img.bell}
                             style={[styles.setting, { marginHorizontal: 10 }]}
                         />
-                    </View>
+                    </TouchableOpacity>
                 </View>
             </LinearGradient>
             <View style={{ marginTop: 25 }}>
@@ -122,7 +126,7 @@ const ManageProperty = () => {
                     showsVerticalScrollIndicator={false}
                     data={propertyListData || []}
                     renderItem={({ item }) => {
-                        return <FindProperty item={item} refetchProperties={hdPropertyData}/>
+                        return <FindProperty item={item} refetchProperties={hdPropertyData} />
                     }}
                     keyExtractor={(item) => item._id}
                     ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}

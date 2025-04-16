@@ -52,6 +52,7 @@ const Message = ({ route }: any) => {
   const [media, setMedia] = useState<'image' | 'video'>('image');
   const [image, setImage] = useState<string>('');
   const videoRef = useRef<VideoRef>(null);
+  const [imagePreview, setImagePreview] = useState<string>('');
 
   // Fetch messages
   const getMessages = async () => {
@@ -75,31 +76,32 @@ const Message = ({ route }: any) => {
   };
 
   useEffect(() => {
-    if (isFocus && roomId && userId) {
+    if (isFocus) {
       getMessages();
     }
-  }, [isFocus, roomId, userId]);
+  }, [isFocus]);
 
   // Socket.io setup
   useEffect(() => {
-    if (!roomId || !userId) return;
+    if (!roomId || !roomId) return;
+    console.log("userid joinromm", roomId, roomId);
 
     socket.emit('joinRoom', { roomId, userId });
 
-    const handleNewMessage = (message: Message) => {
-      if (message?.roomId === roomId) {
-        setMessages(prev => [...prev, {
-          ...message,
-          sentByMe: message?.sender === userId
-        }]);
-      }
-    };
+    // const handleNewMessage = (message: Message) => {
+    //   if (message?.roomId === roomId) {
+    //     setMessages(prev => [...prev, {
+    //       ...message,
+    //       sentByMe: message?.sender === userId
+    //     }]);
+    //   }
+    // };
 
-    socket.on('receiveMessage', handleNewMessage);
+    // socket.on('receiveMessage', handleNewMessage);
 
     return () => {
-      socket.off('receiveMessage', handleNewMessage);
-      socket.emit('leaveRoom', { roomId, userId });
+      // socket.off('receiveMessage', handleNewMessage);
+      // socket.emit('leaveRoom', { roomId, userId });
     };
   }, [roomId, userId]);
 
@@ -128,7 +130,7 @@ const Message = ({ route }: any) => {
 
   const handleImageUpload = async (image: any) => {
     if (!image) return;
-
+    setImagePreview(image.path);
     try {
       const formData = new FormData();
       formData.append('file', {
@@ -138,13 +140,16 @@ const Message = ({ route }: any) => {
       });
 
       const uploadResponse = await dispatch(getUpload(formData)).unwrap();
+      console.log('inside uploadResponse>>>>', JSON.stringify(uploadResponse));
 
       if (uploadResponse?.status === 200) {
-        setImage(uploadResponse.response[0]);
+        setImage(uploadResponse?.response[0]);
         Toast.show({ type: 'success', text1: 'File uploaded successfully' });
       }
     } catch (error) {
       console.error('Upload error:', error);
+      setImagePreview('')
+      setImage('')
       Toast.show({ type: 'error', text1: 'Upload failed' });
     }
   };
@@ -182,7 +187,7 @@ const Message = ({ route }: any) => {
     const newMessage: Message = {
       id: Math.random().toString(),
       time: new Date().toLocaleTimeString(),
-      sentByMe: true,
+      // sentByMe: true,
       timestamp: new Date().toISOString(),
       msgType: msgType,
       message: messageContent,
@@ -193,7 +198,12 @@ const Message = ({ route }: any) => {
       ...newMessage,
       roomId,
       sender: userId
+    }, (res: any) => {
+      // console.log("inside res", JSON.stringify(res));
+
     });
+    // console.log("inside sendmsgf", newMessage);
+
 
     setMessages(prev => [...prev, newMessage]);
     setText('');
@@ -202,19 +212,19 @@ const Message = ({ route }: any) => {
 
   // Render message item
   const renderItem = ({ item }: { item: Message }) => {
-    console.log("inside renderItem", JSON.stringify(item));
+    console.log("inside>>>>", JSON.stringify(item));
 
     const timeInIST = new Date(item.timestamp).toLocaleTimeString('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
+      hour12: true,
       timeZone: 'Asia/Kolkata'
     });
 
     return (
       <View style={[styles.messageContainer, item.sentByMe && (!item?.msgType === 'image') ? styles.sentMessage : styles.receivedMessage]}>
         {item?.msgType === 'text' && (
-          <View style={{backgroundColor:Color.primary,borderRadius:4,padding:5}}>
+          <View style={{ backgroundColor: Color.primary, borderRadius: 4, padding: 5 }}>
             <Text style={item.sentByMe ? styles.sentText : styles.receivedText}>
               {item?.message}
             </Text>
@@ -242,6 +252,23 @@ const Message = ({ route }: any) => {
         <View style={[styles.timeContainer, styles.timeRight]}>
           <Text style={styles.timestamp}>{timeInIST}</Text>
         </View>
+        {/* {imagePreview && (
+          <View style={styles.previewContainer}>
+            <Image
+              source={{ uri: imagePreview }}
+              style={styles.mediaImage}
+            />
+            <TouchableOpacity
+              style={styles.removePreview}
+              onPress={() => {
+                setImagePreview('');
+                setImage('');
+              }}
+            >
+              <Text style={styles.removePreviewText}>×</Text> 
+            </TouchableOpacity>
+          </View>
+        )} */}
       </View>
     );
   };
@@ -276,6 +303,7 @@ const Message = ({ route }: any) => {
           contentContainerStyle={{ paddingBottom: 20 }}
         />
 
+
         <View style={styles.inputArea}>
           <TouchableOpacity onPress={() => setIsOpen(!isOpen)}>
             <Image source={Img.emjo} style={[styles.menu, { tintColor: Color.primary }]} />
@@ -288,7 +316,6 @@ const Message = ({ route }: any) => {
             onChangeText={setText}
             multiline
           />
-
           <TouchableOpacity onPress={() => setIsModalVisible(!isModalVisible)}>
             <Image source={Img.md} style={[styles.menu, { tintColor: Color.primary }]} />
           </TouchableOpacity>
@@ -364,7 +391,7 @@ const styles = StyleSheet.create({
     color: "#000",
     fontSize: 14,
     fontFamily: FontText.light,
-    textAlign:"center"
+    textAlign: "center"
   },
   receivedText: {
     color: "#000",
@@ -379,7 +406,8 @@ const styles = StyleSheet.create({
   timestamp: {
     fontSize: 10,
     color: '#000',
-    paddingRight: 5
+    paddingRight: 5,
+    fontFamily: FontText.light,
   },
   mediaImage: {
     width: deviceWidth * 0.5,
@@ -410,6 +438,32 @@ const styles = StyleSheet.create({
     flex: 1,
     marginStart: 5,
     height: 40,
+  },
+  previewContainer: {
+    position: 'relative',
+    marginRight: 10,
+    marginBottom: 10,
+  },
+  previewImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 8,
+  },
+  removePreview: {
+    // position: 'absolute',
+    // top: -8,
+    // right: -8,
+    // backgroundColor: 'red',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  removePreviewText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
 

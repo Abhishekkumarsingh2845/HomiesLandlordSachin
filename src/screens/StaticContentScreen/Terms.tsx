@@ -15,7 +15,7 @@ const Terms = () => {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState<boolean>(false);
   const dispatch = useDispatch<AppDispatch>();
-  const[staticContentData, setStaticContentData] = React.useState<any>(null);
+  const [staticContentData, setStaticContentData] = React.useState<any>(null);
 
   React.useEffect(() => {
     getprivacy();
@@ -25,10 +25,10 @@ const Terms = () => {
   const getprivacy = async () => {
     setLoading(true)
     try {
-   const res =  await dispatch(getTerm()).unwrap();
-  //  console.log('ressss',JSON.stringify(res?.response?.data[0]?.description));
-   setStaticContentData(res?.response?.data[0]?.description)
-   
+      const res = await dispatch(getTerm()).unwrap();
+      //  console.log('ressss',JSON.stringify(res?.response?.data[0]?.description));
+      setStaticContentData(res?.response?.data[0]?.description)
+
       setLoading(false);
     } catch (err) {
       console.log('Error fetching static content:', err);
@@ -37,7 +37,7 @@ const Terms = () => {
   }
   return (
     <SafeAreaView style={[styles.container]}>
-      <StatusBar backgroundColor={'white'} barStyle={'dark-content'} />
+      <StatusBar  translucent={true}  barStyle={'dark-content'} />
       <HeaderWithArrow title="Terms & Conditions" />
       <ScrollView contentContainerStyle={styles.content}>
         {loading ? (
@@ -54,9 +54,18 @@ const Terms = () => {
             systemFonts={['CormorantGaramond-Regular']}
             ignoredStyles={['fontFamily', 'color', 'fontSize']}
             tagsStyles={{
+              // p: {
+              //   ...FontText.regular,
+              //   ...styles.text,
+              // },
               p: {
                 ...FontText.regular,
                 ...styles.text,
+                // Force styles if needed
+                fontFamily: 'CormorantGaramond-Regular !important',
+                color: '#000000 !important', // Example color
+                fontSize: 14,
+                padding: 0
               },
             }}
           />

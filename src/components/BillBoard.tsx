@@ -39,26 +39,26 @@ const BillBoard = (notification: any) => {
         }
     };
 
+
     const renderItem = (item: any) => {
         return (
             <View style={styles.itemContainer}>
-                <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10 }}>
-                    <View style={{ justifyContent: "center", alignSelf: "center" }}>
+                <View style={styles.contentContainer}>
+                    <View style={styles.imageContainer}>
                         <Image
                             source={require('../assets/Icons/homieLogo.png')}
                             style={styles.img}
                         />
-
                     </View>
-                    <View style={{ justifyContent: "center", paddingLeft: 15 }}>
+                    <View style={styles.textContainer}>
                         <Text style={styles.title}>{item?.title}</Text>
-                        <Text style={[styles.name,{width:"100%",flexWrap:"wrap"}]}>{item?.message}</Text>
+                        <Text style={styles.name}>{item?.message}</Text>
                     </View>
-                    <View style={{ marginLeft: "auto", marginRight: 10 }}>
-                        <Text style={[styles.content, { textAlign: "right" }]}>{calculateTimeSince(item?.createdAt)}</Text>
-                    </View>
-                </View>
 
+                </View>
+                <View style={styles.timeContainer}>
+                    <Text style={styles.timeText}>{calculateTimeSince(item?.createdAt)}</Text>
+                </View>
             </View>
         )
     }
@@ -131,5 +131,51 @@ const styles = StyleSheet.create({
         fontFamily: FontText.regular,
         fontSize: 14, lineHeight: 28,
         fontWeight: "400", color: Color.inactiveClr
-    }
+    },
+    contentContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 10,
+    },
+    imageContainer: {
+        justifyContent: "center",
+        alignItems: "center",
+        marginRight: 10,
+    },
+    textContainer: {
+        flex: 1, // Takes remaining space
+        justifyContent: "center",
+    },
+    timeContainer: {
+        marginLeft: "auto",
+        justifyContent: "center",
+    },
+    timeText: {
+        fontFamily: FontText.regular,
+        fontSize: 10,
+        color: Color.inactiveClr,
+        textAlign: "right",
+    },
+    // Update these to remove fixed widths
+    // name: {
+    //     fontSize: 12,
+    //     fontFamily: FontText.light,
+    //     fontWeight: '400',
+    //     lineHeight: 16,
+    //     color: '#101010',
+    // },
+    // title: {
+    //     fontSize: 14,
+    //     fontFamily: FontText.medium,
+    //     fontWeight: '500',
+    //     lineHeight: 18,
+    //     color: '#101010',
+    // },
+    // img: {
+    //     width: 45,
+    //     height: 45,
+    //     resizeMode: "contain",
+    //     borderRadius: 50,
+    //     tintColor: Color.black
+    // },
 })

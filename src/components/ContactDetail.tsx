@@ -21,17 +21,26 @@ const ContactDetail = ({ title, message, imageSource, contactInfo }) => {
                         systemFonts={['CormorantGaramond-Regular']}
                         ignoredStyles={['fontFamily', 'color', 'fontSize']}
                         tagsStyles={{
+                            // p: {
+                            //     ...FontText.regular,
+                            //     ...styles.msgtxt,
+                            // },
                             p: {
                                 ...FontText.regular,
-                                ...styles.msgtxt,
+                                ...styles.text,
+                                // Force styles if needed
+                                fontFamily: 'CormorantGaramond-Regular !important',
+                                color: '#000000 !important', // Example color
+                                fontSize: 14,
+                                padding: 0
                             },
                         }}
                     />
                 </View>
 
-                <View style={{ marginLeft: "auto", marginRight: 10 }}>
+                {/* <View style={{ marginLeft: "auto", marginRight: 10 }}>
                     <Image source={imageSource} style={styles.img} />
-                </View>
+                </View> */}
 
             </View>
 
@@ -71,10 +80,10 @@ const styles = StyleSheet.create({
     },
     msgtxt: {
         letterSpacing: 0.5,
-        fontSize: 12,
-        fontFamily: FontText.regular,
+        fontSize: 14,
+        fontFamily: FontText.bold,
         lineHeight: 16,
-        color: '#5F5F5FCC',
+        color: '#000',
         fontWeight: '400'
     },
     detailinfo: {
@@ -85,4 +94,10 @@ const styles = StyleSheet.create({
         color: '#000000',
         fontWeight: '400'
     },
+    text: {
+        fontSize: 12,
+        lineHeight: 22,
+        fontFamily: FontText.light,
+        color: '#7D7D7D',
+      },
 });

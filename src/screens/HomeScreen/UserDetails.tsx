@@ -70,17 +70,17 @@ const UserDetails = () => {
       </View>
 
       <View>
-        <Text style={styles.Daniela}>{name || 'NA'}</Text>
+        <Text style={styles.Daniela}>{name}</Text>
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>{email || 'N/A'}</Text>
+          <Text style={styles.email}>{email}</Text>
         </View>
         <View style={{paddingHorizontal: 8}}>
           <Image source={Img.circle} style={styles.circleImg} />
         </View>
         <View>
-          <Text style={styles.email}>{phone || 'N/A'}</Text>
+          <Text style={styles.email}>{phone}</Text>
         </View>
       </View>
       {/* <View style={styles.borderView} /> */}

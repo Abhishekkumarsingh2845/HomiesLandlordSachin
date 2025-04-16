@@ -3,6 +3,7 @@ import { useState,useEffect } from "react";
 import { FontText } from "./CustomFont";
 import { Color } from "./colors";
 import notifee from '@notifee/react-native';
+import { decode } from 'html-entities'
 
 const deviceWidth = Dimensions.get('window').width;
 const deviceHeight = Dimensions.get('window').height;
@@ -108,4 +109,12 @@ export const notificationFunction = async (body: any) => {
           sound: 'default', // Set sound if you need (default is fine)
       },
   });
+};
+
+export const newStripHtmlTags = (html) => {
+  if (!html) return ''; // Handle undefined or null
+  // Remove HTML tags using regex
+  const plainText = html.replace(/<[^>]+>/g, '');
+  // Decode HTML entities (optional)
+  return decode(plainText);
 };

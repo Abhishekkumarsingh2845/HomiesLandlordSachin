@@ -89,15 +89,15 @@ useEffect(() => {
               )}
             </View>
       <View>
-        <Text style={styles.Daniela}>{ownerName ?? 'No Name'}</Text>
+        <Text style={styles.Daniela}>{ownerName}</Text>
       </View>
       <View style={styles.subContent}>
         <View>
-          <Text style={styles.email}>{ownerEmail ?? 'No Email'}</Text>
+          <Text style={styles.email}>{ownerEmail}</Text>
         </View>
-        <View style={{ paddingHorizontal: 8 }}>
+       {(ownerName && ownerEmail) && <View style={{ paddingHorizontal: 8 }}>
           <Image source={Img.circle} style={styles.circleImg} />
-        </View>
+        </View>}
         <View>
           <Text style={styles.email}>{ownerPhone}</Text>
         </View>

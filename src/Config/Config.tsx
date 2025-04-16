@@ -3,7 +3,7 @@ import Store from "../redux/store";
 import { LOG_COLORS } from "../utils/colors";
 
 const BASE_URL = 'http://13.201.93.144:8084/api/v1/landlord';
-export const SOCKET_URL ='http//13.201.93.144:8084';
+export const SOCKET_URL ='http://13.201.93.144:8084';
 
 export const Endpoint = axios.create({
     baseURL: BASE_URL,

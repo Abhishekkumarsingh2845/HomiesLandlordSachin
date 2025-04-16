@@ -16,6 +16,7 @@ import HeaderWithArrow from '../components/HeaderWithArrow';
 import { getStaticContent } from '../redux/static.slice';
 import { AppDispatch, RootState } from '../redux/store';
 import RenderHTML from 'react-native-render-html';
+import { newStripHtmlTags } from '../utils/utli';
 
 const AboutUs = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -52,7 +53,7 @@ const AboutUs = () => {
         <View style={styles.section}>
           {/* Check if static content data is available */}
           {loading ? (
-            <View style={{justifyContent: 'center' }}>
+            <View style={{ justifyContent: 'center' }}>
               <ActivityIndicator
                 size={'large'}
                 color={Color.primary}
@@ -65,12 +66,24 @@ const AboutUs = () => {
               systemFonts={['CormorantGaramond-Regular']}
               ignoredStyles={['fontFamily', 'color', 'fontSize']}
               tagsStyles={{
+                // p: {
+                //   ...FontText.regular,
+                //   ...styles.text,
+                // },
                 p: {
                   ...FontText.regular,
                   ...styles.text,
+                  // Force styles if needed
+                  fontFamily: 'CormorantGaramond-Regular !important',
+                  color: '#000000 !important', // Example color
+                  fontSize: 14,
+                  padding: 0 
                 },
               }}
             />
+            // <View>
+            //   <Text style={styles.content}>{newStripHtmlTags(staticContentData?.data[0]?.description)}</Text>
+            // </View>
           )}
         </View>
       </ScrollView>

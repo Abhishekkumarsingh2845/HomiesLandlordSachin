@@ -85,7 +85,7 @@ const MonthlySummary = () => {
             showsHorizontalScrollIndicator={false}
             data={dashboardData}
             renderItem={({ item }) => {
-              console.log("inside renderItem", JSON.stringify(item));
+              // console.log("inside renderItem", JSON.stringify(item));
 
               <View style={styles.subContent}>
                 <View style={{ padding: 10 }}>

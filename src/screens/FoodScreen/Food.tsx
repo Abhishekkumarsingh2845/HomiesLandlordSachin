@@ -49,15 +49,18 @@ const Food = () => {
   const { selectedProperty, propertyListing } = useSelector(
     (state: RootState) => state.foodSlice,
   );
+  
     const navigation = useNavigation();
   useEffect(() => {
     const fetchPropertyList = async () => {
       try {
         const response = await getPropertyList();
         if (response?.response) {
+          console.log("inside response",JSON.stringify(response?.response));
+          
           let tempProperty = response?.response?.map((item: any) => {
             return {
-              propertyID: item?._id,
+              propertyID: item?.property_id,
               propertyName: item?.property_name,
             };
           });
@@ -92,6 +95,7 @@ const Food = () => {
               let tempItem = response?.response?.find(
                 (ele: any) => ele.title == item.label,
               );
+              
               return tempItem
                 ? {
                   _id: tempItem._id,

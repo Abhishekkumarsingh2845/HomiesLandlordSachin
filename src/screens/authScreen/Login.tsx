@@ -70,7 +70,7 @@ const Login = () => {
           phone: phone,
         }),
       ).unwrap();
-      console.log('response>>>>', JSON.stringify(response));
+      // console.log('response>>>>', JSON.stringify(response));
       if (response?.status === 200) {
         setotp(response?.response?.data?.otp);
         setisExist(response?.response?.data?.isExist);

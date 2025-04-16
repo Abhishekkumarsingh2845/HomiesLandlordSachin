@@ -27,6 +27,11 @@ import { RootState } from '../../redux/store';
     const navigation = useNavigation();
     const token = useSelector((state:RootState) => state.user.token);
 
+    const introImages = [
+      require('../../assets/images/intro1.jpeg'),
+      require('../../assets/images/intro2.jpeg'),
+      require('../../assets/images/intro3.jpeg'),
+    ];
 
     const handleNavigation = () => {
       if (token) {
@@ -60,7 +65,12 @@ import { RootState } from '../../redux/store';
        
   
         <DotIndicatorImg
-          imageSource={require('../../assets/images/introimg.png')}
+          // imageSource={require('../../assets/images/introimg.png')}
+          images={[
+            require('../../assets/images/intro1.jpeg'),
+            require('../../assets/images/intro2.jpeg'),
+            require('../../assets/images/intro3.jpeg'),
+          ]}
           // height={400}
           // width={435}
           height={screenHeight * 0.50} 

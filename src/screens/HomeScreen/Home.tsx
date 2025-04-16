@@ -252,8 +252,8 @@ const Home = ({ route }) => {
   return (
     <View style={styles.container}>
       <StatusBar
-        backgroundColor={'transparent'}
-        barStyle={'light-content'}
+        backgroundColor={Color.theme}
+        barStyle={'dark-content'}
         translucent={true}
       />
 
@@ -325,10 +325,10 @@ const Home = ({ route }) => {
         </View>
 
         <MonthlySummary />
-        <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
+        {/* <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Payment summary</Text>
-        </View>
-        <PaymentSummary />
+        </View> */}
+        {/* <PaymentSummary /> */}
         <View style={{ marginHorizontal: 18, marginTop: 25, marginBottom: 15 }}>
           <Text style={styles.overView}>Bill Board</Text>
         </View>

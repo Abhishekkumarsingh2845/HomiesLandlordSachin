@@ -3,7 +3,7 @@ import { Img } from '../utils/ImagePath';
 import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity } from 'react-native';
 import { FontText } from '../utils/CustomFont';
 import { useNavigation } from '@react-navigation/native';
-import { deviceHeight} from '../utils/utli';
+import { deviceHeight } from '../utils/utli';
 
 
 interface PropertyProps {
@@ -20,6 +20,7 @@ const renderNoData = () => {
 
 const Propertys = ({ item }: PropertyProps) => {
   const navigation = useNavigation();
+  console.log("inside Propertys", JSON.stringify(item));
 
   return (
     <TouchableOpacity

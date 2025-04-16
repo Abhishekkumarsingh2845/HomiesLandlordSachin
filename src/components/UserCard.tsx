@@ -7,17 +7,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {Color} from '../utils/colors';
-import {Img} from '../utils/ImagePath';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FontText} from '../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { Color } from '../utils/colors';
+import { Img } from '../utils/ImagePath';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontText } from '../utils/CustomFont';
+import { useNavigation } from '@react-navigation/native';
 import { Document } from 'react-native-render-html';
 
-const UserCard = ({userData}: {userData: any[]}) => {
-  console.log("userData",userData);
-  
+const UserCard = ({ userData }: { userData: any[] }) => {
+  console.log("userData", userData);
+
   const insets = useSafeAreaInsets();
   const [userList, setUserList] = useState(userData || []);
   const navigation = useNavigation();
@@ -29,7 +29,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
   }, [userData]);
   console.log('User Data:', userData);
   const handleCardPress = (item: any) => {
-    console.log('User Documents:', item.documents); 
+    console.log('User Documents:', item.documents);
 
     navigation.navigate('HomeNavigator', {
       screen: 'UserDetails',
@@ -40,23 +40,24 @@ const UserCard = ({userData}: {userData: any[]}) => {
         phone: item.phone || 'No Phone',
         profileImage: typeof item.profileImage === 'string' ? item.profileImage : 'https://via.placeholder.com/150',
         documents: item.documents || [], // Ensure it's always an array
-        
+
       },
     });
   };
 
-  const renderItem = ({item}: {item: any}) => {
-    
+  const renderItem = ({ item }: { item: any }) => {
+    console.log("inside renderitem", JSON.stringify(item));
+
     return (
       <TouchableOpacity
         style={styles.itemContainer}
         onPress={() => handleCardPress(item)}>
-        <View style={{columnGap: 10}}>
-          <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+        <View style={{ columnGap: 10 }}>
+          <View style={{ flexDirection: 'row', paddingHorizontal: 10 }}>
             <Image
               source={
                 item?.profileImage && item?.profileImage !== ''
-                  ? {uri: item.profileImage}
+                  ? { uri: item.profileImage }
                   : Img.image
               }
               style={styles.img}
@@ -64,7 +65,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
 
             <View>
               <View
-                style={{marginLeft: 15, flexDirection: 'row', width: '88%'}}>
+                style={{ marginLeft: 15, flexDirection: 'row', width: '88%' }}>
                 <Text style={styles.name}>{item.name || 'No Name'}</Text>
 
                 <View
@@ -73,7 +74,7 @@ const UserCard = ({userData}: {userData: any[]}) => {
                     marginRight: 8,
                     position: 'relative',
                   }}>
-                  <TouchableOpacity style={{marginLeft: 'auto'}}>
+                  <TouchableOpacity style={{ marginLeft: 'auto' }}>
                     {/* <Image source={Img.dot} style={styles.image} /> */}
                   </TouchableOpacity>
                   {/* {(selectedItemId === item?.id && showOptions) &&
@@ -111,18 +112,18 @@ const UserCard = ({userData}: {userData: any[]}) => {
                   }}>
                   <Image
                     source={Img.call}
-                    style={[styles.callImg, {tintColor: Color.black}]}
+                    style={[styles.callImg, { tintColor: Color.black }]}
                   />
                   <Text
                     style={[
                       styles.phone,
-                      {marginStart: 5},
-                      {justifyContent: 'center'},
+                      { marginStart: 5 },
+                      { justifyContent: 'center' },
                     ]}>
                     {item?.phone}
                   </Text>
                 </View>
-                <View
+                {item?.email && <View
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -130,12 +131,12 @@ const UserCard = ({userData}: {userData: any[]}) => {
                   }}>
                   <Image
                     source={Img.email}
-                    style={[styles.callImg, {tintColor: Color.black}]}
+                    style={[styles.callImg, { tintColor: Color.black }]}
                   />{' '}
-                  <Text style={[styles.phone, {marginStart: 5}]}>
+                  <Text style={[styles.phone, { marginStart: 5 }]}>
                     {item?.email}
                   </Text>
-                </View>
+                </View>}
               </View>
 
               {/* <View>
@@ -161,13 +162,13 @@ const UserCard = ({userData}: {userData: any[]}) => {
                   }}>
                   <Image
                     source={Img.hotel}
-                    style={[styles.hotel, {tintColor: Color.black}]}
+                    style={[styles.hotel, { tintColor: Color.black }]}
                   />
                   <Text
                     style={[
                       styles.phone,
-                      {marginStart: 5},
-                      {justifyContent: 'center'},
+                      { marginStart: 5 },
+                      { justifyContent: 'center' },
                     ]}>
                     {item?.email}
                   </Text>
@@ -194,7 +195,10 @@ const UserCard = ({userData}: {userData: any[]}) => {
           keyExtractor={item => item._id.toString()}
         />
       ) : (
-        <Text>No Users Found</Text>
+        <View style={{ paddingHorizontal: 20 }}>
+          <Text style={styles.email}>No Users Found</Text>
+        </View>
+
       )}
     </View>
   );
@@ -348,5 +352,12 @@ const styles = StyleSheet.create({
     color: Color.clr73,
     letterSpacing: 0.1,
     fontWeight: '500',
+  },
+  email: {
+    fontSize: 14,
+    fontFamily: FontText.light,
+    fontWeight: '400',
+    color: '#7D7D7D',
+    lineHeight: 18,
   },
 });
