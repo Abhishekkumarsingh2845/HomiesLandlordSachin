@@ -1,33 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator, StatusBar } from 'react-native'; // Import StatusBar
-import { Color } from '../../utils/colors';
-import { Platform } from 'react-native';
-import { FontText } from '../../utils/CustomFont';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Img } from '../../utils/ImagePath';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import {ActivityIndicator, StatusBar} from 'react-native'; // Import StatusBar
+import {Color} from '../../utils/colors';
+import {Platform} from 'react-native';
+import {FontText} from '../../utils/CustomFont';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {Img} from '../../utils/ImagePath';
+import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
 
 import TabLayouts from '../../components/TabLayouts';
-import { Dropdown } from 'react-native-element-dropdown';
-import { deviceWidth } from '../../utils/utli';
-import { foodData, IFoodItem } from '../../Interfaces/interface';
-import { getPropertyFood } from '../../redux/food.slice/networks';
-import { ScrollView, TextInput } from 'react-native-gesture-handler';
+import {Dropdown} from 'react-native-element-dropdown';
+import {deviceWidth} from '../../utils/utli';
+import {foodData, IFoodItem} from '../../Interfaces/interface';
+import {getPropertyFood} from '../../redux/food.slice/networks';
+import {ScrollView, TextInput} from 'react-native-gesture-handler';
 import RBSheet from 'react-native-raw-bottom-sheet';
-import { getPropertyList } from '../../redux/property.slice/networks';
+import {getPropertyList} from '../../redux/property.slice/networks';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-import { setPropertyList, setSelectedProperty } from '../../redux/food.slice';
+import {useDispatch, useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+import {setPropertyList, setSelectedProperty} from '../../redux/food.slice';
 import FoodList from '../../components/FoodCard';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 type DaysType = 'Mon' | 'Tues' | 'Wed' | 'Thur' | 'Fri' | 'Sat' | 'Sun';
 const mealOptions: IFoodItem[] = [
-  { label: 'Breakfast', startTime: '', endTime: '', foodItem: [] },
-  { label: 'Lunch', startTime: '', endTime: '', foodItem: [] },
-  { label: 'Snacks', startTime: '', endTime: '', foodItem: [] },
-  { label: 'Dinner', startTime: '', endTime: '', foodItem: [] },
+  {label: 'Breakfast', startTime: '', endTime: '', foodItem: []},
+  {label: 'Lunch', startTime: '', endTime: '', foodItem: []},
+  {label: 'Snacks', startTime: '', endTime: '', foodItem: []},
+  {label: 'Dinner', startTime: '', endTime: '', foodItem: []},
 ];
 const days = ['Mon', 'Tues', 'Wed', 'Thur', 'Fri', 'Sat', 'Sun'];
 const Food = () => {
@@ -45,25 +45,34 @@ const Food = () => {
   const [selectedId, setSelectedId] = useState(null);
   const dispatch = useDispatch();
 
-
-  const { selectedProperty, propertyListing } = useSelector(
+  const {selectedProperty, propertyListing} = useSelector(
     (state: RootState) => state.foodSlice,
   );
-  
-    const navigation = useNavigation();
+
+  const navigation = useNavigation();
   useEffect(() => {
     const fetchPropertyList = async () => {
       try {
         const response = await getPropertyList();
         if (response?.response) {
-          console.log("inside response",JSON.stringify(response?.response));
-          
+          console.log('inside response', JSON.stringify(response?.response));
+
+          // let tempProperty = response?.response?.map((item: any) => {
+          //   return {
+          //     propertyID: item?._id,
+          //     propertyName: item?.property_name,
+          //   };
+          // });
           let tempProperty = response?.response?.map((item: any) => {
+            const words = item?.property_name?.trim().split(' ') || [];
+            const truncatedName = words.length > 2 ? `${words[0]} ${words[1]}...` : item?.property_name;
+          
             return {
-              propertyID: item?.property_id,
-              propertyName: item?.property_name,
+              propertyID: item?._id,
+              propertyName: truncatedName,
             };
           });
+          
           dispatch(setPropertyList(tempProperty));
         } else {
           setError('Invalid response structure');
@@ -77,36 +86,43 @@ const Food = () => {
     fetchPropertyList();
   }, []);
 
-
   useEffect(() => {
     getPropertyList();
-  }, );
+  });
 
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
 
   const fetchFoodData = async (propertyId: string, week: DaysType) => {
-    const body: foodData = { propertyId, week };
+    const body: foodData = {propertyId, week};
+    console.log('Full API Response:', body); // 👈 Log full response
+
     try {
       const response = await getPropertyFood(body);
+
       if (response.status) {
+        console.log(
+          'Response data inside response.response:',
+          response.response,
+        ); // 👈 See what you got exactly
+
         let tempData =
           response?.response?.length > 0
             ? mealOptions.map((item: any) => {
-              let tempItem = response?.response?.find(
-                (ele: any) => ele.title == item.label,
-              );
-              
-              return tempItem
-                ? {
-                  _id: tempItem._id,
-                  propertyId: tempItem.propertyId,
-                  label: tempItem.title,
-                  startTime: tempItem.startTime,
-                  endTime: tempItem.endTime,
-                  foodItem: tempItem.foodItems,
-                }
-                : item;
-            })
+                let tempItem = response?.response?.find(
+                  (ele: any) => ele.title == item.label,
+                );
+
+                return tempItem
+                  ? {
+                      _id: tempItem._id,
+                      propertyId: tempItem.propertyId,
+                      label: tempItem.title,
+                      startTime: tempItem.startTime,
+                      endTime: tempItem.endTime,
+                      foodItem: tempItem.foodItems,
+                    }
+                  : item;
+              })
             : mealOptions;
         setFoodData(tempData);
       } else {
@@ -127,7 +143,7 @@ const Food = () => {
   const renderLabel = () => {
     if (value || isFocus) {
       return (
-        <Text style={[styles.label, isFocus && { color: 'blue' }]}>
+        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
           Dropdown label
         </Text>
       );
@@ -169,7 +185,9 @@ const Food = () => {
                 Platform.OS === 'ios' ? insets.top + 20 : insets.top + 10,
             },
           ]}>
-          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => handleMenuPress()}>
+          <TouchableOpacity
+            style={{marginHorizontal: 15}}
+            onPress={() => handleMenuPress()}>
             <Image source={Img.menu} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -226,7 +244,7 @@ const Food = () => {
                 )} */}
             </View>
           </View>
-          <View style={{ marginLeft: 'auto' }}>
+          <View style={{marginLeft: 'auto'}}>
             <Image source={Img.bell} style={styles.splash} />
           </View>
         </View>
@@ -273,7 +291,6 @@ const Food = () => {
             textAlign: 'center',
             fontSize: 20,
             fontFamily: FontText.medium,
-
           }}>
           Switch Property
         </Text>
@@ -328,17 +345,17 @@ const Food = () => {
                       borderRadius: 8,
                       elevation: 3,
                       shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 2 },
+                      shadowOffset: {width: 0, height: 2},
                       shadowOpacity: 0.2,
                       shadowRadius: 4,
                       width: 321,
                       marginVertical: 5,
                     }}>
-                    <View style={{ flexDirection: 'column' }}>
-                      <Text style={{ fontSize: 16, fontWeight: 'bold' }}>
+                    <View style={{flexDirection: 'column'}}>
+                      <Text style={{fontSize: 16, fontWeight: 'bold'}}>
                         {property?.propertyName ?? 'No Name'}
                       </Text>
-                      <Text style={{ fontSize: 14, color: '#555' }}>
+                      <Text style={{fontSize: 14, color: '#555'}}>
                         Property ID: {property.propertyID}
                       </Text>
                     </View>
@@ -385,7 +402,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     elevation: 3,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 3,
   },
@@ -506,7 +523,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginHorizontal: 16,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 4,
@@ -534,7 +551,7 @@ const styles = StyleSheet.create({
     padding: 7,
     width: deviceWidth * 0.96,
     alignSelf: 'center',
-    backgroundColor: Color.white
+    backgroundColor: Color.white,
   },
 
   newCardTitle: {
@@ -695,8 +712,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: Color.primary,
   },
-  radioSelected: { backgroundColor: '#007bff' },
-  radioLabel: { fontSize: 16, color: '#000' },
+  radioSelected: {backgroundColor: '#007bff'},
+  radioLabel: {fontSize: 16, color: '#000'},
 });
 
 export default Food;

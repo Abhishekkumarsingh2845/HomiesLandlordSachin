@@ -148,6 +148,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                     data={data}
                     scrollEnabled={data.length > 5}
                     keyExtractor={item => item.value}
+                    
                     renderItem={({ item }) => (
                         <TouchableOpacity
                             style={[
