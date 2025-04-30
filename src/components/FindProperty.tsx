@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../redux/store'
 import { dellandlordProperty, landlordProperty, propertyFull } from '../redux/CreateProperty.slice'
 import Toast from 'react-native-toast-message'
+import { deviceHeight, deviceWidth } from '../utils/utli'
 
 
 interface CustomCheckboxProps {
@@ -38,7 +39,7 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
     );
 };
 const FindProperty = ({ item, refetchProperties }: any) => {
-    console.log('inside itemmm', JSON.stringify(item));
+    // console.log('inside itemmm', JSON.stringify(item));
 
     const dispatch = useDispatch<AppDispatch>();
     const isFocus = useIsFocused();
@@ -166,7 +167,7 @@ const FindProperty = ({ item, refetchProperties }: any) => {
                         />
                     </View>
                     <View>
-                        <View style={{ flexDirection: "row", alignItems: "center", width: '80%' }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", width: deviceWidth * 0.6 }}>
                             <Text style={styles.name}>{item?.property_name}</Text>
                             <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
                                 <TouchableOpacity

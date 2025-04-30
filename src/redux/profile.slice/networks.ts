@@ -4,9 +4,11 @@ import { ContactDetailProps, getStaticContentResponse, userLoginResponseType, } 
 import { ServiceResponse } from "../../utils/utli";
 
 
-export const getProfileCall = async (): Promise<ServiceResponse<userLoginResponseType>> => {
+export const getProfileCall = async (body : string): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("inside getProfileCall",JSON.stringify(body) );
+  
   try {
-    const response = await Endpoint.get(`/landLordProfile`);
+    const response = await Endpoint.get(`/landLordProfile?landLordId=${body?.landLordId}`);
     // console.log('response in getProfileCall',JSON.stringify(response));
 
     return {
@@ -25,7 +27,6 @@ export const getDashBoardDetailsLandLord = async (
   timeframe?: string,
   propertyId?: string
 ): Promise<ServiceResponse<userLoginResponseType>> => {
-  console.log("body in propertyId",propertyId);
   
   try {
     const params: Record<string, string> = {};
@@ -39,8 +40,7 @@ export const getDashBoardDetailsLandLord = async (
     }
 
     const response = await Endpoint.get(`/getDashBoardDetailsLandLord`, { params });
-    console.log("response in getDashBoardDetailsLandLord", response?.data);
-
+    // console.log("response in getDashBoardDetailsLandLord", response?.data);
     return {
       status: response.data.success,
       message: response.data.message,

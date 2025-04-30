@@ -46,7 +46,7 @@ const MyProfile = () => {
   //  const profiles = useSelector((state: RootState) => state.profile.Profile);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const profileImg = useSelector((state: RootState) => state.Complaint.uploadedImageUrl);
-  console.log("usertempppp", userTemp);
+  // console.log("usertempppp", userTemp);
 
 
   const dispatch = useDispatch<AppDispatch>();

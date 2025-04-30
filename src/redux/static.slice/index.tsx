@@ -62,7 +62,7 @@ const StaticContent = createSlice({
       }
     });
     builder.addCase(notificationList.fulfilled, (state, { payload }: { payload: ServiceResponse<ContactDetailProps> }) => {
-      console.log('inside notificationList',payload);
+      // console.log('inside notificationList',payload);
       
       if (payload && payload.status === true && payload.response) {
         state.notificationData = payload.response;

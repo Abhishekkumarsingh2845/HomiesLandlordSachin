@@ -195,7 +195,7 @@ const Home = ({ route }) => {
     }
   };
   const renderItem = (item: any) => {
-    console.log("inside item", JSON.stringify(item));
+    // console.log("inside item", JSON.stringify(item));
 
     return (
       <View style={styles.subContent}>
@@ -252,11 +252,11 @@ const Home = ({ route }) => {
   return (
     <View style={styles.container}>
       <StatusBar
-        backgroundColor={Color.theme}
+        backgroundColor={'#3B3B3B'}
         barStyle={'dark-content'}
         translucent={true}
       />
-
+      <View style={{ marginTop: 20}} />
       <Header />
       <ScrollView
         contentContainerStyle={{

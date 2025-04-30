@@ -21,7 +21,7 @@ const Header = () => {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
   const profiles = useSelector((state: RootState) => state.profile.userProfile);
-
+ const userId = useSelector((state: RootState) => state.user.userId);
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -33,7 +33,9 @@ const Header = () => {
 
   const profile = async () => {
     try {
-      const res = await dispatch(getProfile()).unwrap();
+      const res = await dispatch(getProfile({
+        landLordId : userId
+      })).unwrap();
       console.log('', JSON.stringify(res));
     } catch (err) {
       console.log('Error fetching static content:', err);

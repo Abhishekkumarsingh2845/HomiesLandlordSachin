@@ -35,7 +35,7 @@ export const uploadComplaintImage = async (image: Asset): Promise<ServiceRespons
     //   type: image?.mime,
     // });
 
-    const response = await axios.post('http://15.206.16.230:8084/api/v1/user/uploadImg', image, {
+    const response = await axios.post('http://13.201.93.144:8084/api/v1/user/uploadImg', image, {
       headers: {
         "Content-Type": "multipart/form-data",
       },

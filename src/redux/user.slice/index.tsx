@@ -27,7 +27,8 @@ const intialData = {
   otp: '',
   profileData: null,
   isExist: false,
-  subLandLord: null
+  subLandLord: null,
+  userId : null
 };
 const UserSlice = createSlice({
   name: 'user',
@@ -37,6 +38,9 @@ const UserSlice = createSlice({
       console.log('shivam');
       state.token = null;
     },
+    setUserId: (state, action) => {
+      state.userId = action.payload;
+    }
   },
 
   extraReducers(builder) {
@@ -85,6 +89,6 @@ const UserSlice = createSlice({
     );
   },
 });
-export const { clearToken } = UserSlice.actions;
+export const { clearToken,setUserId } = UserSlice.actions;
 
 export default UserSlice.reducer;
