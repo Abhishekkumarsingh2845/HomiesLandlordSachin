@@ -47,6 +47,12 @@ const FoodAll = () => {
     }
     return null;
   };
+  const truncateText = (text, limit = 30) => {
+    if (text?.length > limit) {
+      return text.substring(0, limit) + '...';
+    }
+    return text;
+  };
 
   return (
     <View style={styles.container}>
@@ -101,7 +107,14 @@ const FoodAll = () => {
             onChange={item => {
               setValue(item.value);
               setIsFocus(false);
-            }}></Dropdown>
+            }}>
+            renderCustomizedButtonChild=
+            {() => (
+              <Text style={styles.selectedTextStyle}>
+                {truncateText(value)}
+              </Text>
+            )}
+          </Dropdown>
         </View>
 
         <View style={styles.fullnm}>
@@ -332,7 +345,6 @@ const FoodAll = () => {
             placeholderTextColor="#737373"
           />
         </View>
-     
 
         <View style={{marginTop: 20}}>
           <PrimaryBtn

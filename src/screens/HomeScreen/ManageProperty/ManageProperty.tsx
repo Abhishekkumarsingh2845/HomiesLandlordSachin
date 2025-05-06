@@ -1,4 +1,4 @@
-import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, Platform, RefreshControl, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Color } from '../../../utils/colors';
@@ -22,8 +22,15 @@ const ManageProperty = () => {
         (state: RootState) => state.CreateProperty.propertyData
     );
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [isSearching, setIsSearching] = React.useState(false);
     const [propertyListData, setPropListData] = useState([])
     const [loading, setLoading] = React.useState<boolean>(false);
+
+    // Add new states for pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
 
     const isFocus = useIsFocused()
 
@@ -38,21 +45,87 @@ const ManageProperty = () => {
         if (isFocus) {
             hdPropertyData();
         }
-    }, [isFocus]);
+    }, [isFocus, currentPage]);
 
 
 
     // Handle the API call, passing search term if available
-    const hdPropertyData = async () => {
-        setLoading(true)
-        const response = await dispatch(landlordProperty({ search: searchTerm })).unwrap();
-        // console.log("response in 32", JSON.stringify(response));
-        setLoading(false)
-        setPropListData(response?.response?.data[0]?.data)
+    // const hdPropertyData = async (reset = false) => {
+    //     const page = reset ? 1 : currentPage;
+    //     setLoading(true)
+    //     const response = await dispatch(landlordProperty({
+    //         search: searchTerm,
+    //         page: page,
+
+    //     })).unwrap();
+    //     // Update total pages from API response (adjust according to your API structure)
+    //     console.log(JSON.stringify(response?.response),"inside hdPropertyData");
+
+    //     setTotalPages(response?.response?.data[0]?.metadata[0]?.total || 1);
+
+    //     // Update property list
+    //     if (page === 1) {
+    //         setPropListData(response?.response?.data[0]?.data || []);
+    //     } else {
+    //         setPropListData(prev => [...prev, ...(response?.response?.data[0]?.data || [])]);
+    //         // console.log("response in 32", JSON.stringify(response));
+    //         setLoading(false)
+    //         setIsLoadingMore(false);
+    //         setRefreshing(false);
+    //         setPropListData(response?.response?.data[0]?.data)
+    //     }
+    // }
+
+    const hdPropertyData = async (reset = false) => {
+        try {
+            const page = reset ? 1 : currentPage;
+
+            // Only show main loader if it's the first page or a reset
+            if (page === 1) {
+                setLoading(true);
+            } else {
+                setIsLoadingMore(true);
+            }
+
+            const response = await dispatch(landlordProperty({
+                search: searchTerm,
+                page: page,
+            })).unwrap();
+            const metadata = response?.response?.data[0]?.metadata[0];
+            const newData = response?.response?.data[0]?.data || [];
+            const itemsPerPage = 10; 
+            const calculatedTotalPages = Math.ceil(metadata?.total / itemsPerPage);
+            setTotalPages(calculatedTotalPages || 1);
+
+            // Update property list
+            if (page === 1) {
+                setPropListData(newData);
+            } else {
+                setPropListData(prev => [...prev, ...newData]);
+            }
+        } catch (error) {
+            console.error("Error fetching property data:", error);
+        } finally {
+            setLoading(false);
+            setIsLoadingMore(false);
+            setRefreshing(false);
+        }
     }
 
+    // const handleSearchChange = () => {
+    //     hdPropertyData();
+    // };
+
     const handleSearchChange = () => {
-        hdPropertyData();
+        if (searchTerm.trim() === '') {
+            setCurrentPage(1);
+            hdPropertyData(true);
+            setIsSearching(false);
+        } else {
+            setCurrentPage(1);
+            hdPropertyData(true);
+            setIsSearching(true);
+        }
     };
 
 
@@ -67,6 +140,20 @@ const ManageProperty = () => {
             </View>
         );
     }
+    const handleLoadMore = () => {
+        if (!isLoadingMore && currentPage < totalPages) {
+            setIsLoadingMore(true);
+            setCurrentPage(prev => prev + 1);
+        }
+    };
+
+    // Pull to refresh handler
+    const handleRefresh = () => {
+        setRefreshing(true);
+        setCurrentPage(1);
+        hdPropertyData(true);
+    };
+
 
     return (
         <View style={styles.container}>
@@ -109,7 +196,13 @@ const ManageProperty = () => {
                     style={styles.input}
                     placeholder='Find Property'
                     value={searchTerm}
-                    onChangeText={(txt) => setSearchTerm(txt)}
+                    onChangeText={(txt) => {
+                        setSearchTerm(txt);
+                        if (txt.trim() === '') {
+                            handleSearchChange();
+                        }
+                    }}
+                    onSubmitEditing={handleSearchChange}
                 />
                 {searchTerm.length > 1 && (
                     <TouchableOpacity style={styles.search} onPress={handleSearchChange}>
@@ -132,6 +225,15 @@ const ManageProperty = () => {
                     ItemSeparatorComponent={() => <View style={{ paddingVertical: 13 }} />}
                     ListFooterComponent={() => <View style={{ marginBottom: 50 }} />}
                     ListEmptyComponent={renderEmptyComp}
+                    onEndReached={handleLoadMore}
+                    onEndReachedThreshold={0.1}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={handleRefresh}
+                            colors={[Color.primary]}
+                        />
+                    }
                 />
             }
 

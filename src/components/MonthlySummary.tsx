@@ -71,6 +71,7 @@ const MonthlySummary = () => {
               onChange={setValue}
               placeholder="Select Property"
             />
+            
           )}
         </View>
       </View>

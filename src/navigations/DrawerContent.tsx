@@ -28,6 +28,8 @@ const DrawerContent = () => {
   const insets = useSafeAreaInsets();
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const userId = useSelector((state: RootState) => state.user.userId);
+  
+  console.log("inside useridd", userId);
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {

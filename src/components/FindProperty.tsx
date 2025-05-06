@@ -167,9 +167,9 @@ const FindProperty = ({ item, refetchProperties }: any) => {
                         />
                     </View>
                     <View>
-                        <View style={{ flexDirection: "row", alignItems: "center", width: deviceWidth * 0.6 }}>
+                        <View style={{flexDirection: "row", alignItems: "center", width: deviceWidth * 0.6}}>
                             <Text style={styles.name}>{item?.property_name}</Text>
-                            <View style={{ marginLeft: "auto", marginRight: 8, position: "relative" }}>
+                            <View style={{ alignItems: 'flex-end' , marginRight: 0,flex:1}}>
                                 <TouchableOpacity
                                     onPress={() => {
                                         setSelectedItemId(item._id);
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     },
 
     imgContainer: {
-        marginHorizontal: 15
+        marginHorizontal: 10
 
     },
     img: {

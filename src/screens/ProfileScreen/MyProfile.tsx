@@ -91,9 +91,6 @@ const MyProfile = () => {
     }
   };
 
-  console.log("image,image", image);
-
-
   const deleteAccount = async () => {
     try {
       console.log('Logging out...');
@@ -279,7 +276,6 @@ const MyProfile = () => {
       <TouchableOpacity
         style={styles.savebtn}
         activeOpacity={0.7}
-        // onPress={() => profileUpdate()}>
         onPress={() => {
           handleImageUpload();
           profileUpdate();

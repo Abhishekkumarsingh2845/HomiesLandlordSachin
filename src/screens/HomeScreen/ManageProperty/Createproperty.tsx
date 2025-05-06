@@ -653,6 +653,22 @@ const Createproperty = ({ route }: any) => {
                 return;
             }
 
+            else if (
+                sharingData?.some(item => 
+                  !item?.monthly?.withAC?.trim() || 
+                  !item?.monthly?.withoutAC?.trim() || 
+                  !item?.yearly?.withAC?.trim() || 
+                  !item?.yearly?.withoutAC?.trim()
+                )
+              ) {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Sharing values required!',
+                  text2: 'Please fill all AC/Non-AC values in sharing types!',
+                });
+                return;
+              }
+
             const propertyDetail = {
                 property_logo: image,
                 owner_name: ownerName,

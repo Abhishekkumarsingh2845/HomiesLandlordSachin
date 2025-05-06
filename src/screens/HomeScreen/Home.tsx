@@ -230,12 +230,22 @@ const Home = ({ route }) => {
       try {
         const response = await getPropertyList();
         if (response?.response) {
+          // let tempProperty = response?.response?.map((item: any) => {
+          //   return {
+          //     propertyID: item?._id,
+          //     propertyName: item?.property_name,
+          //   };
+          // });
           let tempProperty = response?.response?.map((item: any) => {
+            const words = item?.property_name?.trim().split(' ') || [];
+            const truncatedName = words.length > 2 ? `${words[0]} ${words[1]}...` : item?.property_name;
+          
             return {
               propertyID: item?._id,
-              propertyName: item?.property_name,
+              propertyName: truncatedName,
             };
           });
+          
           dispatch(setPropertyList(tempProperty));
         } else {
           setError('Invalid response structure');

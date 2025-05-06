@@ -68,6 +68,12 @@ const LeadManagement = () => {
   }, []);
 
   const renderItem = ({item}) => {
+    const truncateName = name => {
+      if (!name) return '';
+      const words = name.trim().split(/\s+/);
+      return words.length > 2 ? words.slice(0, 2).join(' ') + '...' : name;
+    };
+
     return (
       <View style={styles.itemContainer}>
         <View>
@@ -135,11 +141,11 @@ const LeadManagement = () => {
                   justifyContent: 'space-around',
                   marginVertical: 3,
                 }}>
-                <View style={{paddingHorizontal: 22}}>
+                <View style={{paddingHorizontal: 2}}>
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     <Image source={Img.hotel} style={styles.hotelImg} />
                     <Text style={[styles.hotelText, {paddingHorizontal: 5}]}>
-                      {item?.propertyDetails?.property_name}
+                      {truncateName(item?.propertyDetails?.property_name)}
                     </Text>
                   </View>
                 </View>
@@ -151,7 +157,11 @@ const LeadManagement = () => {
                   <View>
                     <View style={{flexDirection: 'row', alignItems: 'center'}}>
                       {/* <Image source={Img.email} style={styles.callImg} /> */}
-                      <Text style={[styles.phone,{color:'black',fontFamily:FontText.regular}]}>
+                      <Text
+                        style={[
+                          styles.phone,
+                          {color: 'black', fontFamily: FontText.regular},
+                        ]}>
                         {moment(item?.createdAt).format('DD MMM YYYY, hh:mm A')}
                       </Text>
                     </View>
