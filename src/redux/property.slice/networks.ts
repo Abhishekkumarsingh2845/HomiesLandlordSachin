@@ -34,7 +34,7 @@ export const getPropertyList = async (search?: string): Promise<
       : `/getPropertyList`;
 
     const response = await Endpoint.get(url);
-    console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+    // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
 
     return {
       status: response.status,
@@ -71,7 +71,7 @@ export const propertyLeaveRequest = async (
     const url = `/MyPropertyLeaveRequest?leaveRequest=${leaveRequest}`;
 
     const response = await Endpoint.get(url);
-    console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+    // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
 
     return {
       status: response.status,
@@ -91,7 +91,7 @@ export const viewOneLeaveRequest = async (
     const url = `/viewOneLeaveRequest?leaveId=${leaveId}`;
 
     const response = await Endpoint.get(url);
-    console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+    // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
 
     return {
       status: response.status,
@@ -146,7 +146,7 @@ export const searchUser = async (
 ): Promise<ServiceResponse<userLoginResponseType>> => {
   try {
     const response = await Endpoint.post(`/searchUser`, body);
-    console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+    // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
     return {
       status: response.data.success,
       message: response.data.message,
@@ -165,7 +165,7 @@ export const getMyPropertyUsers = async (
     console.log('Request URL:', url);
 
     const response = await Endpoint.get(url);
-    console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+    // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
 
     return {
       status: response.status,
@@ -213,7 +213,7 @@ export const getMyPropertyLeaveRequest = async (
       const url = `/viewPropertyDetails?propertyId=${propertyId}`;
   
       const response = await Endpoint.get(url);
-      console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
+      // console.log('BODY INSIDE getPropertyList', JSON.stringify(response));
   
       return {
         status: response.data.success,

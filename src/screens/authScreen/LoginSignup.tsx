@@ -25,7 +25,7 @@ import { FontText } from '../../utils/CustomFont';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
-import { userAuthentication } from '../../redux/user.slice';
+import { setUserId, userAuthentication } from '../../redux/user.slice';
 import { userValidation } from '../../redux/user.slice';
 import { useCountdownTimer } from '../../utils/utli';
 import { formatPhoneNumber } from '../../utils/utli';
@@ -85,14 +85,8 @@ const LoginSignup = ({ route }) => {
           deviceType : Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
-      // setloading(false);
-      // if (response?.status === true) {
-      //   Toast.show({
-      //     type: 'success',
-      //     text1: response?.message,
-      //   });
-      // }
-      // 
+      console.log("inside response",JSON.stringify(response?.response?._id));
+      dispatch(setUserId(response?.response?._id));
       navigation.navigate('Otpverify');
 
     }

@@ -87,7 +87,7 @@ export const logFormData = (formData) => {
 };
 
 export const notificationFunction = async (body: any) => {
-  console.log("body inside notificationFunction", JSON.stringify(body));
+  // console.log("body inside notificationFunction", JSON.stringify(body));
 
   const channelId = await notifee.createChannel({
       id: 'default', 

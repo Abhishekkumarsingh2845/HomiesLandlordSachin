@@ -3,6 +3,7 @@ import React from 'react';
 import { Img } from '../utils/ImagePath';
 import { FontText } from '../utils/CustomFont';
 import { Color } from '../utils/colors';
+import { deviceWidth } from '../utils/utli';
 
 
 
@@ -18,7 +19,7 @@ const NearLocationProperty: React.FC = ({ neraByData }: any) => {
 
             <View style={styles.txtcontainer}>
               <Text style={styles.hosteltxt}>{el?.property_name}</Text>
-              <Text style={[styles.addresstxt,{width:'90%'}]}>{el?.address}</Text>
+              <Text style={[styles.addresstxt,{width:deviceWidth * 0.55}]}>{el?.address}</Text>
             </View>
           </View>
         )
@@ -42,6 +43,7 @@ const styles = StyleSheet.create({
     justifyContent:"center"
   },
   hosteltxt: {
+    width: deviceWidth * 0.6,
     fontSize: 14,
     fontFamily: FontText.medium,
     color: Color.black,
