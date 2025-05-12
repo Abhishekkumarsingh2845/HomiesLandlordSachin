@@ -21,11 +21,11 @@ const OtpVerify: React.FC<OtpVerifyProps> = ({ navigation }) => {
 
     // Reset navigation stack on mount (for when the user returns to this screen)
     navigation.reset({
-      index: 0,  // Sets the active route to the first one
+      index: 0,  
       routes: [
         {
           // @ts-ignore
-          name: 'Home',  // Navigate to the Home screen
+          name: 'Home',  
         },
       ],
     });

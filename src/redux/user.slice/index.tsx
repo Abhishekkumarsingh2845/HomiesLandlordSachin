@@ -4,13 +4,13 @@ import {
   userLoginResponseType,
   UserVerifyOtp,
 } from '../../Interfaces/interface';
-import { addSubLanlord, userCreate, userLogin, userValidateOTP } from './user.networks';
+import { addSubLanlord, OTPValidate, userCreate, userLogin, userOTPValidate, userValidateOTP } from './user.networks';
 import { State } from 'react-native-gesture-handler';
 import { ServiceResponse } from '../../utils/utli';
 
 export const userAuthentication = createAsyncThunk('/loginLandLord', userLogin);
 export const userValidation = createAsyncThunk(
-  '/validationAndSendOtpLandLord',
+  '/sendOtplandLord',
   userValidateOTP,
 );
 export const userCreates = createAsyncThunk(
@@ -20,6 +20,10 @@ export const userCreates = createAsyncThunk(
 export const subLandLordCreate = createAsyncThunk(
   '/createSubLandLord',
   addSubLanlord,
+);
+export const validateOTP = createAsyncThunk(
+  '/verifyOtplandLord',
+  OTPValidate,
 );
 
 const intialData = {
@@ -77,6 +81,17 @@ const UserSlice = createSlice({
     );
     builder.addCase(
       subLandLordCreate.fulfilled,
+      (state, { payload }: { payload: ServiceResponse<UserCreate> }) => {
+
+        if (payload && payload?.status === 200) {
+
+
+          state.subLandLord = payload?.response
+        }
+      },
+    );
+    builder.addCase(
+      validateOTP.fulfilled,
       (state, { payload }: { payload: ServiceResponse<UserCreate> }) => {
         console.log('payloaddddd', JSON.stringify(payload))
 

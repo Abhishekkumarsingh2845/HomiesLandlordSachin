@@ -30,7 +30,7 @@ export const formatPhoneNumber =  (phone: string): string=> {
   
     const firstPart = phone.slice(0, 4);  
     const lastPart = phone.slice(6);  
-    return `${firstPart}XXXX${lastPart}`;
+    return `${firstPart}XX${lastPart}`;
   };
   
   export const renderNoData = () => {

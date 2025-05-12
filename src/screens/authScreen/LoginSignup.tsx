@@ -25,7 +25,7 @@ import { FontText } from '../../utils/CustomFont';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
-import { setUserId, userAuthentication } from '../../redux/user.slice';
+import { setUserId, userAuthentication, validateOTP } from '../../redux/user.slice';
 import { userValidation } from '../../redux/user.slice';
 import { useCountdownTimer } from '../../utils/utli';
 import { formatPhoneNumber } from '../../utils/utli';
@@ -33,6 +33,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 import { resetCache } from '../../../metro.config';
 import messaging from '@react-native-firebase/messaging';
+import { showToast, TOAST_TYPE } from '../../utils/Toast';
 
 const LoginSignup = ({ route }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -59,9 +60,9 @@ const LoginSignup = ({ route }) => {
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
 
   const hdVerifyOtp = async () => {
-    const FCMToken = Platform.OS === 'ios'? '' : await messaging().getToken();
+    const FCMToken = Platform.OS === 'ios' ? '' : await messaging().getToken();
     // console.log("inside FCM TOKEN",FCMToken);
-    
+
     if (!value) {
       Toast.show({
         type: 'error',
@@ -69,30 +70,58 @@ const LoginSignup = ({ route }) => {
       });
       return;
     }
-    else if (value !== count) {
-      Toast.show({
-        type: 'error',
-        text1: 'Invalid OTP',
-        text2: 'Please enter correct OTP!',
-      });
-      return;
-    }
-    else if (isExist) {
+
+
+    const resp = await dispatch(validateOTP({
+      phone: phn,
+      otp: value
+    }));
+    console.log("inside response in validateOTP", JSON.stringify(resp));
+    if (resp?.payload?.status === true && resp?.payload?.response?.isExist === true) {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
-          deviceToken : FCMToken ,
-          deviceType : Platform.OS === 'android' ? 'android' : 'ios',
+          deviceToken: FCMToken,
+          deviceType: Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
-      console.log("inside response",JSON.stringify(response?.response?._id));
+      console.log("inside response", JSON.stringify(response));
       dispatch(setUserId(response?.response?._id));
       navigation.navigate('Otpverify');
-
+    }
+    else if (resp?.payload?.success === false) {
+      Toast.show({
+        type: 'error',
+        text1: resp?.payload?.message,
+      });
+      return;
+    }
+    else if (resp?.payload?.status === true && resp?.payload?.response?.isExist === false) {
+      // const response = await dispatch(
+      //   userAuthentication({
+      //     phone: phn,
+      //     deviceToken: FCMToken,
+      //     deviceType: Platform.OS === 'android' ? 'android' : 'ios',
+      //   }),
+      // ).unwrap();
+      // console.log("inside response", JSON.stringify(response));
+      // dispatch(setUserId(response?.response?._id));
+      navigation.navigate('SignUp');
     }
     else {
-      handleNavigation();
+      Toast.show({
+        type: 'error',
+        text1: resp?.payload?.message,
+      });
+      return;
     }
+
+
+
+
+    // else {
+    //   handleNavigation();
+    // }
   };
 
 
@@ -179,33 +208,19 @@ const LoginSignup = ({ route }) => {
       setloading(false);
       console.log('response in hdLogin', JSON.stringify(response));
 
-      if (response?.status === 200 && response?.response?.data?.isExist) {
+      if (response?.status === 200) {
         const otp = response?.response?.data?.otp;
         Toast.show({
           type: 'success',
-          text1: 'OTP Sent Successfully',
-          text2: `Your OTP is: ${response?.response?.data?.otp}`,
-        });
-      } else if (response?.status === 200 && response?.response?.data?.isExist === false) {
-        Toast.show({
-          type: 'success',
           text1: response?.message,
-          text2: `Your OTP is: ${response?.response?.data?.otp}`,
+          text2: `Please check your SMS`,
         });
-      }
-      else {
-        Toast.show({
-          type: 'error',
-          text1: 'Please try again!',
-        });
+
       }
 
     } catch (error) {
       console.log('Error during login:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'An error occurred. Please try again later.',
-      });
+      showToast(TOAST_TYPE.Error, error.message);
     } finally {
       // Ensure loading state is reset in case of success or error
       setloading(false);

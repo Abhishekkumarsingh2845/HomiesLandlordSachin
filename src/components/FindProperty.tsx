@@ -341,7 +341,8 @@ const styles = StyleSheet.create({
     optionsMenu: {
         zIndex: 1,
         position: 'absolute',
-        left: -100,
+        // left: -100,
+        right:10,
         top: 10,
         backgroundColor: Color.white,
         borderRadius: 10,

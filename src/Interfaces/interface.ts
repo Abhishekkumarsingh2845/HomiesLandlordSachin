@@ -25,6 +25,12 @@ export interface addDisputelandLord {
     sendBy: string
 }
 
+export interface userOTPValidation {
+  phone : number,
+  otp : number
+}
+
+
 export interface userLoginResponseType {
     success: string,
     token: string

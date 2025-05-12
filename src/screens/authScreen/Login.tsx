@@ -79,7 +79,7 @@ const Login = () => {
         Toast.show({
           type: 'success',
           text1: response?.message,
-          text2: `Your OTP is: ${response?.response?.data?.otp}`,
+          text2: `Please check your SMS`,
         });
 
         handleNavigation();
