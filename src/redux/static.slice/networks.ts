@@ -4,6 +4,7 @@ import { ContactDetailProps, getStaticContentResponse, userLoginResponseType, } 
 import { ServiceResponse } from "../../utils/utli";
 import { RootState } from "../store";
 import { useSelector } from "react-redux";
+import axios from "axios";
 
 export const staticContent = async (): Promise<ServiceResponse<getStaticContentResponse>> => {
     try {
@@ -142,4 +143,57 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
         return catchHandling(error);
     }
   }
+
+
+  interface GetProfileParams {
+    landLordId: string;
+  }
+  
+  export const getLandLordProfile = async ({ landLordId}: GetProfileParams): Promise<ServiceResponse<userLoginResponseType>> => {
+    try {
+      const response = await Endpoint.get(`/landLordProfile?landLordId=${landLordId}`);
+      return {
+        status: response.data.success,
+        message: response.data.message,
+        response: response?.data,
+      };
+    } catch (error) {
+      console.log(error, 'error in getProfileCall');
+      return catchHandling(error);
+    }
+  };
+  interface EditUserRoomParams {
+    userId: string;
+    documents: {
+      studentAadhar?: string;
+      studentJobId?: string;
+      homeState?: string;
+      collegeName?: string;
+      roomNumber?: string;
+    };
+  }
+  
+  interface EditUserRoomResponse {
+    success: boolean;
+    message: string;
+    data?: any;
+  }
+  export const editUserRoomNum = async (
+    params: EditUserRoomParams
+  ): Promise<ServiceResponse<EditUserRoomResponse>> => {
+    try {
+      const response = await Endpoint.put('/editUserRoomNum', params);
+  
+      return {
+        status: response.data.success,
+        message: response.data.message,
+        response: response.data,
+      };
+    } catch (error) {
+      console.log(error, 'error in editUserRoomNum');
+      return catchHandling(error);
+    }
+  };
+    
+
   

@@ -8,6 +8,7 @@ import {
     TouchableOpacity,
     Platform,
     Alert,
+    Share,
 } from 'react-native';
 import React, { useEffect, useRef, useState, } from 'react';
 
@@ -38,7 +39,7 @@ import Video, { VideoRef } from 'react-native-video';
 import Geolocation from '@react-native-community/geolocation';
 import { check, request, PERMISSIONS, PermissionStatus } from 'react-native-permissions';
 import Icon from 'react-native-vector-icons/FontAwesome';
-
+import appsFlyer from 'react-native-appsflyer';
 
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
@@ -58,7 +59,6 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     );
 
     const [sublanlord, setSublanlord] = useState([]);
-    console.log("sublanlord", JSON.stringify(sublanlord));
 
 
     const insets = useSafeAreaInsets();
@@ -194,6 +194,80 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         setSublanlord(res?.response?.data)
     };
 
+    const [inviteLink, setInviteLink] = useState();
+
+    useEffect(() => {
+        appsFlyer.initSdk(
+            {
+                devKey: 'QUdwFKqbAbAXSbUZQVcNFg', // Replace with your AppsFlyer Dev Key
+                isDebug: true,
+                appId: '6740557794', // Replace with your App ID
+                onInstallConversionDataListener: true,
+                onDeepLinkListener: true,
+                timeToWaitForATTUserAuthorization: 10, // for iOS 14.5
+            },
+            result => {
+                // console.log('AppsFlyer SDK initialized:', result);
+                // Set the OneLink template ID
+                appsFlyer.setAppInviteOneLinkID(
+                    '6E3a', // Replace with your OneLink template ID
+                    result => {
+                        // console.log('OneLink template ID set successfully:', result);
+                    },
+                    error => {
+                        console.error('Error setting OneLink template ID:', error);
+                    },
+                );
+            },
+            error => {
+                console.error('Error initializing AppsFlyer SDK:', error);
+            },
+        );
+    }, []);
+    useEffect(() => {
+        // Handle deep links
+        const handleDeepLink = response => {
+            const deepLinkValue = response?.deepLinkValue; // Get the `deepLinkValue`
+            console.log('Deep link value:', deepLinkValue);
+            if (deepLinkValue === 'Intro') {
+                // navigation.navigate('SplashScreen' as never); // Navigate to your MainNavigation screen
+            }
+        };
+        appsFlyer.onDeepLink(handleDeepLink);
+        // Clean up listener
+        return () => appsFlyer.onDeepLink(null);
+    }, []);
+
+    const generateInviteLink = () => {
+        appsFlyer.generateInviteLink(
+            {
+                channel: 'homies4ulandlord', // Specify the channel, e.g., email, social media
+                campaign: 'homies4ulandlord', // Specify your campaign name
+                customerID: 'user123', // Optional: User ID for tracking
+                userParams: {
+                    deep_link_value: 'Intro',
+                    af_force_deeplink: true,
+                },
+            },
+            link => {
+                console.log('Generated Invite Link:', link);
+                setInviteLink; // Save the link to state
+                Share.share({
+                    message: `Check out this app: ${link}`,
+                })
+                    .then(res => {
+                        console.log('Share successful:', res);
+                    })
+                    .catch(err => {
+                        console.error('Error sharing link:', err);
+                    });
+            },
+            error => {
+                console.error('Error generating invite link:', error);
+            },
+        );
+    };
+
     return (
         <View style={styles.container}>
             <LinearGradient colors={['#010101', '#484848']}
@@ -216,7 +290,9 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                     <View>
                         <Text style={styles.leadTxt}>Property Details</Text>
                     </View>
-                    <View style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}>
+                    <TouchableOpacity style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}
+                        onPress={generateInviteLink}
+                    >
                         <Image
                             source={Img.share}
                             style={[styles.setting, { marginRight: 10 }]}
@@ -233,7 +309,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                             }
                         </TouchableOpacity>
 
-                    </View>
+                    </TouchableOpacity>
                 </View>
             </LinearGradient>
             <ScrollView>

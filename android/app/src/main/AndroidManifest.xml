@@ -21,6 +21,12 @@
       android:roundIcon="@mipmap/ic_launcher_round"
       android:theme="@style/AppTheme"
       android:supportsRtl="true">
+
+      <meta-data
+      android:name="com.appsflyer.dev"
+      android:value="QUdwFKqbAbAXSbUZQVcNFg" />
+
+
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
@@ -29,10 +35,33 @@
           android:screenOrientation="portrait"
         android:windowSoftInputMode="adjustResize"
         android:exported="true">
+
+      <intent-filter android:autoVerify="true">
+      <action android:name="android.intent.action.VIEW" />
+     <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+
+      <data android:scheme="https"
+      android:host="homies4ulandlord.onelink.me" />
+</intent-filter>
+
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+            
         </intent-filter>
+
+        <intent-filter>
+       <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.DEFAULT" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data
+      android:host="mainactivity"
+      android:scheme="homies4ulandlord"
+/>
+</intent-filter>
+
+
       </activity>
     </application>
     <queries>

@@ -8,55 +8,76 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Alert,
+  Linking,
 } from 'react-native';
-import React from 'react';
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath';
+import React, { useState } from 'react';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FontText} from '../../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
-import PrimaryBtn from '../../components/PrimaryBtn';
-import HomeNavigator from '../../navigations/HomeNavigator';
-import {useRoute} from '@react-navigation/native';
-import {Linking} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontText } from '../../utils/CustomFont';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { editUserRoomNum } from '../../redux/static.slice/networks';
 
 const UserDetails = () => {
-  const {params} = useRoute();
+  const { params } = useRoute();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const {userId, name, email, phone, profileImage, documents} = params || {};
+  const { userId, name, email, phone, profileImage, documents } = params || {};
 
-  console.log('profileImgprofileImg', documents);
-  console.log('Student Aadhar:', documents?.studentAadhar);
-  const handleDocumentPress = () => {
-    if (documents?.studentAadhar) {
-      Linking.openURL(documents.studentAadhar);
-    } else {
-      console.log('No document found');
+  const [studentAadhar, setStudentAadhar] = useState(documents?.studentAadhar || '');
+  const [studentJobId, setStudentJobId] = useState('');
+  const [homeState, setHomeState] = useState('');
+  const [collegeName, setCollegeName] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
+
+  const handleSubmit = async () => {
+    if (!userId ||  !roomNumber) {
+      Alert.alert('Error', 'Please fill all fields');
+      return;
+    }
+
+    try {
+      const result = await editUserRoomNum({
+        userId,
+        documents: {
+          roomNumber,
+        },
+      });
+
+      if (result.status) {
+        Alert.alert('Success', result.message);
+      } else {
+        Alert.alert('Error', result.message || 'Something went wrong');
+      }
+    } catch (error) {
+      Alert.alert('Error', error.message || 'An error occurred. Please try again');
     }
   };
+
+  const handleDocumentPress = () => {
+    if (documents?.studentAadhar) {
+      Linking.openURL(documents.studentAadhar).catch(err =>
+        console.error('Failed to open URL:', err)
+      );
+    } else {
+      Alert.alert('No document found');
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <StatusBar
-        backgroundColor={'transparent'}
-        barStyle={'light-content'}
-        translucent={true}
-      />
-      <LinearGradient
-        colors={['#010101', '#484848']}
-        style={styles.linearGradient}>
+      <StatusBar backgroundColor={'transparent'} barStyle={'light-content'} translucent={true} />
+      <LinearGradient colors={['#010101', '#484848']} style={styles.linearGradient}>
         <View
           style={[
             styles.header,
             {
-              paddingTop:
-                Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
+              paddingTop: Platform.OS === 'ios' ? insets.top + 20 : insets.top + 40,
             },
           ]}>
-          <TouchableOpacity
-            style={{marginHorizontal: 15}}
-            onPress={() => navigation.goBack()}>
+          <TouchableOpacity style={{ marginHorizontal: 15 }} onPress={() => navigation.goBack()}>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -64,9 +85,9 @@ const UserDetails = () => {
           </View>
         </View>
       </LinearGradient>
-      <View></View>
+
       <View style={styles.userDetail}>
-        <Image source={{uri: profileImage}} style={styles.user} />
+        <Image source={{ uri: profileImage }} style={styles.user} />
       </View>
 
       <View>
@@ -76,25 +97,36 @@ const UserDetails = () => {
         <View>
           <Text style={styles.email}>{email}</Text>
         </View>
-        <View style={{paddingHorizontal: 8}}>
+        <View style={{ paddingHorizontal: 8 }}>
           <Image source={Img.circle} style={styles.circleImg} />
         </View>
         <View>
           <Text style={styles.email}>{phone}</Text>
         </View>
       </View>
-      {/* <View style={styles.borderView} /> */}
-      {/* <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}> */}
-      {/* <Text style={styles.doc}>Documents</Text> */}
-      {/* </View> */}
 
-      <View style={{marginHorizontal: 25, marginTop: 40, marginBottom: 8}}>
+      <View style={{marginHorizontal:20,marginTop:10}}>
+        <Text style={{marginVertical:8,fontSize:16,color:"black"}}> Enter User Room Number</Text>
+      <TextInput
+        placeholder="Room Number"
+        value={roomNumber}
+        onChangeText={setRoomNumber}
+        style={styles.input}
+      />
+      </View>
+   
+
+      <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+        <Text style={styles.buttonText}>Update Room Info</Text>
+      </TouchableOpacity>
+
+      <View style={{ marginHorizontal: 25, marginTop: 40, marginBottom: 8 }}>
         <Text style={styles.doc}>Documents</Text>
       </View>
 
       <TouchableOpacity
         activeOpacity={0.8}
-        style={styles.touchableRow}
+        style={[styles.touchableRow, { backgroundColor: documents?.studentAadhar ? '#757575' : '#ccc' }]}
         onPress={handleDocumentPress}>
         <Text style={styles.rowText}>Document</Text>
         <View style={styles.iconContainer}>
@@ -102,16 +134,6 @@ const UserDetails = () => {
           <Image source={Img.del} style={styles.icon} />
         </View>
       </TouchableOpacity>
-
-      {/* <TouchableOpacity activeOpacity={0.8} style={styles.touchableRow}>
-        <Text style={styles.rowText}>Document</Text>
-
-
-        <View style={styles.iconContainer}>
-          <Image source={Img.pass} style={styles.icon} />
-          <Image source={Img.del} style={styles.icon} />
-        </View>
-      </TouchableOpacity> */}
     </View>
   );
 };
@@ -134,6 +156,20 @@ const styles = StyleSheet.create({
     height: 24,
     resizeMode: 'contain',
     tintColor: Color.white,
+  },
+  button: {
+    backgroundColor: '#FFB83A',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+    marginHorizontal:20
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   leadTxt: {
     fontSize: 16,
@@ -169,6 +205,16 @@ const styles = StyleSheet.create({
     color: '#7D7D7D',
     lineHeight: 18,
   },
+  containers: {
+    padding: 20,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#aaa',
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 5,
+  },
   circleImg: {
     width: 4,
     height: 4,
@@ -192,13 +238,12 @@ const styles = StyleSheet.create({
     color: Color.black,
     lineHeight: 20,
   },
-  // Style for Touchable Row
   touchableRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#757575', // Set background color to #757575
+    backgroundColor: '#757575',
     borderRadius: 8,
     marginHorizontal: 25,
     marginBottom: 15,
@@ -210,16 +255,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontText.medium,
     fontWeight: '500',
-    color: Color.white, // Change text color to white for better contrast
+    color: Color.white,
   },
   iconContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   icon: {
-    width: 20, // Adjust size
-    height: 20, // Adjust size
-    marginLeft: 10, // Space between icons
+    width: 20,
+    height: 20,
+    marginLeft: 10,
     resizeMode: 'contain',
   },
 });
+

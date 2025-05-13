@@ -26,8 +26,10 @@ import { FocusAwareStatusBar } from '../utils/FocusAwareStatusBar';
 const DrawerContent = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const userTemp = useSelector((state: RootState) => state.profile.userProfile);
+  // const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const userId = useSelector((state: RootState) => state.user.userId);
+  const userTemp = useSelector((state: RootState) => state.user.profileData);
+
   
   console.log("inside useridd", userId);
 
@@ -52,6 +54,7 @@ const DrawerContent = () => {
       console.log('Error fetching static content:', err);
     }
   };
+  
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -66,6 +69,9 @@ const DrawerContent = () => {
       });
     }, 300);
   };
+
+
+  
 
   return (
     <SafeAreaView style={styles.container}>

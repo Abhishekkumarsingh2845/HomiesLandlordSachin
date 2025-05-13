@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {useNavigation} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {getProfile} from '../redux/profile.slice';
 import {AppDispatch, RootState} from '../redux/store';
 import { FocusAwareStatusBar } from '../utils/FocusAwareStatusBar';
+import { getLandLordProfile } from '../redux/static.slice/networks';
 
 const Header = () => {
   const navigation = useNavigation();
@@ -22,6 +23,8 @@ const Header = () => {
   const dispatch = useDispatch<AppDispatch>();
   const profiles = useSelector((state: RootState) => state.profile.userProfile);
  const userId = useSelector((state: RootState) => state.user.userId);
+      const landLordId = useSelector((state: RootState) => state.user.userId);
+  const [profileData, setProfileData] = useState<any>(null);
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -49,6 +52,7 @@ const Header = () => {
       console.log('openDrawer is not available');
     }
   };
+ 
   
   return (
     <LinearGradient

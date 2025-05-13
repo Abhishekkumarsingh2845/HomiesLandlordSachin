@@ -41,8 +41,15 @@ export interface UserVerifyOtp {
 }
 export interface UserCreate {
     name: String,
-    phone?: string
-    propertyAccess?: {}
+ 
+    landLordId: string,
+    profileImage:string,
+    propertyAccess?: {},
+
+    
+
+    
+
 }
 export interface ComplaintId {
     complaintId: string,

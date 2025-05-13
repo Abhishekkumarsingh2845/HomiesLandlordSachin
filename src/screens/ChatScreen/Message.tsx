@@ -61,7 +61,6 @@ const Message = ({ route }: any) => {
         roomId,
         userId
       })).unwrap();
-      console.log("response in 63", JSON.stringify(response));
 
       if (response?.response?.data?.messages) {
         setMessages(response?.response?.data?.messages?.map((msg: any) => ({
@@ -199,7 +198,7 @@ const Message = ({ route }: any) => {
       roomId,
       sender: userId
     }, (res: any) => {
-      // console.log("inside res", JSON.stringify(res));
+      console.log("inside res", JSON.stringify(res));
 
     });
     // console.log("inside sendmsgf", newMessage);

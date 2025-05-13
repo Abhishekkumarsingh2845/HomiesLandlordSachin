@@ -45,6 +45,7 @@ import { getDashBoardDetailsLandLord } from '../../redux/profile.slice/networks'
 import CustomDropdown from '../../components/CustomDropDown';
 import { setPropertyList } from '../../redux/food.slice';
 import { getPropertyList } from '../../redux/property.slice/networks';
+import { getLandLordProfile } from '../../redux/static.slice/networks';
 
 const Home = ({ route }) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -80,6 +81,8 @@ const Home = ({ route }) => {
     })).unwrap();
     setNotifications(response?.response?.data[0]?.data)
   }
+      const landLordId = useSelector((state: RootState) => state.user.userId);
+  
 
   const timeFrameMapping: { [key: string]: string } = {
     '1': 'Today',
@@ -173,6 +176,27 @@ const Home = ({ route }) => {
       setLoading(false);
     }
   };
+  const fetchProfileData = async () => {
+        if (!landLordId) {
+          setError('User ID is not available');
+          return;
+        }
+      
+        try {
+          
+          const result = await getLandLordProfile({ landLordId });
+          if (result.status && result.response?.data) {
+          } else {
+            setError(result.message || 'Failed to fetch profile data');
+          }
+        } catch (err) {
+          setError('Failed to fetch profile data');
+          console.error('Error in fetchProfileData:', err);
+        }
+      };
+      useEffect(() => {
+        fetchProfileData();
+      }, [landLordId]);
 
   const logout = async () => {
     try {

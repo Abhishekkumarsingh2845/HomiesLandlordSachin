@@ -35,6 +35,7 @@ const PropertyInfoCard: React.FC<PropertyInfoCardProps> = ({ info }: any) => {
   const handleCloseModal = () => {
     setModalVisible(false);
   };
+  
 
   return (
     <View
