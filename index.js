@@ -22,5 +22,5 @@ const firebaseConfig = {
     // console.log('Message handled in the background!', remoteMessage);
     notificationFunction(remoteMessage)
   });
-  const app = initializeApp(firebaseConfig);
+initializeApp(firebaseConfig);
 AppRegistry.registerComponent(appName, () => App);

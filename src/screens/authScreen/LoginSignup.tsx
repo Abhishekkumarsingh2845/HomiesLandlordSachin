@@ -20,7 +20,7 @@ import {
 } from 'react-native-confirmation-code-field';
 import { Img } from '../../utils/ImagePath';
 import { Colors } from 'react-native/Libraries/NewAppScreen';
-import { TopSpace } from '../../utils/utli';
+import { getFCMToken, TopSpace } from '../../utils/utli';
 import { FontText } from '../../utils/CustomFont';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
@@ -32,8 +32,9 @@ import { formatPhoneNumber } from '../../utils/utli';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FocusAwareStatusBar } from '../../utils/FocusAwareStatusBar';
 import { resetCache } from '../../../metro.config';
-import messaging from '@react-native-firebase/messaging';
+import messaging, { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { showToast, TOAST_TYPE } from '../../utils/Toast';
+import { getApp } from '@react-native-firebase/app';
 
 const LoginSignup = ({ route }) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -59,10 +60,54 @@ const LoginSignup = ({ route }) => {
 
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
 
-  const hdVerifyOtp = async () => {
-    const FCMToken = Platform.OS === 'ios' ? '' : await messaging().getToken();
-    // console.log("inside FCM TOKEN",FCMToken);
+  const getFCMTokenWithRetry = async (maxRetries = 3, delay = 2000) => {
+    let retries = 0;
 
+    while (retries < maxRetries) {
+      try {
+        console.log(`Attempt ${retries + 1} to get FCM token`);
+        const messagingInstance = getMessaging();
+        const token = await getToken(messagingInstance);
+
+        if (!token) {
+          console.warn('Received empty FCM token');
+          throw new Error('Empty FCM token received');
+        }
+
+        console.log('FCM token successfully retrieved:', token);
+        await AsyncStorage.setItem("@FCMTOKEN", token);
+        return token;
+
+      } catch (error) {
+        console.error(`FCM Token Error (Attempt ${retries + 1}):`, error);
+
+        if (retries === maxRetries - 1) {
+          console.error('Maximum retries reached for FCM token');
+          throw error;
+        }
+
+        console.log(`Retrying in ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        retries++;
+      }
+    }
+  };
+
+  const hdVerifyOtp = async () => {
+    console.log('[DEBUG] Starting OTP verification process');
+    let FCMToken;
+    try {
+      FCMToken = await getFCMTokenWithRetry();
+      console.log('Using FCM Token:', FCMToken);
+    } catch (error) {
+      console.error('Critical FCM Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Notification services unavailable',
+        text2: 'Please check your internet connection',
+      });
+      return;
+    }
     if (!value) {
       Toast.show({
         type: 'error',
@@ -81,7 +126,7 @@ const LoginSignup = ({ route }) => {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
-          deviceToken: FCMToken,
+          deviceToken: "FCMToken",
           deviceType: Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
@@ -124,58 +169,6 @@ const LoginSignup = ({ route }) => {
     // }
   };
 
-
-  // const hdVerifyOtp = async () => {
-  //   if (!value) {
-  //     console.log('inside if');
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Please enter OTP.',
-  //     });
-  //     return;
-  //   } else if (value !== count) {
-  //     console.log('inside else if', value, count);
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Invalid OTP.',
-  //       text2: 'Please enter correct OTP!',
-  //     });
-  //     return;
-  //   } else {
-  //     setloading(true);
-
-  //     try {
-  //       const response = await dispatch(
-  //         userAuthentication({
-  //           phone: phn,
-  //         })
-  //       ).unwrap();
-
-  //       setloading(false);
-  //       console.log('response in hdVerifyOtp', JSON.stringify(response));
-
-  //       if (response?.status === true) {
-  //         Toast.show({
-  //           type: 'success',
-  //           text1: response?.message,
-  //         });
-
-  //         if (Exist == true) {
-  //          handleNavigation();
-  //         } else {
-  //           navigation.navigate('SignUp'); 
-  //         }
-  //       }
-  //     } catch (error) {
-  //       setloading(false);
-  //       console.log('Error in hdVerifyOtp:', error);
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Authentication failed.',
-  //       });
-  //     }
-  //   }
-  // };
 
 
   const hdLogin = async () => {

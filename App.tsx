@@ -1,84 +1,120 @@
 import React, { useEffect } from 'react';
-import { BackHandler, LogBox, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
-import { FocusAwareStatusBar } from './src/utils/FocusAwareStatusBar';
-import MainNavigation from './src/navigations/mainNavigator';
+import { BackHandler, LogBox } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { Provider } from 'react-redux';
-import Store from './src/redux/store';
+import { Provider, useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
-import ErrorBoundary from './src/utils/ErrorBoundary';
 import notifee, { AuthorizationStatus } from '@notifee/react-native';
 import { getMessaging } from '@react-native-firebase/messaging';
-import { notificationFunction } from './src/utils/utli';
+import appsFlyer from 'react-native-appsflyer';
+
+import Store, { RootState } from './src/redux/store';
+import MainNavigation from './src/navigations/mainNavigator';
+import { FocusAwareStatusBar } from './src/utils/FocusAwareStatusBar';
+import { navigationRef, notificationFunction } from './src/utils/utli';
 import { requestUserPermissionForNotification } from './src/notification';
 
 if (__DEV__) {
   require("./ReactotronConfig");
 }
 
-const Drawer = createDrawerNavigator();
-
 LogBox.ignoreAllLogs(true);
 
+const Drawer = createDrawerNavigator();
+
+// ✅ App only wraps with Redux <Provider>
 const App = () => {
+  return (
+    <Provider store={Store}>
+      <AppWithRedux />
+    </Provider>
+  );
+};
+
+// ✅ All Redux and React hooks go inside this component
+const AppWithRedux = () => {
+  const token = useSelector((state: RootState) => state.user.token);
 
   useEffect(() => {
-    // Function to handle the back button press
-    const backAction = () => {
-      return true;
-    };
+    const backAction = () => true;
     BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', backAction);
-    };
+    return () => BackHandler.removeEventListener('hardwareBackPress', backAction);
   }, []);
 
   useEffect(() => {
     requestUserPermissionForNotification();
-    // getToken();
-  }, [])
+  }, []);
 
   useEffect(() => {
     const unsubscribe = getMessaging().onMessage(async remoteMessage => {
       console.log('remoteMessage', remoteMessage);
-      // Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
-      notificationFunction(remoteMessage)
+      notificationFunction(remoteMessage);
     });
-
     return unsubscribe;
   }, []);
 
   async function requestUserPermission() {
     const settings = await notifee.requestPermission();
-
-    if (settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED) {
-      // console.log('Permission settings:', settings);
-    } else {
+    if (settings.authorizationStatus < AuthorizationStatus.AUTHORIZED) {
       console.log('User declined permissions');
     }
   }
 
   useEffect(() => {
-    // notificaion permission check
     requestUserPermission();
-  }, [])
+  }, []);
 
+  useEffect(() => {
+    const onDeepLinkCanceller = appsFlyer.onDeepLink((linkData: any) => {
+      if (token && linkData?.deepLinkStatus === 'FOUND' && linkData?.status === 'success') {
+        const { af_sub1: DeepValueID, campaign } = linkData?.data;
+        console.log("DeepLinkData**********", { af_sub1: DeepValueID, campaign });
+        if (campaign === 'propertyShare' && DeepValueID) {
+          navigationRef?.navigate('PropertyNavigator', {
+            screen: 'PropertyDetail',
+            params: {
+              PostID: DeepValueID,
+              postData: undefined,
+            },
+          });
+        }
+      } else {
+        console.log(linkData?.deepLinkStatus, "Error");
+      }
+    });
+
+    try {
+      appsFlyer.setAppInviteOneLinkID('osBA', () => {
+        appsFlyer.initSdk(
+          {
+            devKey: 'QUdwFKqbAbAXSbUZQVcNFg',
+            isDebug: false,
+            appId: 'com.homieslandlordapp',
+            onInstallConversionDataListener: true,
+            onDeepLinkListener: true,
+            timeToWaitForATTUserAuthorization: 10,
+          },
+          result => console.log("AppsFlyer initialized:", result),
+          error => console.error("AppsFlyer init error:", error),
+        );
+      });
+    } catch (error) {
+      console.error("AppsFlyer init failed", error);
+    }
+
+    return () => onDeepLinkCanceller();
+  }, [token]);
 
   return (
-    <Provider store={Store}>
-      {/* <ErrorBoundary> */}
-      <NavigationContainer>
-        <MainNavigation />
-        <FocusAwareStatusBar
-          barStyle={'light-content'}
-          backgroundColor={'transparent'}
-          translucent={true}
-        />
-      </NavigationContainer>
-      {/* </ErrorBoundary> */}
+    <NavigationContainer ref={navigationRef}>
+      <MainNavigation />
+      <FocusAwareStatusBar
+        barStyle="light-content"
+        backgroundColor="transparent"
+        translucent
+      />
       <Toast />
-    </Provider>
+    </NavigationContainer>
   );
 };
 

@@ -27,7 +27,7 @@ import NearLocationProperty from '../../../components/NearLocationProperty';
 import PermonthRent from '../../../components/PermonthRent';
 import { FontText } from '../../../utils/CustomFont';
 import PrimaryBtn from '../../../components/PrimaryBtn';
-import { deviceHeight } from '../../../utils/utli';
+import { deviceHeight, GeneratePostDeepLink } from '../../../utils/utli';
 import RentedCard from '../../../components/RentedCard';
 import SubCard from '../../../components/SubCard';
 import { useDispatch, useSelector } from 'react-redux';
@@ -76,6 +76,8 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         setPropertyData(response?.response?.data?.property[0])
     }
     const { propertyDetail } = route.params || PropertyData;
+    console.log("inside propertyDetail", JSON.stringify(propertyDetail));
+
     const videoUrl = propertyDetail?.property_videos?.[0] ?? '';
     // console.log("propertyDetail", propertyDetail);
 
@@ -224,9 +226,26 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
             },
         );
     }, []);
+
+    const updateLinkInPost = async (propertyDetail: any) => {
+        try {
+            console.log("data-------->", propertyDetail);
+            let postDeepLink = await GeneratePostDeepLink("PropLink", propertyDetail?._id, propertyDetail?.property_name, propertyDetail?.description, propertyDetail?.property_logo);
+            console.log("postDeepLink----->", postDeepLink);
+            // UpdatePostMutate({
+            //     postId: data?._id,
+            //     postLink: postDeepLink
+            // });
+        } catch (error: any) {
+            console.log("Something went wron", JSON.stringify(error));
+        }
+
+    }
+
+
     useEffect(() => {
         // Handle deep links
-        const handleDeepLink = response => {
+        const handleDeepLink = (response : any) => {
             const deepLinkValue = response?.deepLinkValue; // Get the `deepLinkValue`
             console.log('Deep link value:', deepLinkValue);
             if (deepLinkValue === 'Intro') {
@@ -242,7 +261,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         appsFlyer.generateInviteLink(
             {
                 channel: 'homies4ulandlord', // Specify the channel, e.g., email, social media
-                campaign: 'homies4ulandlord', // Specify your campaign name
+                campaign: 'propertyShare', // Specify your campaign name
                 customerID: 'user123', // Optional: User ID for tracking
                 userParams: {
                     deep_link_value: 'Intro',
@@ -291,7 +310,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         <Text style={styles.leadTxt}>Property Details</Text>
                     </View>
                     <TouchableOpacity style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}
-                        onPress={generateInviteLink}
+                        onPress={updateLinkInPost}
                     >
                         <Image
                             source={Img.share}
