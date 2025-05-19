@@ -126,7 +126,7 @@ const LoginSignup = ({ route }) => {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
-          deviceToken: "FCMToken",
+          deviceToken: 'FCMToken',
           deviceType: Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
@@ -151,7 +151,24 @@ const LoginSignup = ({ route }) => {
       // ).unwrap();
       // console.log("inside response", JSON.stringify(response));
       // dispatch(setUserId(response?.response?._id));
-      navigation.navigate('SignUp');
+      navigation.navigate('SignUp',{phoneNum: phn});
+    }
+     else if (resp?.payload?.status === false && resp?.payload?.response?.isExist === false) {
+       Toast.show({
+        type: 'error',
+        text1: resp?.payload?.message,
+        text2 : 'Please signUp!'
+      });
+      // const response = await dispatch(
+      //   userAuthentication({
+      //     phone: phn,
+      //     deviceToken: FCMToken,
+      //     deviceType: Platform.OS === 'android' ? 'android' : 'ios',
+      //   }),
+      // ).unwrap();
+      // console.log("inside response", JSON.stringify(response));
+      // dispatch(setUserId(response?.response?._id));
+      navigation.navigate('SignUp',{phoneNum: phn});
     }
     else {
       Toast.show({
