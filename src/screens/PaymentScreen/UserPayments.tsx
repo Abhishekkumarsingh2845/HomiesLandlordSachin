@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -18,8 +18,12 @@ import Requestcard from '../../components/RequestCard';
 import ListingCard from '../../components/ListingCard';
 import UserPayment from '../../components/UserPayment';
 import CashCard from '../../components/CashCard';
-
-
+import {Dropdown} from 'react-native-element-dropdown';
+import CustomDropdown from '../../components/CustomDropDown';
+import {getDashBoardDetailsLandLord} from '../../redux/profile.slice/networks';
+import {RootState} from '../../redux/store'; // or wherever your store type is defined
+import {useSelector} from 'react-redux';
+import CustomDropdowns from '../../components/CustomDropdowns';
 
 interface CustomCheckboxProps {
   isChecked: boolean;
@@ -27,11 +31,13 @@ interface CustomCheckboxProps {
   label: string;
 }
 
-const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => {
+const CustomCheckbox = ({isChecked, onToggle, label}: CustomCheckboxProps) => {
   return (
     <TouchableOpacity style={styles.checkboxContainerr} onPress={onToggle}>
       <View style={[styles.checkbox, isChecked && styles.checked]}>
-        {isChecked && <Image source={Img.check} style={{ width: 12, height: 12 }} />}
+        {isChecked && (
+          <Image source={Img.check} style={{width: 12, height: 12}} />
+        )}
       </View>
       <Text style={styles.checkboxText}>{label}</Text>
     </TouchableOpacity>
@@ -42,8 +48,6 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
 const UserPayments = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-
-    
 
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -56,10 +60,27 @@ const UserPayments = () => {
   const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
   };
+  const [value, setValue] = useState(null);
+  const [isFocus, setIsFocus] = useState(false);
 
+  const renderLabel = () => {
+    if (value || isFocus) {
+      return (
+        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
+          Dropdown label
+        </Text>
+      );
+    }
+    return null;
+  };
+  const truncateText = (text, limit = 30) => {
+    if (text?.length > limit) {
+      return text.substring(0, limit) + '...';
+    }
+    return text;
+  };
   const handleMenuOption = (option: string) => {
     setSelectedOption(option);
-
 
     setShowOptions(false);
     // switch (option) {
@@ -76,7 +97,52 @@ const UserPayments = () => {
     //     break;
     // }
   };
+  const [loading, setLoading] = useState<boolean>(false);
+  const [dashboardData, setDashboardData] = useState<any>([]);
 
+  const {selectedProperty, propertyListing} = useSelector(
+    (state: RootState) => state.foodSlice,
+  );
+  const propertyData = propertyListing.map(property => ({
+    label: property.propertyName,
+    value: property.propertyID,
+  }));
+  useEffect(() => {
+    if (propertyData.length > 0 && value === null) {
+      setValue(propertyData[0].value);
+    }
+  }, [propertyData]);
+
+  useEffect(() => {
+    if (value) {
+      fetchDashboardDetails(value);
+    }
+  }, [value]);
+
+  const fetchDashboardDetails = async (selectedPropertyId: string) => {
+    setLoading(true);
+    try {
+      const response = await getDashBoardDetailsLandLord(
+        undefined,
+        selectedPropertyId,
+      );
+
+      if (response?.status && response?.response?.data) {
+        const formattedData = Object.keys(response.response.data).map(key => ({
+          id: key,
+          number: response.response.data[key],
+          desc: key.replace(/([A-Z])/g, ' $1').trim(),
+        }));
+        setDashboardData(formattedData);
+      } else {
+        console.error('Error fetching dashboard data:', response?.message);
+      }
+    } catch (error) {
+      console.error('API Error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -98,7 +164,9 @@ const UserPayments = () => {
           ]}>
           <TouchableOpacity
             style={{marginHorizontal: 15}}
-            onPress={() => navigation.goBack()}>
+            onPress={() =>
+              navigation.navigate('HomeTabNavigator', {screen: 'payment'})
+            }>
             <Image source={Img.goback} style={styles.menu} />
           </TouchableOpacity>
           <View>
@@ -107,7 +175,19 @@ const UserPayments = () => {
         </View>
         <View style={styles.row}>
           <View style={styles.textView}>
-            <Text style={styles.leadTxt}>Stanza Living Hostel 5 Seater</Text>
+            <View>
+              <Text>Select Hostel Name</Text>
+          
+              <CustomDropdowns
+                data={propertyData}
+                value={value}
+                onChange={setValue}
+                placeholder="Select Property"
+              />
+           
+            
+            </View>
+            {/* <Text style={styles.leadTxt}>Stanza Living Hostel 5 Seater</Text> */}
             <Text style={styles.leadTxt}>Amount Due- 5000rs</Text>
           </View>
           <View style={styles.iconView}>
@@ -173,14 +253,12 @@ const UserPayments = () => {
         </View>
       </LinearGradient>
       {/* <View style={styles.card}> */}
-      {selectedTab === 'Complaints' ? (
-        <UserPayment /> // Render Requestcard with specific style for top corners
-      ) : (
-        <CashCard />
-      )}
-      {/* </View> */}
+      {selectedTab === 'Complaints' 
+  ? <UserPayment propertyData={propertyData} /> 
+  : <CashCard propertyData={propertyData} />}
 
-      {/* Add the Card below the LinearGradient */}
+      {/* {selectedTab === 'Complaints' ? <UserPayment /> : <CashCard />} */}
+      
     </View>
   );
 };
@@ -195,10 +273,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linearGradient: {
-    height: Platform.OS === 'android' ? 210 : 250, // Adjust the height to fit header and tabs
+    height: Platform.OS === 'android' ? 280 : 250, // Adjust the height to fit header and tabs
     justifyContent: 'space-between', // Ensure elements are spaced correctly within the gradient
     paddingBottom: 30, // Add padding to ensure tabs have space
   },
+  dropdowns: {
+    height: 50,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E6E6E6',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+  },
+  fullnm: {
+    marginVertical: 4,
+    marginHorizontal: 15,
+    marginTop: 2,
+  },
+  dropdown: {
+    height: 50,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    backgroundColor: '#F0F0F0',
+  },
+
   menu: {
     width: 24,
     height: 24,
@@ -246,7 +344,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', // Align text and icon vertically centered
     justifyContent: 'space-between', // Add space between text and icon
     marginTop: 20, // Adjust the margin for spacing
-    marginHorizontal: 15, // Add some horizontal padding
+    marginHorizontal: 15,
+   
   },
   textView: {
     flex: 1, // Allow text to take up available space
@@ -286,7 +385,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     // padding: 20,
     width: 130,
-    elevation: 2
+    elevation: 2,
   },
   checkboxContainer: {
     marginVertical: 10,
@@ -321,11 +420,31 @@ const styles = StyleSheet.create({
     color: Color.clr73,
     letterSpacing: 0.1,
     fontWeight: '500',
-
   },
-
-
-  
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 22,
+    top: 8,
+    zIndex: 999,
+    paddingHorizontal: 8,
+    fontSize: 14,
+  },
+  placeholderStyle: {
+    fontSize: 16,
+    color: '#7D7D7D',
+  },
+  selectedTextStyle: {
+    fontSize: 16,
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
 });
 
 export default UserPayments;

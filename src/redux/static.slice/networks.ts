@@ -196,4 +196,66 @@ export const deletes = async (): Promise<ServiceResponse<userLoginResponseType>>
   };
     
 
+  //payment 
+
+  interface GetUserTransactionsParams {
+    proId: string;
+    status: string; // e.g. "success", "pending", "failed"
+  }
+  
+  interface GetUserTransactionsResponse {
+    success: boolean;
+    message: string;
+    data?: any; // you can define a proper structure if known
+  }
+  
+  export const getUserTransactions = async (
+    params: GetUserTransactionsParams
+  ): Promise<ServiceResponse<GetUserTransactionsResponse>> => {
+    try {
+      const query = `?proId=${params.proId}&status=${params.status}`;
+      const response = await Endpoint.get(`/userTransactions${query}`);
+  
+      return {
+        status: response.data.success,
+        message: response.data.message,
+        response: response.data,
+      };
+    } catch (error) {
+      console.log(error, 'error in getUserTransactions');
+      return catchHandling(error);
+    }
+  };
+  
+//Accpet reject
+
+
+interface UpdateCashTransactionParams {
+    transId: string;
+    ownerStatus: 'Accept' | 'Reject'; 
+  }
+  interface UpdateCashTransactionResponse {
+    success: boolean;
+    message: string;
+    data?: any; 
+  }
+  export const updateCashTransaction = async (
+    params: UpdateCashTransactionParams
+  ): Promise<ServiceResponse<UpdateCashTransactionResponse>> => {
+    try {
+      // Construct query string from params
+      const query = `?transId=${params.transId}&ownerStatus=${params.ownerStatus}`;
+  
+      const response = await Endpoint.put(`/updateCashTransactions${query}`);
+  
+      return {
+        status: response.data.success,
+        message: response.data.message,
+        response: response.data,
+      };
+    } catch (error) {
+      console.log(error, 'error in updateCashTransaction');
+      return catchHandling(error);
+    }
+  };
   
