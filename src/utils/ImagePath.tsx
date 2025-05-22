@@ -43,6 +43,7 @@ const Img = {
   rightArr: require('../assets/images/rightArr.png'),
   rightIcon: require('../assets/images/rightIcon.png'),
   newProfile: require('../assets/images/newProfile.png'),
+  dummyProfile: require('../assets/images/dummy.png'),
   edit: require('../assets/images/edit.png'),
   backBtn: require('../assets/images/backButton.png'),
   help: require('../assets/images/help.png'),

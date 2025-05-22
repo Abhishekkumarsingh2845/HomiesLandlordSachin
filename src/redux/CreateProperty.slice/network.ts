@@ -145,7 +145,7 @@ export const updateLandLordProperty = async (body: any): Promise<ServiceResponse
     // console.log("body inside updateLandLordProperty", JSON.stringify(body));
 
     try {
-        const response = await Endpoint.put(`/updateProperty?propertyId=${body?.propertyId}`,{...body.propertyDetail});
+        const response = await Endpoint.put(`/updateProperty?propertyId=${body?.propertyId}`, { ...body.propertyDetail });
         console.log('inside fullProperty', JSON.stringify(response));
 
         return {
@@ -196,3 +196,48 @@ export const getSubLandLord = async (body: any): Promise<ServiceResponse<userLog
         return catchHandling(error);
     }
 }
+
+type GetSubLandlordParams = {
+    subLandLordId: string;
+    search?: string;
+    page?: number;
+};
+
+export const getSubLandlordProperty = async (
+    params: GetSubLandlordParams
+): Promise<ServiceResponse<userLoginResponseType>> => {
+    console.log("inside params", params);
+    try {
+        // Updated endpoint path
+        let url = '/getSunlandlordProperties';
+
+        const queryParams: Record<string, string> = {
+            subLandLordId: params.subLandLordId,
+        };
+
+        // Add optional parameters if available
+        if (params.search) {
+            queryParams.search = params.search;
+        }
+
+        if (params.page !== undefined) {
+            queryParams.page = params.page.toString();
+        }
+
+        // Construct query string
+        const queryString = new URLSearchParams(queryParams).toString();
+        url += `?${queryString}`;
+        console.log("inside url", queryString);
+
+        const response = await Endpoint.get(url);
+        console.log("inside response", JSON.stringify(response));
+        return {
+            status: response.status,
+            message: response.data.message,
+            response: response?.data,
+        };
+    } catch (error) {
+        console.log(JSON.stringify(error), 'error in getSubLandlordProperty');
+        return catchHandling(error);
+    }
+};

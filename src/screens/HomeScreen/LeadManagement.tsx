@@ -9,19 +9,20 @@ import {
   View,
   Linking,
   Alert,
+  RefreshControl,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 
-import {Color} from '../../utils/colors';
-import {Img} from '../../utils/ImagePath';
+import { Color } from '../../utils/colors';
+import { Img } from '../../utils/ImagePath';
 import LinearGradient from 'react-native-linear-gradient';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FontText} from '../../utils/CustomFont';
-import {useNavigation} from '@react-navigation/native';
-import {useDispatch} from 'react-redux';
-import {AppDispatch} from '../../redux/store';
-import {myLeadRequests} from '../../redux/complaint.slice/compliant.networks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FontText } from '../../utils/CustomFont';
+import { useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../redux/store';
+import { myLeadRequests } from '../../redux/complaint.slice/compliant.networks';
 
 const LeadManagement = () => {
   const insets = useSafeAreaInsets();
@@ -29,6 +30,11 @@ const LeadManagement = () => {
   const [leadRequests, setLeadRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasNextPage, setHasNextPage] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
 
   const makePhoneCall = phoneNumber => {
     const url = `tel:${phoneNumber}`;
@@ -43,31 +49,67 @@ const LeadManagement = () => {
       .catch(err => console.error('An error occurred', err));
   };
 
-  useEffect(() => {
-    const fetchLeadRequests = async () => {
-      try {
-        const response = await myLeadRequests();
-        console.log('Raw API Response:', response);
-        console.log(
-          'Full API Response:',
-          JSON.stringify(response.data, null, 2),
-        );
-        setLeadRequests(response.response);
-        setLoading(false);
-        console.log(
-          'Full API Response:',
-          JSON.stringify(response.data, null, 2),
-        );
-      } catch (err) {
-        setError('Failed to fetch lead requests');
-        setLoading(false);
-      }
-    };
 
-    fetchLeadRequests();
+  // const fetchLeadRequests = async () => {
+  //   try {
+  //     const response = await myLeadRequests();
+  //     console.log('Raw API Response:', JSON.stringify(response));
+
+  //     setLeadRequests(response.response);
+  //     setLoading(false);
+  //   } catch (err) {
+  //     setError('Failed to fetch lead requests');
+  //     setLoading(false);
+  //   }
+  // };
+
+  const fetchLeadRequests = async (page = 1, refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    else if (page === 1) setLoading(true);
+    else setLoadingMore(true);
+
+    try {
+      const response = await myLeadRequests(page)
+
+      const [metaBlock] = response.response || [];
+      const meta = metaBlock?.metadata?.[0];
+      const data = metaBlock?.data || [];
+      console.log("inside fetchLeadRequests", JSON.stringify(metaBlock));
+
+      if (refreshing) {
+        setLeadRequests(data);
+      } else {
+        setLeadRequests(prev => [...prev, ...data]);
+      }
+
+      setPage(page);
+      setHasNextPage(meta?.isNext);
+    } catch (err) {
+      setError('Failed to fetch lead requests');
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+      setLoadingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLeadRequests(1);
   }, []);
 
-  const renderItem = ({item}) => {
+  // fetchLeadRequests()
+
+  const onRefresh = () => {
+    fetchLeadRequests(1, true);
+  };
+
+  const loadMore = () => {
+    if (!loadingMore && hasNextPage) {
+      fetchLeadRequests(page + 1);
+    }
+  };
+
+  const renderItem = ({ item }) => {
     const truncateName = name => {
       if (!name) return '';
       const words = name.trim().split(/\s+/);
@@ -86,17 +128,17 @@ const LeadManagement = () => {
             <Image
               source={
                 item?.userDetails?.profileImage
-                  ? {uri: item?.userDetails?.profileImage}
-                  : Img.newProfile
+                  ? { uri: item?.userDetails?.profileImage }
+                  : Img.dummyProfile
               }
               style={styles.img}
             />
             <View>
-              <View style={{flexDirection: 'row', width: '90%'}}>
-                <View style={{paddingHorizontal: 20}}>
+              <View style={{ flexDirection: 'row', width: '90%' }}>
+                <View style={{ paddingHorizontal: 20 }}>
                   <Text style={styles.name}>{item?.userDetails?.name}</Text>
                 </View>
-                <View style={{marginLeft: 'auto'}}>
+                <View style={{ marginLeft: 'auto' }}>
                   <Image source={Img.heart} style={styles.image} />
                 </View>
               </View>
@@ -108,7 +150,7 @@ const LeadManagement = () => {
                   justifyContent: 'space-around',
                   marginVertical: 3,
                 }}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   {/* <Image source={Img.call} style={styles.callImg} />
                   {/* <Text style={styles.phone}>{item?.userDetails?.phone}</Text> */}
                   {/* <TouchableOpacity
@@ -117,7 +159,7 @@ const LeadManagement = () => {
                   </TouchableOpacity> */}
                   <TouchableOpacity
                     onPress={() => makePhoneCall(item?.userDetails?.phone)}>
-                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       <Image source={Img.call} style={styles.callImg} />
                       <Text style={styles.phone}>
                         {item?.userDetails?.phone}
@@ -127,7 +169,7 @@ const LeadManagement = () => {
                 </View>
 
                 <View>
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image source={Img.email} style={styles.callImg} />
                     <Text style={styles.phone}>{item?.userDetails?.email}</Text>
                   </View>
@@ -141,10 +183,10 @@ const LeadManagement = () => {
                   justifyContent: 'space-around',
                   marginVertical: 3,
                 }}>
-                <View style={{paddingHorizontal: 2}}>
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{ paddingHorizontal: 2 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Image source={Img.hotel} style={styles.hotelImg} />
-                    <Text style={[styles.hotelText, {paddingHorizontal: 5}]}>
+                    <Text style={[styles.hotelText, { paddingHorizontal: 5 }]}>
                       {truncateName(item?.propertyDetails?.property_name)}
                     </Text>
                   </View>
@@ -155,12 +197,12 @@ const LeadManagement = () => {
                     <Text style={styles.phone}>{item?.createdAt}</Text>
                   </View> */}
                   <View>
-                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                       {/* <Image source={Img.email} style={styles.callImg} /> */}
                       <Text
                         style={[
                           styles.phone,
-                          {color: 'black', fontFamily: FontText.regular},
+                          { color: 'black', fontFamily: FontText.regular },
                         ]}>
                         {moment(item?.createdAt).format('DD MMM YYYY, hh:mm A')}
                       </Text>
@@ -195,9 +237,9 @@ const LeadManagement = () => {
             },
           ]}>
           <TouchableOpacity
-            style={{marginHorizontal: 15}}
+            style={{ marginHorizontal: 15 }}
             onPress={() =>
-              navigation.navigate('HomeTabNavigator', {screen: 'Home'})
+              navigation.navigate('HomeTabNavigator', { screen: 'Home' })
             }>
             {' '}
             <Image source={Img.goback} style={styles.menu} />
@@ -213,7 +255,7 @@ const LeadManagement = () => {
             }}>
             <Image
               source={Img.heart}
-              style={[styles.setting, {marginRight: 20}]}
+              style={[styles.setting, { marginRight: 20 }]}
             />
             {/* <Image
               source={Img.setting}
@@ -233,12 +275,22 @@ const LeadManagement = () => {
         </View>
       ) : (
         <FlatList
-          contentContainerStyle={{marginHorizontal: 20, marginTop: 20}}
+          contentContainerStyle={{ marginHorizontal: 20, marginTop: 20 }}
           showsVerticalScrollIndicator={false}
           data={leadRequests || []}
           renderItem={renderItem}
           keyExtractor={item => item._id?.toString()}
-          ItemSeparatorComponent={() => <View style={{paddingVertical: 13}} />}
+          ItemSeparatorComponent={() => <View style={{ paddingVertical: 10}} />}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
+          }
+          ListFooterComponent={
+            loadingMore ? (
+              <Text style={{ textAlign: 'center', padding: 10 }}>Loading more...</Text>
+            ) : <View style={{marginBottom: 50}} />
+          }
         />
       )}
     </View>
@@ -280,7 +332,8 @@ const styles = StyleSheet.create({
   img: {
     width: 53,
     height: 56,
-    resizeMode: 'contain',
+    resizeMode: 'cover',
+    borderRadius:8
   },
   itemContainer: {
     width: '100%',

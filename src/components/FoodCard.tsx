@@ -38,7 +38,6 @@ const FoodCard = ({
   onAddClick:(a:IFoodItem) => void
   onEditItem:(a:IFoodItem) => void
 }) => {
-  console.log('FoodCard props:', { cardData, index, propertyID, day });
   const navigation = useNavigation();
   const bottomSheetRef = useRef();
   const [menu, setMenu] = useState('');
@@ -51,8 +50,6 @@ const FoodCard = ({
   const [toTime, setToTime] = useState('');
   const [loading, setLoading] = useState<boolean>(false);
   const [items, setItems] = useState([]);
-
-  console.log('propertyidcheck', propertyID);
 
   const showDatePicker = field => {
     setSelectedField(field);
@@ -152,9 +149,6 @@ const FoodCard = ({
      
   //   bottomSheetRef?.current?.open();
   // };
-
-  
-  console.log("refetchFoodItem",refetchFoodItem);
   
   return (
     <TouchableOpacity style={styles.container}>

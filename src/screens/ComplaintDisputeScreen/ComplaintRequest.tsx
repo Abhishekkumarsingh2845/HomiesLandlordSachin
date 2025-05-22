@@ -144,7 +144,7 @@ const ComplaintRequest = () => {
           source={
             complaint?.userDetails?.[0]?.profileImage
               ? {uri: complaint.userDetails[0].profileImage}
-              : Img.newProfile
+              : Img.dummyProfile
           }
           style={styles.user}
         />

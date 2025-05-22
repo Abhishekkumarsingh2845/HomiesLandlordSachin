@@ -25,7 +25,7 @@ import { FontText } from '../../utils/CustomFont';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../redux/store';
-import { setUserId, userAuthentication, validateOTP } from '../../redux/user.slice';
+import { setType, setUserId, userAuthentication, validateOTP } from '../../redux/user.slice';
 import { userValidation } from '../../redux/user.slice';
 import { useCountdownTimer } from '../../utils/utli';
 import { formatPhoneNumber } from '../../utils/utli';
@@ -94,27 +94,27 @@ const LoginSignup = ({ route }) => {
   };
 
   const hdVerifyOtp = async () => {
-    console.log('[DEBUG] Starting OTP verification process');
-    let FCMToken;
-    try {
-      FCMToken = await getFCMTokenWithRetry();
-      console.log('Using FCM Token:', FCMToken);
-    } catch (error) {
-      console.error('Critical FCM Error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Notification services unavailable',
-        text2: 'Please check your internet connection',
-      });
-      return;
-    }
-    if (!value) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please enter OTP',
-      });
-      return;
-    }
+    // console.log('[DEBUG] Starting OTP verification process');
+    // let FCMToken;
+    // try {
+    //   FCMToken = await getFCMTokenWithRetry();
+    //   console.log('Using FCM Token:', FCMToken);
+    // } catch (error) {
+    //   console.error('Critical FCM Error:', error);
+    //   Toast.show({
+    //     type: 'error',
+    //     text1: 'Notification services unavailable',
+    //     text2: 'Please check your internet connection',
+    //   });
+    //   return;
+    // }
+    // if (!value) {
+    //   Toast.show({
+    //     type: 'error',
+    //     text1: 'Please enter OTP',
+    //   });
+  //   return;
+    // }
 
 
     const resp = await dispatch(validateOTP({
@@ -126,12 +126,13 @@ const LoginSignup = ({ route }) => {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
-          deviceToken: 'FCMToken',
+          deviceToken: "FCMToken", 
           deviceType: Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
-      console.log("inside response", JSON.stringify(response));
+      console.log("inside response >>>>", JSON.stringify(response));
       dispatch(setUserId(response?.response?._id));
+      dispatch(setType(response?.response?.type))
       navigation.navigate('Otpverify');
     }
     else if (resp?.payload?.success === false) {
@@ -150,14 +151,14 @@ const LoginSignup = ({ route }) => {
       //   }),
       // ).unwrap();
       // console.log("inside response", JSON.stringify(response));
-      // dispatch(setUserId(response?.response?._id));
-      navigation.navigate('SignUp',{phoneNum: phn});
+      dispatch(setUserId(resp?.response?._id));
+      navigation.navigate('SignUp', { phoneNum: phn });
     }
-     else if (resp?.payload?.status === false && resp?.payload?.response?.isExist === false) {
-       Toast.show({
+    else if (resp?.payload?.status === false && resp?.payload?.response?.isExist === false) {
+      Toast.show({
         type: 'error',
         text1: resp?.payload?.message,
-        text2 : 'Please signUp!'
+        text2: 'Please signUp!'
       });
       // const response = await dispatch(
       //   userAuthentication({
@@ -168,7 +169,7 @@ const LoginSignup = ({ route }) => {
       // ).unwrap();
       // console.log("inside response", JSON.stringify(response));
       // dispatch(setUserId(response?.response?._id));
-      navigation.navigate('SignUp',{phoneNum: phn});
+      navigation.navigate('SignUp', { phoneNum: phn });
     }
     else {
       Toast.show({
@@ -177,10 +178,6 @@ const LoginSignup = ({ route }) => {
       });
       return;
     }
-
-
-
-
     // else {
     //   handleNavigation();
     // }

@@ -28,7 +28,6 @@ const Add = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [loading, setloading] = useState<boolean>(false);
   const userTemp = useSelector((state: RootState) => state.profile.userProfile);
-  console.log('bhswjnjwwjnwjnwj', userTemp)
 
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();

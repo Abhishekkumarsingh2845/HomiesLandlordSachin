@@ -43,7 +43,7 @@ const RecentCard = () => {
                     source={
                       item?.userDetails?.[0]?.profileImage
                         ? {uri: item.userDetails[0].profileImage}
-                        : Img.newProfile
+                        : Img.dummyProfile
                     }
                     style={styles.img}
                   />

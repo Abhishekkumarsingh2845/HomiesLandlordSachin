@@ -122,7 +122,7 @@ const PropertyLeaveRequest = ({route}) => {
           source={
             viewOneData?.userDetails?.[0]?.profileImage
               ? {uri: viewOneData.userDetails[0].profileImage}
-              : Img.newProfile
+              : Img.dummyProfile
           }
           style={styles.user}
         />

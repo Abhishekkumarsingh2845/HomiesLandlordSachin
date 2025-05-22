@@ -269,7 +269,7 @@ const MyProfile = () => {
           source={
             image || profileData?.profileImage
               ? { uri: image || profileData?.profileImage }
-              : Img.newProfile
+              : Img.dummyProfile
           }
           style={styles.user}
         />

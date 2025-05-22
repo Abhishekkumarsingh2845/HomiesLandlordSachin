@@ -34,7 +34,7 @@ const Createproperty = ({ route }: any) => {
     const type = route?.params?.type
 
     const [propertyData, setPropertyData] = useState();
-    console.log('type>>>>>>', type, propertyData);
+    // console.log('type>>>>>>', type, propertyData);
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
     const [image, setImage] = useState('');
@@ -71,7 +71,8 @@ const Createproperty = ({ route }: any) => {
         );
     };
     const [loader, setLoader] = useState(false);
-    console.log("propertyData", propertyData);
+
+
     useEffect(() => {
         // console.log("type::", type)
         if (type === 'edit') {
@@ -278,8 +279,11 @@ const Createproperty = ({ route }: any) => {
             width: 300,
             height: 400,
             cropping: uploadType === 'propertyVideo' ? false : true,
+            multiple: uploadType === 'propertyImage' ? true : false
         }).then(image => {
-            console.log('image inside Camera', image);
+            console.log('image inside Camera', image, uploadType);
+
+            // Handle single image or video
             handleImageUpload(image);
             closeModal();
         })
@@ -294,7 +298,7 @@ const Createproperty = ({ route }: any) => {
             cropping: uploadType === 'propertyVideo' ? false : true,
             multiple: uploadType === 'propertyImage' ? true : false
         }).then(image => {
-            console.log('image inside gallery', image);
+            console.log('image inside gallery', image, uploadType);
             // handleImageUpload(image);
             if (uploadType === 'propertyImage' && Array.isArray(image)) {
                 // Handle multiple images
@@ -308,10 +312,7 @@ const Createproperty = ({ route }: any) => {
     }
 
     const handleMultipleImageUpload = async (images) => {
-        console.log("inside handleMultipleImageUpload", images);
-
-
-        // console.log("images in 310", images);
+        console.log("inside handleMultipleImageUpload", images)
         try {
             const formData = new FormData();
 
@@ -345,6 +346,8 @@ const Createproperty = ({ route }: any) => {
             });
         }
     };
+
+
 
     const [selectedFile, setSelectedFile] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
@@ -418,7 +421,7 @@ const Createproperty = ({ route }: any) => {
                 setImage(uploadResponse?.response[0]);
                 if (uploadResponse?.status === 200) {
                     if (uploadType === 'propertyImage') {
-                        // setPropertyImage(uploadResponse?.response?.[0]);
+                        setPropertyImage([...propertyImage, ...uploadResponse.response]);
                     }
                     // else if (uploadType === 'propertyLogo') {
                     //     setImage(uploadResponse?.response[0]);
@@ -458,6 +461,7 @@ const Createproperty = ({ route }: any) => {
             console.log('No image selected');
         }
     };
+
     const [checkboxOptions, setCheckboxOptions] = useState([
         { label: 'Wi-fi', value: 'Wi-fi' },
         { label: 'Parking', value: 'Parking' },
@@ -654,20 +658,20 @@ const Createproperty = ({ route }: any) => {
             }
 
             else if (
-                sharingData?.some(item => 
-                  !item?.monthly?.withAC?.trim() || 
-                  !item?.monthly?.withoutAC?.trim() || 
-                  !item?.yearly?.withAC?.trim() || 
-                  !item?.yearly?.withoutAC?.trim()
+                sharingData?.some(item =>
+                    !item?.monthly?.withAC?.trim() ||
+                    !item?.monthly?.withoutAC?.trim() ||
+                    !item?.yearly?.withAC?.trim() ||
+                    !item?.yearly?.withoutAC?.trim()
                 )
-              ) {
+            ) {
                 Toast.show({
-                  type: 'error',
-                  text1: 'Sharing values required!',
-                  text2: 'Please fill all AC/Non-AC values in sharing types!',
+                    type: 'error',
+                    text1: 'Sharing values required!',
+                    text2: 'Please fill all AC/Non-AC values in sharing types!',
                 });
                 return;
-              }
+            }
 
             const propertyDetail = {
                 property_logo: image,

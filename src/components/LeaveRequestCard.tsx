@@ -110,7 +110,7 @@ const LeaveRequestCard = ({searchQuery}: {searchQuery: string}) => {
               source={
                 item?.userDetails?.profileImage
                   ? {uri: item?.userDetails?.profileImage}
-                  : Img.newProfile
+                  : Img.dummyProfile
               }
               style={styles.img}
             />

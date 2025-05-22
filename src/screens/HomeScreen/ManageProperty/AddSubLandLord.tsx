@@ -193,7 +193,7 @@ const AddSubLandLord = () => {
       </LinearGradient>
       <View style={{ paddingLeft: '5%', paddingTop: '5%', rowGap: 15 }}>
         <View style={styles.userDetail}>
-          <Image source={image ? { uri: image[0] } : Img.newProfile} style={styles.user} />
+          <Image source={image ? { uri: image[0] } : Img.dummyProfile} style={styles.user} />
           {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
           <TouchableOpacity
             style={styles.editContainer}

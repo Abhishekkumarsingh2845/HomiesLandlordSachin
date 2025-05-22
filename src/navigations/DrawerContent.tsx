@@ -29,9 +29,7 @@ const DrawerContent = () => {
   // const userTemp = useSelector((state: RootState) => state.profile.userProfile);
   const userId = useSelector((state: RootState) => state.user.userId);
   const userTemp = useSelector((state: RootState) => state.user.profileData);
-
-  
-  console.log("inside useridd", userId);
+  const profdetail = useSelector((state: RootState) => state.profile.userProfile);
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -86,7 +84,7 @@ const DrawerContent = () => {
           },
         ]}>
         <Image
-          source={userTemp?.data?.profileImage !== "" ? { uri: userTemp?.data?.profileImage } : require('../assets/Icons/homieLogo.png')}
+          source={profdetail?.data?.profileImage !== "" ? { uri: profdetail?.data?.profileImage } : require('../assets/Icons/homieLogo.png')}
           style={styles.headerImage}
         />
 
@@ -98,13 +96,13 @@ const DrawerContent = () => {
 
         {/* <Image source={Img.profileImg} style={styles.headerImage} /> */}
         <View style={{ marginHorizontal: 10, marginVertical: 10 }}>
-          {userTemp && (
+          {profdetail && (
             <View>
               <>
-                <Text style={[styles.profileName, { width: deviceWidth * 0.6 }]}>{userTemp?.data?.name}</Text>
+                <Text style={[styles.profileName, { width: deviceWidth * 0.6 }]}>{profdetail?.data?.name}</Text>
 
-                {userTemp?.data?.email && <Text style={[styles.profileEmail, { paddingTop: 5 }]}>
-                  {userTemp?.data?.email}
+                {profdetail?.data?.email && <Text style={[styles.profileEmail, { paddingTop: 5 }]}>
+                  {profdetail?.data?.email}
                 </Text>}
               </>
             </View>

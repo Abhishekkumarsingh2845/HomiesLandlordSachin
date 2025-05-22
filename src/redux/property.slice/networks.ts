@@ -25,6 +25,7 @@ export const createProperty = async (
     return catchHandling(error);
   }
 };
+
 export const getPropertyList = async (search?: string): Promise<
   ServiceResponse<PropertyListResponseType>
 > => {
@@ -39,7 +40,7 @@ export const getPropertyList = async (search?: string): Promise<
     return {
       status: response.status,
       message: response.data?.message || "Success",
-      response: response?.data?.data?.[0]?.data || [], // Ensure it doesn't break if `data` is missing
+      response: response?.data?.data?.[0]?.data || [], 
     };
   } catch (error) {
     console.log(JSON.stringify(error), 'error in getPropertyList...');

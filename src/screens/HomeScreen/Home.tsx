@@ -7,6 +7,7 @@ import {
   ImageBackground,
   Modal,
   Platform,
+  RefreshControl,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -81,8 +82,8 @@ const Home = ({ route }) => {
     })).unwrap();
     setNotifications(response?.response?.data[0]?.data)
   }
-      const landLordId = useSelector((state: RootState) => state.user.userId);
-  
+  const landLordId = useSelector((state: RootState) => state.user.userId);
+
 
   const timeFrameMapping: { [key: string]: string } = {
     '1': 'Today',
@@ -165,6 +166,7 @@ const Home = ({ route }) => {
           desc: key.replace(/([A-Z])/g, ' $1').trim(), // Format key name
           img: require('../../assets/images/collection.png'), // Same icon for all
         }));
+        console.log("inside formattedData", JSON.stringify(formattedData));
 
         setDashboardData(formattedData);
       } else {
@@ -177,26 +179,26 @@ const Home = ({ route }) => {
     }
   };
   const fetchProfileData = async () => {
-        if (!landLordId) {
-          setError('User ID is not available');
-          return;
-        }
-      
-        try {
-          
-          const result = await getLandLordProfile({ landLordId });
-          if (result.status && result.response?.data) {
-          } else {
-            setError(result.message || 'Failed to fetch profile data');
-          }
-        } catch (err) {
-          setError('Failed to fetch profile data');
-          console.error('Error in fetchProfileData:', err);
-        }
-      };
-      useEffect(() => {
-        fetchProfileData();
-      }, [landLordId]);
+    if (!landLordId) {
+      setError('User ID is not available');
+      return;
+    }
+
+    try {
+
+      const result = await getLandLordProfile({ landLordId });
+      if (result.status && result.response?.data) {
+      } else {
+        setError(result.message || 'Failed to fetch profile data');
+      }
+    } catch (err) {
+      setError('Failed to fetch profile data');
+      console.error('Error in fetchProfileData:', err);
+    }
+  };
+  useEffect(() => {
+    fetchProfileData();
+  }, [landLordId]);
 
   const logout = async () => {
     try {
@@ -218,36 +220,106 @@ const Home = ({ route }) => {
       console.log('Error logging out:', err);
     }
   };
-  const renderItem = (item: any) => {
-    // console.log("inside item", JSON.stringify(item));
 
+  const flattenDashboardData = (rawData) => {
+    const flatData = [];
+    const { data1, data2 } = rawData?.number || {};
+
+    const iconMap = {
+      totalComplaints: require('../../assets/images/chatt.png'),
+      totalDisputes: require('../../assets/images/disputes.png'),
+      totalLeaveReq: require('../../assets/images/leaveReq.png'),
+      totalVisitReq: require('../../assets/images/visitReq.png'),
+      totalCollection: require('../../assets/images/collection.png'),
+    };
+
+    const processSection = (dataSection) => {
+      return Object.entries(dataSection || {}).map(([key, value]) => ({
+        id: key,
+        number: value,
+        desc: key.replace(/([A-Z])/g, ' $1').trim(),
+        icon: iconMap[key] || null,
+      }));
+    };
+
+    flatData.push(...processSection(data1));
+    flatData.push(...processSection(data2));
+
+    return flatData;
+  };
+
+  const flatDashboardData = dashboardData
+    ? dashboardData.flatMap((item) => flattenDashboardData(item))
+    : []
+
+
+
+  // const renderItem = (item: any) => {
+  //   console.log("inside item", JSON.stringify(item));
+
+  //   return (
+  //     <>
+  //       <View style={styles.subContent}>
+  //         <View style={{ padding: 10 }}>
+  //           <Text style={styles.numbert}>{item?.data1?.totalComplaints}</Text>
+  //         </View>
+  //         <View
+  //           style={{
+  //             flexDirection: 'row',
+  //             alignItems: 'center',
+  //             justifyContent: 'space-between',
+  //             paddingHorizontal: 10,
+  //           }}>
+  //           <Text
+  //             style={[
+  //               styles.desc,
+  //               { width: '78%' },
+  //             ]}>
+  //             {item?.desc}
+  //           </Text>
+  // {item?.desc === "total Complaints" && <Image source={require('../../assets/images/chatt.png')} style={styles.image} />}
+  // {item?.desc === "total Disputes" && <Image source={require('../../assets/images/disputes.png')} style={styles.image} />}
+  // {item?.desc === "total Visit Req" && <Image source={require('../../assets/images/visitReq.png')} style={styles.visitImage} />}
+  //           {/* {item?.desc === "total Leave Req" && <Image source={require('../../assets/images/leaveReq.png')} style={styles.visitImage} />} */}
+  //         </View>
+  //       </View>
+  //     </>
+
+  //   );
+  // };
+
+  const renderItem = (item: { item: any }) => {
+    console.log("inside item", JSON.stringify(item));
+    if (item?.desc === "total Collection" || item?.desc === "total Visit Req") {
+    return null; 
+  }
     return (
-      <View style={styles.subContent}>
-        <View style={{ padding: 10 }}>
-          <Text style={styles.numbert}>{item?.number}</Text>
+      <>
+        <View style={styles.subContent}>
+          <View style={{ padding: 10 }}>
+            <Text style={styles.numbert}>{item?.number}</Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 10,
+            }}>
+            <Text style={[styles.desc, { width: '78%' }]}>
+              {item?.desc}
+            </Text>
+            {item?.desc === "total Complaints" && <Image source={require('../../assets/images/chatt.png')} style={styles.image} />}
+            {item?.desc === "total Disputes" && <Image source={require('../../assets/images/disputes.png')} style={styles.image} />}
+            {item?.desc === "total Leave Req" && <Image source={require('../../assets/images/visitReq.png')} style={styles.visitImage} />}
+          </View>
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 10,
-          }}>
-          <Text
-            style={[
-              styles.desc,
-              { width: '78%' },
-            ]}>
-            {item?.desc}
-          </Text>
-          {item?.desc === "total Complaints" && <Image source={require('../../assets/images/chatt.png')} style={styles.image} />}
-          {item?.desc === "total Disputes" && <Image source={require('../../assets/images/disputes.png')} style={styles.image} />}
-          {item?.desc === "total Visit Req" && <Image source={require('../../assets/images/visitReq.png')} style={styles.visitImage} />}
-          {item?.desc === "total Leave Req" && <Image source={require('../../assets/images/leaveReq.png')} style={styles.visitImage} />}
-        </View>
-      </View>
+      </>
+
     );
   };
+
+
 
   useEffect(() => {
     const fetchPropertyList = async () => {
@@ -263,13 +335,13 @@ const Home = ({ route }) => {
           let tempProperty = response?.response?.map((item: any) => {
             const words = item?.property_name?.trim().split(' ') || [];
             const truncatedName = words.length > 2 ? `${words[0]} ${words[1]}...` : item?.property_name;
-          
+
             return {
               propertyID: item?._id,
               propertyName: truncatedName,
             };
           });
-          
+
           dispatch(setPropertyList(tempProperty));
         } else {
           setError('Invalid response structure');
@@ -290,7 +362,7 @@ const Home = ({ route }) => {
         barStyle={'dark-content'}
         translucent={true}
       />
-      <View style={{ marginTop: 20}} />
+      <View style={{ marginTop: 20 }} />
       <Header />
       <ScrollView
         contentContainerStyle={{
@@ -341,11 +413,11 @@ const Home = ({ route }) => {
             contentContainerStyle={{ marginHorizontal: 15 }}
             horizontal
             showsHorizontalScrollIndicator={false}
-            data={dashboardData ?? []}
+            data={flatDashboardData ?? []}
             renderItem={({ item }) => renderItem(item)}
             keyExtractor={item => item.id.toString()}
             ItemSeparatorComponent={() => (
-              <View style={{ paddingHorizontal: 10 }} />
+              <View style={{ paddingHorizontal: 5 }} />
             )}
             ListFooterComponent={() => <View style={{ marginHorizontal: 20 }} />}
             ListEmptyComponent={() =>
@@ -354,6 +426,14 @@ const Home = ({ route }) => {
               ) : (
                 <Text>No data found</Text>
               )
+            }
+            refreshControl={
+              <RefreshControl
+                refreshing={loading}
+                onRefresh={() => fetchDashboardDetails(value)}
+                colors={[Color.primary]}
+                tintColor={Color.primary}
+              />
             }
           />
         </View>

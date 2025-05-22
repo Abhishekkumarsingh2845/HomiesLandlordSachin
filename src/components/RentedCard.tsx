@@ -108,7 +108,7 @@ const RentedCard = ({searchQuery}: {searchQuery: string}) => {
               source={
                 user?.profileImage
                   ? {uri: user.profileImage}
-                  : Img.newProfile
+                  : Img.dummyProfile
               }
               style={styles.img}
             />

@@ -23,7 +23,7 @@ const Header = () => {
   const dispatch = useDispatch<AppDispatch>();
   const profiles = useSelector((state: RootState) => state.profile.userProfile);
  const userId = useSelector((state: RootState) => state.user.userId);
-      const landLordId = useSelector((state: RootState) => state.user.userId);
+  const landLordId = useSelector((state: RootState) => state.user.userId);
   const [profileData, setProfileData] = useState<any>(null);
 
   React.useEffect(() => {

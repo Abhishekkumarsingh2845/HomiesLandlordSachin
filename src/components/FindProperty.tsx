@@ -39,8 +39,7 @@ const CustomCheckbox = ({ isChecked, onToggle, label }: CustomCheckboxProps) => 
     );
 };
 const FindProperty = ({ item, refetchProperties }: any) => {
-    // console.log('inside itemmm', JSON.stringify(item));
-
+    const type = useSelector((state: RootState) => state.user.type);
     const dispatch = useDispatch<AppDispatch>();
     const isFocus = useIsFocused();
     const navigation = useNavigation();
@@ -167,17 +166,17 @@ const FindProperty = ({ item, refetchProperties }: any) => {
                         />
                     </View>
                     <View>
-                        <View style={{flexDirection: "row", alignItems: "center", width: deviceWidth * 0.6}}>
+                        <View style={{ flexDirection: "row", alignItems: "center", width: deviceWidth * 0.6 }}>
                             <Text style={styles.name}>{item?.property_name}</Text>
-                            <View style={{ alignItems: 'flex-end' , marginRight: 0,flex:1}}>
-                                <TouchableOpacity
+                            <View style={{ alignItems: 'flex-end', marginRight: 0, flex: 1 }}>
+                                {type === "LandLord" && <TouchableOpacity
                                     onPress={() => {
                                         setSelectedItemId(item._id);
                                         setShowOptions(!showOptions);
                                     }}
                                 >
                                     <Image source={Img.dot} style={styles.image} />
-                                </TouchableOpacity>
+                                </TouchableOpacity>}
                                 {(selectedItemId === item?._id && showOptions) &&
                                     <View style={styles.optionsMenu}>
                                         <View style={styles.checkboxContainer}>
@@ -342,7 +341,7 @@ const styles = StyleSheet.create({
         zIndex: 1,
         position: 'absolute',
         // left: -100,
-        right:10,
+        right: 10,
         top: 10,
         backgroundColor: Color.white,
         borderRadius: 10,

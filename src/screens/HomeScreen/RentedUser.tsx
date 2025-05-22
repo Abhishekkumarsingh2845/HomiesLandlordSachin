@@ -53,7 +53,7 @@ const data = route.params?.data;
                     source={
                       data?.userDetails?.[0]?.profileImage
                         ? {uri: data.userDetails[0].profileImage}
-                        : Img.newProfile
+                        : Img.dummyProfile
                     }
                     style={styles.user}
                   />

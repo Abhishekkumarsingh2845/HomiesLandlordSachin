@@ -44,7 +44,7 @@ import appsFlyer from 'react-native-appsflyer';
 const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     const route = useRoute();
-
+    const type = useSelector((state: RootState) => state.user.type);
     const videoRef = useRef<VideoRef>(null);
     const [lat, setLat] = useState(null);
     const [long, setLong] = useState(null);
@@ -245,7 +245,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     useEffect(() => {
         // Handle deep links
-        const handleDeepLink = (response : any) => {
+        const handleDeepLink = (response: any) => {
             const deepLinkValue = response?.deepLinkValue; // Get the `deepLinkValue`
             console.log('Deep link value:', deepLinkValue);
             if (deepLinkValue === 'Intro') {
@@ -418,7 +418,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                     }
 
                 </View>
-                <View>
+                {type === 'LandLord' && <View>
                     <PrimaryBtn
                         txt={'Add Sub Landlord'}
                         clr={Color.white}
@@ -429,7 +429,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         mgnBtm={20}
                         onPress={handlePress}
                     />
-                </View>
+                </View>}
 
             </ScrollView>
         </View>

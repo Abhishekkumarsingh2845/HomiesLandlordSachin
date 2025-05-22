@@ -32,7 +32,8 @@ const intialData = {
   profileData: null,
   isExist: false,
   subLandLord: null,
-  userId : null
+  userId : null,
+  type: ""
 };
 const UserSlice = createSlice({
   name: 'user',
@@ -44,6 +45,9 @@ const UserSlice = createSlice({
     },
     setUserId: (state, action) => {
       state.userId = action.payload;
+    },
+      setType: (state, action) => {
+      state.type = action.payload;
     }
   },
 
@@ -51,9 +55,10 @@ const UserSlice = createSlice({
     builder.addCase(
       userAuthentication.fulfilled,
       (state, { payload }: { payload: ServiceResponse<userLoginResponseType> }) => {
-        // console.log('payload',JSON.stringify(payload));
         if (payload && payload?.status === true) {
           state.token = payload?.response?.jwtToken;
+          state.userId = payload?.response?._id;
+          state.type = payload?.response?.type
         }
 
         return state;
@@ -93,7 +98,6 @@ const UserSlice = createSlice({
     builder.addCase(
       validateOTP.fulfilled,
       (state, { payload }: { payload: ServiceResponse<UserCreate> }) => {
-        console.log('payloaddddd', JSON.stringify(payload))
 
         if (payload && payload?.status === 200) {
 
@@ -104,6 +108,6 @@ const UserSlice = createSlice({
     );
   },
 });
-export const { clearToken,setUserId } = UserSlice.actions;
+export const { clearToken,setUserId,setType } = UserSlice.actions;
 
 export default UserSlice.reducer;

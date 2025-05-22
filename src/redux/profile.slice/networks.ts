@@ -9,7 +9,7 @@ export const getProfileCall = async (body : string): Promise<ServiceResponse<use
   
   try {
     const response = await Endpoint.get(`/landLordProfile?landLordId=${body?.landLordId}`);
-    // console.log('response in getProfileCall',JSON.stringify(response));
+    console.log('response in getProfileCall',JSON.stringify(response));
 
     return {
       status: response.data.success,
@@ -27,6 +27,7 @@ export const getDashBoardDetailsLandLord = async (
   timeframe?: string,
   propertyId?: string
 ): Promise<ServiceResponse<userLoginResponseType>> => {
+  console.log("inside getDashBoardDetailsLandLord paramns",timeframe,'propertyId',propertyId);
   
   try {
     const params: Record<string, string> = {};

@@ -9,14 +9,17 @@ import { FontText } from '../../../utils/CustomFont';
 import FindProperty from '../../../components/FindProperty';
 import PrimaryBtn from '../../../components/PrimaryBtn';
 import { useDispatch, useSelector } from 'react-redux';
-import { landlordProperty } from '../../../redux/CreateProperty.slice';
+import { landlordProperty, propertySubLanlord, subLandlord } from '../../../redux/CreateProperty.slice';
 import { AppDispatch, RootState } from '../../../redux/store';
 import { deviceHeight, renderLoader } from '../../../utils/utli';
 
 const ManageProperty = () => {
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
-    const route = useRoute();
+    const type = useSelector((state: RootState) => state.user.type);
+    const userId = useSelector((state: RootState) => state.user.userId);
+
+
     const dispatch = useDispatch<AppDispatch>();
     const propData = useSelector(
         (state: RootState) => state.CreateProperty.propertyData
@@ -47,35 +50,6 @@ const ManageProperty = () => {
         }
     }, [isFocus, currentPage]);
 
-
-
-    // Handle the API call, passing search term if available
-    // const hdPropertyData = async (reset = false) => {
-    //     const page = reset ? 1 : currentPage;
-    //     setLoading(true)
-    //     const response = await dispatch(landlordProperty({
-    //         search: searchTerm,
-    //         page: page,
-
-    //     })).unwrap();
-    //     // Update total pages from API response (adjust according to your API structure)
-    //     console.log(JSON.stringify(response?.response),"inside hdPropertyData");
-
-    //     setTotalPages(response?.response?.data[0]?.metadata[0]?.total || 1);
-
-    //     // Update property list
-    //     if (page === 1) {
-    //         setPropListData(response?.response?.data[0]?.data || []);
-    //     } else {
-    //         setPropListData(prev => [...prev, ...(response?.response?.data[0]?.data || [])]);
-    //         // console.log("response in 32", JSON.stringify(response));
-    //         setLoading(false)
-    //         setIsLoadingMore(false);
-    //         setRefreshing(false);
-    //         setPropListData(response?.response?.data[0]?.data)
-    //     }
-    // }
-
     const hdPropertyData = async (reset = false) => {
         try {
             const page = reset ? 1 : currentPage;
@@ -87,17 +61,26 @@ const ManageProperty = () => {
                 setIsLoadingMore(true);
             }
 
-            const response = await dispatch(landlordProperty({
-                search: searchTerm,
-                page: page,
-            })).unwrap();
+            let response;
+
+            // Conditionally dispatch based on type
+            if (type === "LandLord") {
+                response = await dispatch(landlordProperty({
+                    search: searchTerm,
+                    page: page,
+                })).unwrap();
+            } else {
+                response = await dispatch(subLandlord({
+                    subLandLordId: userId,
+                    search: searchTerm,
+                    page: page,
+                })).unwrap();
+            }
             const metadata = response?.response?.data[0]?.metadata[0];
             const newData = response?.response?.data[0]?.data || [];
-            const itemsPerPage = 10; 
+            const itemsPerPage = 10;
             const calculatedTotalPages = Math.ceil(metadata?.total / itemsPerPage);
             setTotalPages(calculatedTotalPages || 1);
-
-            // Update property list
             if (page === 1) {
                 setPropListData(newData);
             } else {
@@ -112,9 +95,6 @@ const ManageProperty = () => {
         }
     }
 
-    // const handleSearchChange = () => {
-    //     hdPropertyData();
-    // };
 
     const handleSearchChange = () => {
         if (searchTerm.trim() === '') {
@@ -238,7 +218,7 @@ const ManageProperty = () => {
             }
 
 
-            <View>
+            {type === 'LandLord' && <View>
                 <PrimaryBtn
                     txt={'+ Create Property'}
                     // destination={{ screen: 'PropertyNavigator', params: { screen: 'Createproperty' } }}
@@ -247,7 +227,7 @@ const ManageProperty = () => {
                     mgnBtm={30}
                     onPress={handleNavigation}
                 />
-            </View>
+            </View>}
         </View>
     )
 }
