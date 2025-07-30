@@ -42,7 +42,7 @@ import { getlogout, notificationList } from '../../redux/static.slice';
 import { clearToken } from '../../redux/user.slice';
 import Toast from 'react-native-toast-message';
 import { Dropdown } from 'react-native-element-dropdown';
-import { getDashBoardDetailsLandLord } from '../../redux/profile.slice/networks'; // Adjust path if needed
+import { getDashBoardDetailsLandLord } from '../../redux/profile.slice/networks';
 import CustomDropdown from '../../components/CustomDropDown';
 import { setPropertyList } from '../../redux/food.slice';
 import { getPropertyList } from '../../redux/property.slice/networks';
@@ -362,7 +362,7 @@ const Home = ({ route }) => {
         barStyle={'dark-content'}
         translucent={true}
       />
-      <View style={{ marginTop: 20 }} />
+      <View style={{ marginTop:  Platform.OS === 'android' ?  20 : 0}} />
       <Header />
       <ScrollView
         contentContainerStyle={{

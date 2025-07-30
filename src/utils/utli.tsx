@@ -7,6 +7,7 @@ import { decode } from 'html-entities'
 import { getMessaging, getToken } from "@react-native-firebase/messaging";
 import { createNavigationContainerRef, NavigatorScreenParams } from "@react-navigation/native";
 import appsFlyer, { GenerateInviteLinkParams } from "react-native-appsflyer";
+import { JumpingTransition } from "react-native-reanimated";
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -154,39 +155,80 @@ export const getFCMToken = async (retries = 3) => {
 
 
 
-export const GeneratePostDeepLink = async (channel: string, propertyID: string, propertyTitle: string, propDes: string, thumbnail: string) => {
+// export const GeneratePostDeepLink = async (channel: string, propertyID: string, propertyTitle: string, propDes: string, thumbnail: string) => {
+//   console.log("inside 158 GeneratePostDeepLink")
+//   try {
+//     const linkSettings: GenerateInviteLinkParams = {
+//       channel: channel,
+//       campaign: 'propertyShare',
+//       baseDeeplink: 'https://homies4ulandlord.onelink.me/6E3a',
+//       userParams: {
+//         af_sub1: propertyID,
+//         deep_link_value: `property/${propertyID}`,
+//         af_og_title: propertyTitle?.substring(0, 40),
+//         af_og_description: propDes?.substring(0, 100),
+//         af_og_image: thumbnail
+//       }
+//     };
+//     return new Promise<string>((resolve, reject) => {
+//       appsFlyer.generateInviteLink(
+//         linkSettings,
+//         (generatedLink) => {
+//           if (generatedLink) {
+//             console.log("generatedLink*****************", generatedLink);
+//             resolve(generatedLink);
+//           } else {
+//             reject(new Error('Generated link is empty or undefined.'));
+//           }
+//         },
+//         (error) => {
+//           console.error('❌ AppsFlyer error:', error);
+//           reject(new Error(error?.message ?? 'Deep link generation failed.'));
+//         }
+//       );
+//     });
+//   } catch (error) {
+//     console.error('❌ Catch block error:', error);
+//     throw new Error('Unexpected error during deep link generation.');
+//   }
+// }; 
+export const generateInviteLink = async PostID => {
   try {
-    const linkSettings: GenerateInviteLinkParams = {
-      channel: channel,
-      campaign: 'propertyShare',
-      baseDeeplink: 'https://homies4ulandlord.onelink.me/6E3a/trbmvwhk',
+    const linkSettings = {
+      channel: 'homies4U',
+      campaign: 'homies4U',
+      oneLinkID: 'POkN',
+      baseDeeplink: 'https://homies4u.onelink.me/POkN',
       userParams: {
-        af_sub1: propertyID,
-        deep_link_value: `property/${propertyID}`,
-        af_og_title: propertyTitle?.substring(0, 40),
-        af_og_description: propDes?.substring(0, 100),
-        af_og_image: thumbnail
-      }
+        deep_link_value: `post/${PostID}`,
+        af_og_title: 'Hello this is title',
+        af_og_description: 'Hello this is description',
+        af_og_image:
+          'https://images.pexels.com/photos/14549417/pexels-photo-14549417.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+      },
     };
-    return new Promise<string>((resolve, reject) => {
+ 
+    
+    return new Promise((resolve, reject) => {
       appsFlyer.generateInviteLink(
         linkSettings,
-        (generatedLink) => {
+        generatedLink => {
           if (generatedLink) {
-            console.log("generatedLink*****************", generatedLink);
+            console.log('✅ Generated Invite Link:', generatedLink);
+            console.log('🔧 Link settings used ->>>>>', linkSettings);
             resolve(generatedLink);
           } else {
-            reject(new Error('Generated link is empty or undefined.'));
+            reject(new Error('Generated link is empty or undefined'));
           }
         },
-        (error) => {
+        error => {
           console.error('❌ AppsFlyer error:', error);
-          reject(new Error(error?.message ?? 'Deep link generation failed.'));
-        }
+          reject(new Error(error?.message ?? 'Invite link generation failed.'));
+        },
       );
     });
   } catch (error) {
     console.error('❌ Catch block error:', error);
-    throw new Error('Unexpected error during deep link generation.');
+    throw new Error('Unexpected error during invite link generation.');
   }
-}; 
+};

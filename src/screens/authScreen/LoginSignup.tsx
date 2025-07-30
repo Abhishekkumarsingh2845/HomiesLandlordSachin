@@ -94,27 +94,27 @@ const LoginSignup = ({ route }) => {
   };
 
   const hdVerifyOtp = async () => {
-    // console.log('[DEBUG] Starting OTP verification process');
-    // let FCMToken;
-    // try {
-    //   FCMToken = await getFCMTokenWithRetry();
-    //   console.log('Using FCM Token:', FCMToken);
-    // } catch (error) {
-    //   console.error('Critical FCM Error:', error);
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Notification services unavailable',
-    //     text2: 'Please check your internet connection',
-    //   });
-    //   return;
-    // }
-    // if (!value) {
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Please enter OTP',
-    //   });
-  //   return;
-    // }
+    console.log('[DEBUG] Starting OTP verification process');
+    let FCMToken;
+    try {
+      FCMToken = await getFCMTokenWithRetry();
+      console.log('Using FCM Token:', FCMToken);
+    } catch (error) {
+      console.error('Critical FCM Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Notification services unavailable',
+        text2: 'Please check your internet connection',
+      });
+      return;
+    }
+    if (!value) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please enter OTP',
+      });
+    return;
+    }
 
 
     const resp = await dispatch(validateOTP({
@@ -126,7 +126,7 @@ const LoginSignup = ({ route }) => {
       const response = await dispatch(
         userAuthentication({
           phone: phn,
-          deviceToken: "FCMToken", 
+          deviceToken: FCMToken, 
           deviceType: Platform.OS === 'android' ? 'android' : 'ios',
         }),
       ).unwrap();
@@ -399,20 +399,23 @@ const styles = StyleSheet.create({
   cell: {
     width: 73,
     height: 48,
-    // lineHeight: 55,
+    lineHeight: 50,
     fontSize: 24,
     borderWidth: 0,
     borderColor: Colors.borderColour,
     textAlign: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    textAlignVertical: 'center',
-    backgroundColor: '#F0F0F0',
+    textAlignVertical: 'center' ,
+    backgroundColor: '#F0F0F0'
   },
   focusCell: {
     borderColor: '#000',
     justifyContent: 'center',
     borderWidth: 0.5,
+    textAlignVertical:"center",
+    textAlign:"center",
+    alignItems:"center"
   },
   timerTxt: {
     fontSize: 14,

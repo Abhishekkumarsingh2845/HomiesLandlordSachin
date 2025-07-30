@@ -43,7 +43,7 @@ const Login = () => {
   };
 
   const hdLogin = async () => {
-    const regex = /^\d{10}$/;
+    const regex = /^(?!.*(\d)\1{9})([6-9]\d{9})$/;
     if (!phone) {
       showToast(TOAST_TYPE.Error, 'Please enter phone number');
       return;

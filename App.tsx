@@ -31,6 +31,10 @@ const App = () => {
   );
 };
 
+
+
+
+
 // ✅ All Redux and React hooks go inside this component
 const AppWithRedux = () => {
   const token = useSelector((state: RootState) => state.user.token);
@@ -51,6 +55,63 @@ const AppWithRedux = () => {
       notificationFunction(remoteMessage);
     });
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    // Initialize AppsFlyer SDK
+    appsFlyer.initSdk(
+      {
+        devKey: 'QUdwFKqbAbAXSbUZQVcNFg',
+        isDebug: true,
+        appId: '6740557794',
+        onInstallConversionDataListener: true,
+        onDeepLinkListener: true,
+        timeToWaitForATTUserAuthorization: 10,
+      },
+      () => {
+        appsFlyer.setAppInviteOneLinkID('6E3a', () => { });
+      },
+      error => {
+        console.error('❌ Error initializing AppsFlyer SDK:', error);
+      },
+    );
+
+    // Handle deep links
+    const unsubscribe = appsFlyer.onDeepLink(linkData => {
+      const deepLinkStatus = linkData?.deepLinkStatus;
+      const status = linkData?.status;
+      const finalDeepLinkValue = linkData?.data?.deep_link_value;
+
+      console.log('🔗 Full Deep link payload:', linkData);
+      console.log('🔗 deep_link_value:', finalDeepLinkValue);
+      console.log('📡 Status:', deepLinkStatus, '→', status);
+
+      if (
+        finalDeepLinkValue?.startsWith('post/') &&
+        deepLinkStatus === 'FOUND' &&
+        status === 'success'
+      ) {
+        const postId = finalDeepLinkValue.split('/')[1];
+
+        navigationRef.navigate('HomeNavigator', {
+          screen: 'Payment',
+          params: {
+            item: {
+              item: {
+                data: { _id: postId },
+              },
+              toFetch: true,
+            },
+          },
+        });
+      } else {
+        console.warn('⚠️ Deep link not valid or not handled.');
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
   }, []);
 
   async function requestUserPermission() {
@@ -84,7 +145,7 @@ const AppWithRedux = () => {
     });
 
     try {
-      appsFlyer.setAppInviteOneLinkID('osBA', () => {
+      appsFlyer.setAppInviteOneLinkID('6E3a', () => {
         appsFlyer.initSdk(
           {
             devKey: 'QUdwFKqbAbAXSbUZQVcNFg',

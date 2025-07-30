@@ -118,6 +118,7 @@ const Add = () => {
           multiline={true}
           value={disputeDescription}
           onChangeText={setDisputeDescription}
+          returnKeyType="done"
         />
       </View>
       <View

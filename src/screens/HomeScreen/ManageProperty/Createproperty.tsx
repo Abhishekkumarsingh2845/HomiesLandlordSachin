@@ -2,7 +2,7 @@ import { ActivityIndicator, Image, Platform, ScrollView, StatusBar, StyleSheet, 
 import React, { useEffect, useRef, useState } from 'react'
 import LinearGradient from 'react-native-linear-gradient'
 import { Img } from '../../../utils/ImagePath'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Color } from '../../../utils/colors'
 import { FontText } from '../../../utils/CustomFont'
@@ -31,7 +31,8 @@ const Createproperty = ({ route }: any) => {
     const propertyId = route?.params?.propertyId;
     // console.log('propertyId', propertyId);
 
-    const type = route?.params?.type
+    // const type = route?.params?.type
+    const type = route.params?.type || 'new';
 
     const [propertyData, setPropertyData] = useState();
     // console.log('type>>>>>>', type, propertyData);
@@ -62,6 +63,7 @@ const Createproperty = ({ route }: any) => {
     const [showInput, setShowInput] = useState(false);
     const [propImgLoader, setPropImgLoader] = useState(false)
 
+    console.log("inside propertyVideo", JSON.stringify(propertyData));
 
     const toggleVisibility = (id) => {
         setSharingData(prevData =>
@@ -72,6 +74,50 @@ const Createproperty = ({ route }: any) => {
     };
     const [loader, setLoader] = useState(false);
 
+
+    // Add this reset function
+    const resetForm = () => {
+        if (type !== 'edit') {
+            setImage('');
+            setOwnerName('');
+            setPropName('');
+            setSelectedOption('Boys');
+            setPhone('');
+            setAddress('');
+            setBuilding('');
+            setDesc('');
+            setNumberOfRooms('');
+            setHostelTransport('');
+            setLockInPeriod('');
+            setWardenName('');
+            setWardenPhone('');
+            setSelectedFoodOption([]);
+            setPropertyImage([]);
+            setPropertyVideo('');
+            setSelectedFile('');
+            setSharingData([]);
+            setCheckboxOptions([
+                { label: 'Wi-fi', value: 'Wi-fi' },
+                { label: 'Parking', value: 'Parking' },
+                { label: 'AC', value: 'AC' },
+                { label: 'Non-AC', value: 'Non-AC' },
+                { label: 'Gym', value: 'Gym' },
+                { label: 'Pool', value: 'Pool' },
+            ]);
+            setNewAmenity('');
+            setNearbyPlaces([]);
+        }
+    };
+
+    // Add focus effect
+    useFocusEffect(
+        React.useCallback(() => {
+            resetForm();
+
+            // Cleanup function if needed
+            return () => { };
+        }, [type]) // Reset when type changes
+    );
 
     useEffect(() => {
         // console.log("type::", type)
@@ -312,7 +358,7 @@ const Createproperty = ({ route }: any) => {
     }
 
     const handleMultipleImageUpload = async (images) => {
-        console.log("inside handleMultipleImageUpload", images)
+        // console.log("inside handleMultipleImageUpload", images)
         try {
             const formData = new FormData();
 
@@ -702,7 +748,7 @@ const Createproperty = ({ route }: any) => {
                 near_by_places: nearbyPlaces,
             };
 
-            console.log('propertyDetail', JSON.stringify(propertyDetail));
+            // console.log('propertyDetail', JSON.stringify(propertyDetail));
             setLoader(true);
             const response = await dispatch(propertyCreate(propertyDetail));
             // console.log('response in 341', JSON.stringify(response));

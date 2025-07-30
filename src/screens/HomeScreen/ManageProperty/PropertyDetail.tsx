@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import React, { useEffect, useRef, useState, } from 'react';
 
+
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Wifi from 'react-native-vector-icons/FontAwesome5';
@@ -37,7 +38,7 @@ import Toast from 'react-native-toast-message';
 import VideoView from '../../../components/VideoView';
 import Video, { VideoRef } from 'react-native-video';
 import Geolocation from '@react-native-community/geolocation';
-import { check, request, PERMISSIONS, PermissionStatus } from 'react-native-permissions';
+import {  check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import appsFlyer from 'react-native-appsflyer';
 
@@ -76,10 +77,9 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         setPropertyData(response?.response?.data?.property[0])
     }
     const { propertyDetail } = route.params || PropertyData;
-    console.log("inside propertyDetail", JSON.stringify(propertyDetail));
 
     const videoUrl = propertyDetail?.property_videos?.[0] ?? '';
-    // console.log("propertyDetail", propertyDetail);
+    // console.log("propertyDetail", JSON.stringify(propertyDetail));
 
 
     const landlordLikeProperty = async () => {
@@ -128,27 +128,21 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
 
     const requestLocationPermission = async () => {
         try {
-            // For Android - ACCESS_FINE_LOCATION
-            const permissionStatus = await check(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+            const permission =
+                Platform.OS === 'ios'
+                    ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+                    : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 
-            // For iOS - LOCATION_WHEN_IN_USE
-            // const permissionStatus = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+            const status = await check(permission);
 
-            if (permissionStatus === 'granted') {
-                // Permission already granted, get location
-                getCurrentPosition();
+            if (status === RESULTS.GRANTED) {
+                getCurrentPosition(); // your location function
             } else {
-                // Request permission
-                const result = await request(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+                const result = await request(permission);
 
-                // For iOS
-                // const result = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
-
-                if (result === 'granted') {
-                    // Permission granted, get location
+                if (result === RESULTS.GRANTED) {
                     getCurrentPosition();
                 } else {
-                    // Show an alert if permission is denied
                     Alert.alert('Permission Denied', 'Please enable location permissions in settings.');
                 }
             }
@@ -156,6 +150,8 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
             console.error('Permission request error', error);
         }
     };
+
+
     const [neraByData, setNearByData] = useState([]);
 
     const getCurrentPosition = () => {
@@ -201,9 +197,9 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
     useEffect(() => {
         appsFlyer.initSdk(
             {
-                devKey: 'QUdwFKqbAbAXSbUZQVcNFg', // Replace with your AppsFlyer Dev Key
+                devKey: 'QUdwFKqbAbAXSbUZQVcNFg',
                 isDebug: true,
-                appId: '6740557794', // Replace with your App ID
+                appId: '6740557794',
                 onInstallConversionDataListener: true,
                 onDeepLinkListener: true,
                 timeToWaitForATTUserAuthorization: 10, // for iOS 14.5
@@ -261,8 +257,8 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
         appsFlyer.generateInviteLink(
             {
                 channel: 'homies4ulandlord', // Specify the channel, e.g., email, social media
-                campaign: 'propertyShare', // Specify your campaign name
-                customerID: 'user123', // Optional: User ID for tracking
+                campaign: 'homies4ulandlord', // Specify your campaign name
+                customerID: 'homies4ulandlord', // Optional: User ID for tracking
                 userParams: {
                     deep_link_value: 'Intro',
                     af_force_deeplink: true,
@@ -285,6 +281,29 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                 console.error('Error generating invite link:', error);
             },
         );
+    };
+
+    const handleGenerateAndShare = async () => {
+
+        try {
+            const inviteLink = await generateInviteLink(
+                "PropLink",
+                propertyDetail?._id,
+                propertyDetail?.property_name,
+                propertyDetail?.description,
+                propertyDetail?.property_logo
+            );
+            console.log(
+                'Generated Invite Link through the propertry detail screen',
+                inviteLink,
+            );
+
+            // await Share.share({
+            //     message: `This is your refer code:Check out this app: ${inviteLink}`,
+            // });
+        } catch (error) {
+            console.error('Error sharing invite link:', error);
+        }
     };
 
     return (
@@ -310,7 +329,7 @@ const PropertyDetail: React.FC<PropertyDetailProps> = () => {
                         <Text style={styles.leadTxt}>Property Details</Text>
                     </View>
                     <TouchableOpacity style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center" }}
-                        onPress={updateLinkInPost}
+                        onPress={handleGenerateAndShare}
                     >
                         <Image
                             source={Img.share}

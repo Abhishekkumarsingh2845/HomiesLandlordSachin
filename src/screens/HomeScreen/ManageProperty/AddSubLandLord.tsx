@@ -1,5 +1,6 @@
 import {
   Image,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   StyleSheet,
@@ -23,6 +24,7 @@ import Toast from 'react-native-toast-message';
 import ImagePicker from 'react-native-image-crop-picker';
 import { getUpload } from '../../../redux/complaint.slice';
 import { propertySubLanlord } from '../../../redux/CreateProperty.slice';
+import { ScrollView } from 'react-native';
 
 const AddSubLandLord = () => {
   const insets = useSafeAreaInsets();
@@ -191,48 +193,61 @@ const AddSubLandLord = () => {
           </View>
         </View>
       </LinearGradient>
-      <View style={{ paddingLeft: '5%', paddingTop: '5%', rowGap: 15 }}>
-        <View style={styles.userDetail}>
-          <Image source={image ? { uri: image[0] } : Img.dummyProfile} style={styles.user} />
-          {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
-          <TouchableOpacity
-            style={styles.editContainer}
-            onPress={() => setIsModalVisible(!isModalVisible)}>
-            <Image source={Img.edit} style={styles.editImg} />
-          </TouchableOpacity>
-        </View>
-        <View>
-          <Text style={styles.Owner}>Name</Text>
-          <TInput placeholder="Name" marginTop={5} value={name}
-            onChangeText={setName} />
-        </View>
-        <View>
-          <Text style={styles.Owner}>Email ID</Text>
-          <TInput placeholder="Email ID" marginTop={5} value={email}
-            onChangeText={setEmail} />
-        </View>
-        <View>
-          <Text style={styles.Owner}>Phone Number</Text>
-          <TInput
-            placeholder="Phone Number"
-            marginTop={5}
-            keyboardType="phone-pad"
-            returnKeyType="done"
-            value={phone}
-            onChangeText={setPhone}
-            maxLength={10}
-          />
-        </View>
-      </View>
 
-      <PrimaryBtn
-        txt={'Save'}
-        onPress={handlePress}
-        clr={Color.white}
-        bgcolor={Color.primary}
-        mgnBtm={30}
-        mgntop={'auto'}
-      />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        style={{ flex: 1 }}
+
+      >
+        <ScrollView
+          contentContainerStyle={{ paddingLeft: '5%', paddingTop: '5%', paddingBottom: 10}}
+          keyboardShouldPersistTaps="always"
+          automaticallyAdjustKeyboardInsets={true}
+        >
+          <View style={styles.userDetail}>
+            <Image source={image ? { uri: image[0] } : Img.dummyProfile} style={styles.user} />
+            {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
+            <TouchableOpacity
+              style={styles.editContainer}
+              onPress={() => setIsModalVisible(!isModalVisible)}>
+              <Image source={Img.edit} style={styles.editImg} />
+            </TouchableOpacity>
+          </View>
+          <View>
+            <Text style={styles.Owner}>Name</Text>
+            <TInput placeholder="Name" marginTop={5} value={name}
+              onChangeText={setName} />
+          </View>
+          <View>
+            <Text style={styles.Owner}>Email ID</Text>
+            <TInput placeholder="Email ID" marginTop={5} value={email}
+              onChangeText={setEmail} />
+          </View>
+          <View>
+            <Text style={styles.Owner}>Phone Number</Text>
+            <TInput
+              placeholder="Phone Number"
+              marginTop={5}
+              keyboardType="phone-pad"
+              returnKeyType="done"
+              value={phone}
+              onChangeText={setPhone}
+              maxLength={10}
+            />
+          </View>
+        </ScrollView>
+        <PrimaryBtn
+          txt={'Save'}
+          onPress={handlePress}
+          clr={Color.white}
+          bgcolor={Color.primary}
+          mgnBtm={30}
+          mgntop={'auto'}
+        />
+      </KeyboardAvoidingView>
+
+
 
       <Modal
         animationType="slide"
@@ -261,6 +276,7 @@ const AddSubLandLord = () => {
       </Modal>
 
     </View>
+
   );
 };
 
@@ -328,6 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalView: {
+    width: "90%",
     margin: 20,
     backgroundColor: 'white',
     borderRadius: 15,

@@ -12,6 +12,8 @@ import {
   Modal,
   Alert,
   Pressable,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -255,8 +257,13 @@ const MyProfile = () => {
           </View>
         </View>
       </LinearGradient>
-      <View style={styles.userDetail}>
-        {/* <Image
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <View style={styles.userDetail}>
+            {/* <Image
           source={
             image || userTemp?.data?.profileImage
               ? {uri: image || userTemp?.data?.profileImage}
@@ -265,81 +272,84 @@ const MyProfile = () => {
           style={styles.user}
         /> */}
 
-        <Image
-          source={
-            image || profileData?.profileImage
-              ? { uri: image || profileData?.profileImage }
-              : Img.dummyProfile
-          }
-          style={styles.user}
-        />
-        {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
-        <TouchableOpacity
-          style={styles.editContainer}
-          onPress={() => setIsModalVisible(!isModalVisible)}>
-          <Image source={Img.edit} style={styles.editImg} />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        style={{}}
-        contentContainerStyle={{
-          paddingTop: 15,
-          paddingBottom: 30,
-        }}
-        automaticallyAdjustKeyboardInsets={true}>
-        <View>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-            <Text style={styles.Name}>Name</Text>
+            <Image
+              source={
+                image || profileData?.profileImage
+                  ? { uri: image || profileData?.profileImage }
+                  : Img.dummyProfile
+              }
+              style={styles.user}
+            />
+            {/* <Image source={Object.keys(image).length > 0 ? { uri: image.originalPath } : Img.newProfile} style={styles.user} /> */}
+            <TouchableOpacity
+              style={styles.editContainer}
+              onPress={() => setIsModalVisible(!isModalVisible)}>
+              <Image source={Img.edit} style={styles.editImg} />
+            </TouchableOpacity>
           </View>
-          <View>
-            {/* {error && <Text style={{color: 'red'}}>{error}</Text>}
+
+          <ScrollView
+            style={{}}
+            keyboardShouldPersistTaps="always"
+            contentContainerStyle={{
+              paddingTop: 15,
+              paddingBottom: 30,
+            }}
+            automaticallyAdjustKeyboardInsets={true}>
+            <View>
+              <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+                <Text style={styles.Name}>Name</Text>
+              </View>
+              <View>
+                {/* {error && <Text style={{color: 'red'}}>{error}</Text>}
             {profileData ? (
               <Text>Name: {profileData.email || 'N/A'}</Text>
             ) : (
               <Text>No profile data available.</Text>
             )} */}
-          </View>
+              </View>
 
-          <TextInput
-            value={name}
-            style={styles.inputt}
-            onChangeText={setName}
-            multiline={false}
-          />
-          <View style={styles.editContainerImg}>
-            <Image source={Img.edit} style={styles.editImg} />
-          </View>
-        </View>
-        {profileData?.email && (
-          <View style={{ marginTop: 0 }}>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-              <Text style={styles.Name}>Email</Text>
+              <TextInput
+                value={name}
+                style={styles.inputt}
+                onChangeText={setName}
+                multiline={false}
+              />
+              <View style={styles.editContainerImg}>
+                <Image source={Img.edit} style={styles.editImg} />
+              </View>
             </View>
+            {profileData?.email && (
+              <View style={{ marginTop: 0 }}>
+                <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+                  <Text style={styles.Name}>Email</Text>
+                </View>
 
-            <TextInput
-              placeholder={profileData?.email}
-              style={styles.inputt}
-              editable={false}
-              placeholderTextColor={Color.plctxtinpt}
-            />
-            <View style={styles.editContainerImg}></View>
-          </View>
-        )}
-        <View>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-            <Text style={styles.Name}>Phone Number</Text>
-          </View>
+                <TextInput
+                  placeholder={profileData?.email}
+                  style={styles.inputt}
+                  editable={false}
+                  placeholderTextColor={Color.plctxtinpt}
+                />
+                <View style={styles.editContainerImg}></View>
+              </View>
+            )}
+            <View>
+              <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+                <Text style={styles.Name}>Phone Number</Text>
+              </View>
 
-          <TextInput
-            placeholder={profileData?.phone}
-            style={styles.inputt}
-            editable={false}
-          />
+              <TextInput
+                placeholder={profileData?.phone}
+                style={styles.inputt}
+                editable={false}
+              />
 
-          <View style={styles.editContainerImg}></View>
-        </View>
-      </ScrollView>
+              <View style={styles.editContainerImg}></View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
 
       <TouchableOpacity
         style={styles.savebtn}
@@ -412,6 +422,7 @@ const MyProfile = () => {
         </View>
       </Modal>
     </View>
+
   );
 };
 
