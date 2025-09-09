@@ -1,3 +1,7 @@
+# Always resolve the correct Node binary dynamically (works with nvm)
+ENV['NODE_BINARY'] = `which node`.strip
+puts "👉 Using Node binary at: #{ENV['NODE_BINARY']}"
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -5,7 +9,8 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+# ✅ Minimum iOS version must be 13 for RN 0.76
+platform :ios, '15.1'
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -18,24 +23,30 @@ target 'HomiesLandlordApp' do
   config = use_native_modules!
   use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true
+
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
+    :hermes_enabled => true,    # ✅ Hermes is recommended in RN 0.76
+    :fabric_enabled => true,    # ✅ Needed so RCTAppDelegate is included
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
   target 'HomiesLandlordAppTests' do
     inherit! :complete
-    # Pods for testing
   end
 
   post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
       config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
+      :mac_catalyst_enabled => false
     )
+
+    # ✅ Align all pods to iOS 13.0 (don’t downgrade to 12.0!)
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
   end
 end
